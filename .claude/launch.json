@@ -1,0 +1,39 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "shami-fars-preview",
+      "runtimeExecutable": "C:\\Users\\Noor\\AppData\\Local\\nodejs\\node.exe",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "preview",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "shami-fars-dev",
+      "runtimeExecutable": "C:\\Users\\Noor\\AppData\\Local\\nodejs\\node.exe",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "shami-fars-api",
+      "runtimeExecutable": "C:/php/8.3/php.exe",
+      "runtimeArgs": [
+        "backend/artisan",
+        "serve",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    }
+  ]
+}

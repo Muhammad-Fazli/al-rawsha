@@ -1,0 +1,283 @@
+// Tiny persisted store (no state library needed).
+// Light data lives in localStorage; each slice is a separate key so a
+// corrupted value never wipes the rest.
+import { useEffect, useState } from 'preact/hooks';
+
+const PREFIX = 'sf:';
+
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(PREFIX + key);
+    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function write(key, value) {
+  try {
+    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+  } catch {
+    /* storage full / private mode: keep working in memory */
+  }
+}
+
+const defaults = {
+  prefs: { theme: 'system', showFa: true, avatar: 'arch' },
+  // last opened lesson: { l, h, s (section index), at (timestamp) }
+  progress: { last: null, done: {}, visited: {} },
+  saved: { ids: {} },
+  // Leitner: { [itemId]: { b: box 1..5, d: dueTimestamp, r: reviews } }
+  srs: { cards: {} },
+  activity: { days: {} }, // { 'YYYY-MM-DD': reviewsCount }
+  // Score: running total + one-time awards already given (so a lesson can't be farmed).
+  score: { total: 0, awarded: {} },
+  // Lesson quizzes: best score (0–100) per lesson "l-h".
+  quiz: { best: {} },
+  // UI-only sign-in (no backend yet): just remembers the number the user typed.
+  account: { phone: null, at: null },
+};
+
+const state = {};
+const listeners = new Set();
+let hadScore = true;
+try {
+  hadScore = localStorage.getItem(PREFIX + 'score') !== null;
+} catch {}
+for (const k of Object.keys(defaults)) state[k] = read(k, defaults[k]);
+
+export function getState() {
+  return state;
+}
+
+export function update(key, fn) {
+  state[key] = { ...state[key], ...fn(state[key]) };
+  write(key, state[key]);
+  listeners.forEach((l) => l(key));
+}
+
+export function useStore(key) {
+  const [, force] = useState(0);
+  useEffect(() => {
+    const l = (k) => k === key && force((n) => n + 1);
+    listeners.add(l);
+    return () => listeners.delete(l);
+  }, [key]);
+  return state[key];
+}
+
+export function resetAll() {
+  for (const k of Object.keys(defaults)) {
+    state[k] = defaults[k];
+    write(k, state[k]);
+    listeners.forEach((l) => l(k));
+  }
+}
+
+/* ───────────── Domain helpers ───────────── */
+
+export const today = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function setLastLesson(l, h, s = 0) {
+  update('progress', (p) => ({
+    last: { l, h, s, at: Date.now() },
+    visited: { ...p.visited, [`${l}-${h}`]: true },
+  }));
+}
+export function toggleDone(l, h) {
+  update('progress', (p) => {
+    const done = { ...p.done };
+    const k = `${l}-${h}`;
+    if (done[k]) delete done[k];
+    else done[k] = Date.now();
+    return { done };
+  });
+}
+/** Mark a lesson finished (idempotent). Returns the points earned this time (0 if already awarded). */
+export function completeLesson(l, h) {
+  const k = `${l}-${h}`;
+  if (!state.progress.done[k]) update('progress', (p) => ({ done: { ...p.done, [k]: Date.now() } }));
+  markActive();
+  return addPoints(POINTS.lesson, `lesson:${k}`);
+}
+export function uncompleteLesson(l, h) {
+  update('progress', (p) => {
+    const done = { ...p.done };
+    delete done[`${l}-${h}`];
+    return { done };
+  });
+}
+
+/* ───────────── My Words (favourites) ───────────── */
+
+export const isSaved = (id) => !!state.saved.ids[id];
+export function toggleSaved(id) {
+  const adding = !state.saved.ids[id];
+  update('saved', (s) => {
+    const ids = { ...s.ids };
+    if (ids[id]) delete ids[id];
+    else ids[id] = Date.now();
+    return { ids };
+  });
+  return adding;
+}
+
+/* Leitner intervals in days for boxes 1..5 */
+const INTERVALS = [0, 1, 3, 7, 16];
+const DAY = 86400000;
+
+/** A card counts as "learned" once it reaches this box. */
+export const LEARNED_BOX = 3;
+
+/** Returns { learned: true } the first time a card reaches the "learned" box (and awards points). */
+export function gradeCard(id, grade) {
+  // grade: 'know' | 'review' | 'hard'
+  const prev = state.srs.cards[id] || { b: 0, r: 0 };
+  let b = prev.b;
+  if (grade === 'know') b = Math.min(5, b + 1);
+  else if (grade === 'review') b = Math.max(1, b);
+  else b = 1;
+  const wait = grade === 'hard' ? 10 * 60000 : INTERVALS[b - 1] * DAY || 10 * 60000;
+  update('srs', (s) => ({ cards: { ...s.cards, [id]: { b, d: Date.now() + wait, r: prev.r + 1 } } }));
+  update('activity', (a) => {
+    const t = today();
+    return { days: { ...a.days, [t]: (a.days[t] || 0) + 1 } };
+  });
+  const learned = prev.b < LEARNED_BOX && b >= LEARNED_BOX ? addPoints(POINTS.word, `word:${id}`) > 0 : false;
+  return { learned };
+}
+
+/* ───────────── Leitner membership ───────────── */
+
+export const inLeitner = (id) => !!state.srs.cards[id];
+
+/** Put words into the Leitner box: they become due for review right away. Returns how many were new. */
+export function addToLeitner(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter((id) => !state.srs.cards[id]);
+  if (!list.length) return 0;
+  const now = Date.now();
+  update('srs', (s) => {
+    const cards = { ...s.cards };
+    for (const id of list) cards[id] = { b: 1, d: now, r: 0 };
+    return { cards };
+  });
+  return list.length;
+}
+export function removeFromLeitner(id) {
+  update('srs', (s) => {
+    const cards = { ...s.cards };
+    delete cards[id];
+    return { cards };
+  });
+}
+
+/** Earliest future due time (for "next review" hints), or null. */
+export function nextDueAt(now = Date.now()) {
+  let min = null;
+  for (const c of Object.values(state.srs.cards)) if (c.d > now && (min === null || c.d < min)) min = c.d;
+  return min;
+}
+
+export const learnedCount = () => Object.values(state.srs.cards).filter((c) => c.b >= LEARNED_BOX).length;
+
+export function dueIds(now = Date.now()) {
+  return Object.entries(state.srs.cards)
+    .filter(([, c]) => c.d <= now)
+    .map(([id]) => id);
+}
+
+/** Consecutive days (ending today or yesterday) with at least one review or lesson visit. */
+export function streak() {
+  const days = state.activity.days;
+  let n = 0;
+  const d = new Date();
+  if (!days[today(d)]) d.setDate(d.getDate() - 1);
+  while (days[today(d)]) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+export function markActive() {
+  update('activity', (a) => {
+    const t = today();
+    return { days: { ...a.days, [t]: a.days[t] || 0 } };
+  });
+}
+
+/* ───────────── Score & growth stage ───────────── */
+// Deliberately simple: a handful of activities give points; no multipliers, coins or leaderboards.
+
+export const POINTS = { lesson: 10, review: 5, practice: 10, word: 5, quiz: 10 };
+
+/** Lesson quiz pass mark (D-31). */
+export const QUIZ_PASS = 70;
+
+/** Save a quiz result. Returns the points earned (only on the first pass of that lesson). */
+export function recordQuiz(l, h, pct) {
+  const k = `${l}-${h}`;
+  if (pct > (state.quiz.best[k] ?? -1)) update('quiz', (q) => ({ best: { ...q.best, [k]: pct } }));
+  markActive();
+  return pct >= QUIZ_PASS ? addPoints(POINTS.quiz, `quiz:${k}`) : 0;
+}
+
+/** Add points. With an `onceKey`, the award is given only the first time. Returns points actually added. */
+export function addPoints(n, onceKey) {
+  if (onceKey && state.score.awarded[onceKey]) return 0;
+  update('score', (s) => ({
+    total: s.total + n,
+    awarded: onceKey ? { ...s.awarded, [onceKey]: Date.now() } : s.awarded,
+  }));
+  return n;
+}
+
+/**
+ * Growth stages — the *learner's* growth, named «مرحله» so it never gets confused
+ * with the course's «سطح ۱/۲/۳» (مبتدی/متوسط/پیشرفته).
+ */
+export const STAGES = [
+  { min: 0, name: 'تازه‌کار' },
+  { min: 50, name: 'در مسیر' },
+  { min: 150, name: 'هم‌صحبت' },
+  { min: 300, name: 'آشنا با لهجه' },
+  { min: 500, name: 'روان' },
+  { min: 800, name: 'شامی‌دان' },
+];
+export function stageOf(total) {
+  let i = 0;
+  while (i + 1 < STAGES.length && total >= STAGES[i + 1].min) i++;
+  const next = STAGES[i + 1];
+  return {
+    n: i + 1,
+    name: STAGES[i].name,
+    next: next ? { n: i + 2, name: next.name, need: next.min - total, span: next.min - STAGES[i].min, into: total - STAGES[i].min } : null,
+  };
+}
+
+/** Course progress: finished lessons out of all lessons (30). */
+export function courseProgress(totalLessons) {
+  const done = Object.keys(state.progress.done).length;
+  return { done, total: totalLessons, pct: totalLessons ? Math.round((done / totalLessons) * 100) : 0 };
+}
+
+/* ───────────── Account (UI only) ───────────── */
+export const signIn = (phone) => update('account', () => ({ phone, at: Date.now() }));
+export const signOut = () => update('account', () => ({ phone: null, at: null }));
+
+// Existing learners shouldn't start from zero: seed the score once from what they already did.
+if (!hadScore) {
+  const awarded = {};
+  let total = 0;
+  for (const k of Object.keys(state.progress.done)) {
+    awarded[`lesson:${k}`] = 1;
+    total += POINTS.lesson;
+  }
+  for (const [id, c] of Object.entries(state.srs.cards))
+    if (c.b >= LEARNED_BOX) {
+      awarded[`word:${id}`] = 1;
+      total += POINTS.word;
+    }
+  state.score = { total, awarded };
+  write('score', state.score);
+}

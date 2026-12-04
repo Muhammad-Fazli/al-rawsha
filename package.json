@@ -1,0 +1,25 @@
+{
+  "name": "shami-fars",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "آموزش لهجه لبنانی برای فارسی‌زبانان — PWA",
+  "scripts": {
+    "data": "node scripts/extract-data.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-naskh-arabic": "^5.3.0",
+    "lucide-preact": "^1.87.0",
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

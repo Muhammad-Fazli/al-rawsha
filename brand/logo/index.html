@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الروشة — هویت بصری و لوگو</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Yekan;src:url(fonts/IRANYekanXVFaNumVF.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Tajrid;src:url(fonts/Tajrid-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--olive:#6E8B3D;--olive-lt:#A9C063;--olive-org:#596B3A;--lajvard:#0B6FB0;--ink:#1E2430;--muted:#667080;--line:#e4e6ea;--bg:#fafbfc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Yekan,Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.9}
+[lang=ar]{font-family:Tajrid,serif;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:0 28px}
+header.hero{padding:80px 0 64px;background:#fff;border-bottom:1px solid var(--line)}
+.hero .row{display:flex;justify-content:center;align-items:center;gap:56px;flex-wrap:wrap}
+.hero .row img:first-child{width:min(400px,90%)} .hero .row img+img{width:128px}
+.kicker{font-size:13px;color:var(--lajvard);font-weight:800;margin:0 0 4px}
+h2{font-size:26px;margin:0 0 10px;font-weight:800;line-height:1.5}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+p.lead{font-size:16.5px;color:var(--muted);max-width:740px;margin:0}
+.grid{display:grid;gap:18px} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:820px){.g3,.g2{grid-template-columns:1fr} .g4{grid-template-columns:1fr 1fr}}
+.idea{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+.idea svg{height:120px;display:block;margin:0 auto 12px}
+.idea h3{margin:0 0 4px;font-size:18px} .idea p{margin:0;color:var(--muted);font-size:14.5px}
+.photo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;align-items:center}
+@media (max-width:820px){.photo{grid-template-columns:1fr}}
+.tile{border-radius:20px;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.tile .art{flex:1;display:grid;place-items:center;padding:40px 28px;min-height:210px}
+.tile .art img{max-width:80%;max-height:130px}
+.tile .cap{border-top:1px solid var(--line);padding:10px 16px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.tile .cap a{color:var(--lajvard);text-decoration:none;font-weight:800}
+.tile.dark{background:var(--lajvard)} .tile.dark .cap{color:#dbe5f5;border-color:#3d68ad} .tile.dark .cap a{color:#fff}
+.sizes{display:flex;align-items:end;gap:26px;flex-wrap:wrap} .sizes figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+.sw{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.sw i{display:block;height:110px} .sw div{padding:12px 16px;font-size:14px} .sw b{display:block} .sw code{color:var(--muted);direction:ltr;display:inline-block}
+.dialects{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:28px}
+@media (max-width:820px){.dialects{grid-template-columns:repeat(3,1fr)}}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 12px;text-align:center}
+.dframe{height:96px;width:58%;margin:0 auto 10px;border-radius:999px 999px 6px 6px;background:#eceff3;display:flex;justify-content:center;align-items:end;padding-bottom:16px}
+.dframe i{width:10px;height:10px;border-radius:50%;background:#cfd5de}
+.dcard.on{box-shadow:inset 0 0 0 2px var(--lajvard)}
+.dcard.on .dframe{background:var(--lajvard)} .dcard.on .dframe i{background:#fff}
+.dcard b{display:block;font-size:15px} .dcard span[lang]{color:var(--muted);font-size:18px;display:block}
+.dcard em{font-style:normal;font-size:11px;color:var(--muted)} .dcard em.now{color:var(--lajvard);font-weight:800}
+.ui{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+@media (max-width:820px){.ui{grid-template-columns:1fr}}
+.phone{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px 20px}
+.bar{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bar img{height:34px} .bar span{margin-inline-start:auto;font-size:13px;color:var(--muted)}
+.lesson{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.lesson:last-of-type{border:0}
+.lesson .ar{width:30px;height:44px;border-radius:999px 999px 5px 5px;background:#eceff3;flex:none;position:relative}
+.lesson.done .ar{background:#cfdab6} .lesson.cur .ar{background:var(--lajvard)}
+.lesson.cur .ar::after{content:"";position:absolute;bottom:8px;left:calc(50% - 3.5px);width:7px;height:7px;border-radius:50%;background:#fff}
+.lesson small{color:var(--muted);display:block;font-size:12px}
+.btn{display:inline-block;background:var(--lajvard);color:#fff;border-radius:999px;padding:8px 22px;font-weight:800;font-size:15px;margin-top:10px}
+.splash{border-radius:24px;background:var(--lajvard);display:grid;place-items:center;padding:40px 20px;text-align:center;color:#dbe5f5}
+.splash img{width:72%;max-width:300px}
+.rules{color:var(--muted);max-width:760px;padding-inline-start:20px}
+footer{padding:36px 0 60px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="row"><img src="logo-plain.svg" alt="الروشة"><img src="app-icon.svg" alt=""></div>
+</div></header>
+
+<section><div class="wrap">
+  <p class="kicker">ایدهٔ لوگو</p>
+  <h2>الف و R؛ صخرهٔ روشه</h2>
+  <p class="lead">نشانه از دو حرف ساخته شده: یک الفِ عربی (از فونت ایران‌یکان، همان فونت فارسی سایت) و یک R که خودِ صخرهٔ روشه است. با هم «IR» خوانده می‌شوند: الف برای عربی، R برای Raouché.</p>
+  <div class="grid g3" style="margin-top:28px">
+    <div class="idea"><svg viewBox="8 22 88 80"><g transform="translate(15.64 96.00) scale(0.09431)" fill="#6E8B3D"><path d="M78 -668H205V0H78Z"/></g><path transform="translate(60.5 0) scale(0.82 1) translate(-60.5 0)" fill="#dfe3ea" fill-rule="evenodd" d="M31 96 L33 46 Q34 33 45 31 L68 29 Q82 28 84 41 V49 Q84 56 77 58 L84 62 Q87 64 87.5 68 L90 96 H80 V85 A10 10 0 0 0 60 85 V96 Z"/><circle cx="68.3" cy="89.5" r="3" fill="#b9c0cc"/></svg><h3>الف: آغاز زبان</h3><p>اولین حرف الفبای عربی و اولین قدم زبان‌آموز. از فونت ایران‌یکان سایت آمده و بدنهٔ ساده‌اش با R هم‌خوانی دارد.</p></div>
+    <div class="idea"><svg viewBox="8 22 88 80"><g transform="translate(15.64 96.00) scale(0.09431)" fill="#dfe3ea"><path d="M78 -668H205V0H78Z"/></g><path transform="translate(60.5 0) scale(0.82 1) translate(-60.5 0)" fill="#6E8B3D" fill-rule="evenodd" d="M31 96 L33 46 Q34 33 45 31 L68 29 Q82 28 84 41 V49 Q84 56 77 58 L84 62 Q87 64 87.5 68 L90 96 H80 V85 A10 10 0 0 0 60 85 V96 Z"/><circle cx="68.3" cy="89.5" r="3" fill="#0B6FB0"/></svg><h3>R: صخرهٔ روشه</h3><p>شانهٔ گرد سمت چپ، سقف صاف، و ستونی که سمت راست پایین‌تر از بدنه جدا می‌شود؛ درست مثل نیم‌رخ روشه. همان ستون پایهٔ R است. نماد مقاومت و اطمینان.</p></div>
+    <div class="idea"><svg viewBox="8 22 88 80"><g transform="translate(15.64 96.00) scale(0.09431)" fill="#dfe3ea"><path d="M78 -668H205V0H78Z"/></g><path transform="translate(60.5 0) scale(0.82 1) translate(-60.5 0)" fill="#dfe3ea" fill-rule="evenodd" d="M31 96 L33 46 Q34 33 45 31 L68 29 Q82 28 84 41 V49 Q84 56 77 58 L84 62 Q87 64 87.5 68 L90 96 H80 V85 A10 10 0 0 0 60 85 V96 Z"/><path d="M60.1 96 V85 A8.2 10 0 0 1 76.5 85 V96" fill="none" stroke="#0B6FB0" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="68.3" cy="89.5" r="3" fill="#0B6FB0"/></svg><h3>طاق باریک و نقطهٔ سفید</h3><p>طاق بین دو پایهٔ R به باریکی طاق واقعی روشه است: گذرگاهی به فرهنگ عرب. نقطهٔ سفید، نورِ آن سوی طاق است.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker">رنگ و برادری</p>
+  <h2>آبی مدیترانه، زیتونِ شام</h2>
+  <p class="lead">برادری در رنگ‌هاست. زمینه آبی مدیترانه است، همان آبی که دور روشه را گرفته و در کاشی‌های ایرانی هم هست. صخره زیتونی است: درخت زیتون، نماد سرزمین شام. دو فرهنگ در یک نشانه کنار هم نشسته‌اند.</p>
+  <div class="grid g4" style="margin-top:28px">
+    <div class="sw"><i style="background:#0B6FB0"></i><div><b>آبی مدیترانه (زمینهٔ آیکون)</b><code>#0B6FB0</code></div></div>
+    <div class="sw"><i style="background:#A9C063"></i><div><b>زیتونی روشن (صخره روی آبی)</b><code>#A9C063</code></div></div>
+    <div class="sw"><i style="background:#6E8B3D"></i><div><b>زیتونی (صخره روی سفید)</b><code>#6E8B3D</code></div></div>
+    <div class="sw"><i style="background:#596B3A"></i><div><b>زیتونی سازمانی (نام و متن)</b><code>#596B3A</code></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker">نسخه‌ها</p>
+  <h2>فایل‌ها</h2>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="tile"><div class="art"><img src="logo.svg" alt=""></div><div class="cap"><span>با آیکون (نسخهٔ اصلی)</span><a href="logo.svg" download>SVG</a></div></div>
+    <div class="tile"><div class="art"><img src="logo-plain.svg" alt=""></div><div class="cap"><span>بدون قاب</span><a href="logo-plain.svg" download>SVG</a></div></div>
+    <div class="tile"><div class="art"><img src="logo-tagline.svg" alt=""></div><div class="cap"><span>با شعار</span><a href="logo-tagline.svg" download>SVG</a></div></div>
+    <div class="tile"><div class="art"><img src="logo-stacked.svg" alt="" style="max-height:170px"></div><div class="cap"><span>عمودی</span><a href="logo-stacked.svg" download>SVG</a></div></div>
+    <div class="tile dark"><div class="art"><img src="logo-reversed.svg" alt=""></div><div class="cap"><span>روی آبی</span><a href="logo-reversed.svg" download>SVG</a></div></div>
+    <div class="tile"><div class="art"><img src="logo-mono.svg" alt=""></div><div class="cap"><span>تک‌رنگ، برای چاپ و مهر</span><a href="logo-mono.svg" download>SVG</a></div></div>
+  </div>
+  <div class="sizes" style="margin-top:28px">
+    <figure><img src="app-icon.svg" width="128" alt=""><br>آیکون اپ</figure>
+    <figure><img src="mark.svg" width="84" alt=""><br>نشانهٔ بدون قاب</figure>
+    <figure><img src="app-icon.svg" width="64" alt=""><br>۶۴</figure>
+    <figure><img src="favicon.svg" width="32" alt=""><br>۳۲</figure>
+    <figure><img src="favicon.svg" width="16" alt=""><br>۱۶</figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker">در محصول</p>
+  <h2>طاق باریک و نقطهٔ سفید، امضای سایت</h2>
+  <p class="lead">قاب طاق‌دار و نقطهٔ سفید می‌توانند امضای سایت شوند. هر لهجه یک دروازهٔ تازه است: امروز لبنانی باز است و بقیه به‌مرور باز می‌شوند، بی‌آنکه لوگو عوض شود.</p>
+  <div class="dialects"><div class="dcard on"><div class="dframe"><i></i></div>
+<b>لبنانی</b><span lang="ar">كيفك؟</span><em class="now">الان</em></div><div class="dcard"><div class="dframe"><i></i></div>
+<b>سوری</b><span lang="ar">كيفك؟</span><em>به‌زودی</em></div><div class="dcard"><div class="dframe"><i></i></div>
+<b>مصری</b><span lang="ar">إزيك؟</span><em>به‌زودی</em></div><div class="dcard"><div class="dframe"><i></i></div>
+<b>خلیجی</b><span lang="ar">شلونك؟</span><em>به‌زودی</em></div><div class="dcard"><div class="dframe"><i></i></div>
+<b>عراقی</b><span lang="ar">شلونك؟</span><em>به‌زودی</em></div><div class="dcard"><div class="dframe"><i></i></div>
+<b>مغربی</b><span lang="ar">لاباس؟</span><em>به‌زودی</em></div></div>
+  <div class="ui">
+    <div class="phone">
+      <div class="bar"><img src="logo-plain.svg" alt="الروشة"><span>لبنانی · سطح ۱</span></div>
+      <div class="lesson done"><span class="ar"></span><div>احوالپرسی<small>انجام شد</small></div></div>
+      <div class="lesson cur"><span class="ar"></span><div><b>در کافه</b><small>درس فعلی</small></div></div>
+      <div class="lesson"><span class="ar"></span><div>خرید از بازار<small>درس بعد</small></div></div>
+      <span class="btn">ادامهٔ درس</span>
+    </div>
+    <div class="splash"><img src="logo-reversed.svg" alt=""><p style="margin:18px 0 0">صفحهٔ شروع اپ</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker">قواعد</p>
+  <h2>چند قاعدهٔ ساده</h2>
+  <ul class="rules">
+    <li>آیکون همیشه روی آبی مدیترانه است. روی زمینهٔ روشن، صخره زیتونی و نقطه آبی می‌شود.</li>
+    <li>دهانهٔ طاق باریک می‌ماند و نقطه کوچک؛ بزرگشان نکنید. الف همیشه از فونت تجرید است.</li>
+    <li>دور لوگو دست‌کم به اندازهٔ پهنای طاق فضای خالی بماند.</li>
+    <li>کمینهٔ اندازه: لوگوی افقی ۱۱۰ پیکسل پهنا، آیکون ۱۶ پیکسل.</li>
+    <li>کش ندهید، نچرخانید، سایه و گرادیان نزنید.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">الروشة · هویت بصری · نسخهٔ نهایی</div></footer>
+</body></html>

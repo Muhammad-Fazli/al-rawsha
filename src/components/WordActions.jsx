@@ -1,0 +1,76 @@
+import { Bookmark, BookmarkCheck, CircleCheck, Layers } from 'lucide-preact';
+import { toast } from './Toast.jsx';
+import { Button, cx } from './ui.jsx';
+import { addToLeitner, inLeitner, toggleSaved, useStore } from '../lib/store.js';
+
+/* ───────────── Actions with feedback (shared by cards, detail and search) ───────────── */
+
+/** Add to / remove from «کلمات من». Adding offers the next natural step: practising it in Leitner. */
+export function toggleMyWord(item) {
+  const added = toggleSaved(item.id);
+  if (added) {
+    toast({
+      text: 'به کلمات من اضافه شد',
+      action: inLeitner(item.id) ? undefined : { label: 'افزودن به لایتنر', run: () => addWordToLeitner(item) },
+    });
+  } else {
+    toast({ text: 'از کلمات من حذف شد', action: { label: 'برگردان', run: () => toggleSaved(item.id) } });
+  }
+}
+
+export function addWordToLeitner(item) {
+  addToLeitner(item.id);
+  toast({ text: 'به لایتنر اضافه شد؛ امروز مرورش می‌کنی', action: { label: 'مرور', href: '#/practice/session?deck=due' } });
+}
+
+/** Icon-only bookmark for compact cards. */
+export function SaveButton({ item, class: c }) {
+  const saved = !!useStore('saved').ids[item.id];
+  return (
+    <button
+      type="button"
+      aria-label={saved ? 'حذف از کلمات من' : 'افزودن به کلمات من'}
+      title={saved ? 'در کلمات من' : 'افزودن به کلمات من'}
+      aria-pressed={saved ? 'true' : 'false'}
+      onClick={(e) => {
+        e.stopPropagation();
+        toggleMyWord(item);
+      }}
+      class={cx(
+        'relative z-10 inline-grid size-11 shrink-0 place-items-center rounded-md transition duration-150 ease-out hover:bg-sunken active:scale-90',
+        saved ? 'text-brand' : 'text-muted',
+        c,
+      )}
+    >
+      {saved ? <BookmarkCheck key="on" size={21} class="animate-pop" /> : <Bookmark size={21} />}
+    </button>
+  );
+}
+
+/**
+ * The two learning actions, side by side, labelled with their state.
+ * «کلمات من» = favourites; «لایتنر» = actually practising.
+ */
+export function WordActions({ item, class: c }) {
+  const saved = !!useStore('saved').ids[item.id];
+  const practising = !!useStore('srs').cards[item.id];
+  return (
+    <div class={cx('grid grid-cols-1 gap-2 sm:grid-cols-2', c)}>
+      <Button variant={saved ? 'soft' : 'primary'} onClick={() => toggleMyWord(item)} aria-pressed={saved ? 'true' : 'false'}>
+        {saved ? <BookmarkCheck key="on" size={18} class="animate-pop" aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />}
+        {saved ? 'در کلمات من' : 'افزودن به کلمات من'}
+      </Button>
+      {practising ? (
+        <Button as="a" href="#/practice" variant="secondary" class="text-secondary">
+          <CircleCheck key="on" size={18} class="animate-pop" aria-hidden="true" />
+          در حال تمرین
+        </Button>
+      ) : (
+        <Button variant="secondary" onClick={() => addWordToLeitner(item)}>
+          <Layers size={18} aria-hidden="true" />
+          افزودن به لایتنر
+        </Button>
+      )}
+    </div>
+  );
+}

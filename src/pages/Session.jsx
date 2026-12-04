@@ -1,0 +1,160 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Check, PartyPopper, RotateCcw, Sparkles, Undo2, X } from 'lucide-preact';
+import { Page, TopBar } from '../components/AppShell.jsx';
+import { Flashcard } from '../components/Flashcard.jsx';
+import { LockedState } from '../components/Locked.jsx';
+import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
+import { Button, cx, PRESS, ProgressBar } from '../components/ui.jsx';
+import { canUse } from '../lib/access.js';
+import { useItems } from '../lib/data.js';
+import { buildDeck, deckTitle } from '../lib/decks.js';
+import { addPoints, gradeCard, POINTS } from '../lib/store.js';
+import { faNum } from '../lib/text.js';
+
+const GRADES = [
+  { k: 'hard', label: 'بلد نبودم', icon: X, cls: 'border-line bg-surface text-danger' },
+  { k: 'review', label: 'مرور دوباره', icon: Undo2, cls: 'border-line bg-surface text-accent' },
+  { k: 'know', label: 'بلدم', icon: Check, cls: 'border-secondary bg-secondary text-canvas' },
+];
+const EMPTY_TALLY = { know: 0, review: 0, hard: 0, learned: 0 };
+
+export default function Session({ query }) {
+  const { state, data, retry } = useItems();
+  const [deck, setDeck] = useState(null);
+  const [i, setI] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [tally, setTally] = useState(EMPTY_TALLY);
+  const [earned, setEarned] = useState(0);
+  const awardedRound = useRef(false);
+  const back = query.deck === 'lesson' ? `/learn?l=${query.l}&open=${query.h}` : '/practice';
+
+  useEffect(() => {
+    if (data) {
+      setDeck(buildDeck(data, query));
+      setI(0);
+      setFlipped(false);
+      setTally(EMPTY_TALLY);
+      setEarned(0);
+      awardedRound.current = false;
+    }
+  }, [data, query.deck, query.l, query.h]);
+
+  const grade = (g) => {
+    const item = deck[i];
+    if (!item) return;
+    const { learned } = gradeCard(item.id, g);
+    if (learned) setEarned((e) => e + POINTS.word);
+    setTally((t) => ({ ...t, [g]: t[g] + 1, learned: t.learned + (learned ? 1 : 0) }));
+    // "hard" cards come back once more at the end of this session.
+    if (g === 'hard' && deck.indexOf(item, i + 1) === -1) setDeck((d) => d.concat(item));
+    setFlipped(false);
+    setI((x) => x + 1);
+  };
+
+  // Keyboard: 1/2/3 to grade once the card is flipped.
+  useEffect(() => {
+    const on = (e) => {
+      if (!flipped) return;
+      const g = { 1: 'hard', 2: 'review', 3: 'know' }[e.key];
+      if (g) grade(g);
+    };
+    addEventListener('keydown', on);
+    return () => removeEventListener('keydown', on);
+  });
+
+  // One small reward per finished round: review (due cards) +5, free practice +10.
+  const roundDone = !!deck?.length && i >= deck.length;
+  useEffect(() => {
+    if (!roundDone || awardedRound.current) return;
+    awardedRound.current = true;
+    const pts = addPoints(query.deck === 'due' ? POINTS.review : POINTS.practice);
+    setEarned((e) => e + pts);
+  }, [roundDone]);
+
+  const title = deckTitle(query);
+  if (query.deck === 'lesson' && !canUse(+query.l, +query.h, 'flashcards')) {
+    return <Page><TopBar back={back} title={title} /><LockedState title="فلش‌کارت این درس با اشتراک باز می‌شود" back={`#${back}`} backLabel="بازگشت به گام‌های درس" /></Page>;
+  }
+  if (state === 'error') return <Page><TopBar back={back} title={title} /><ErrorState onRetry={retry} /></Page>;
+  if (!deck) return <Page><TopBar back={back} title={title} /><CardListSkeleton rows={1} /></Page>;
+
+  if (!deck.length) {
+    return (
+      <Page>
+        <TopBar back={back} title={title} />
+        <EmptyState title="کارتی برای این دسته نیست." text={query.deck === 'saved' ? 'اول چند واژه به «کلمات من» اضافه کن.' : 'دسته‌ی دیگری را امتحان کن.'} action={<Button as="a" href="#/practice" variant="secondary">بازگشت به تمرین</Button>} />
+      </Page>
+    );
+  }
+
+  const finished = i >= deck.length;
+  const again = () => {
+    setDeck(buildDeck(data, query));
+    setI(0);
+    setTally(EMPTY_TALLY);
+    setEarned(0);
+    awardedRound.current = false;
+  };
+  return (
+    <Page>
+      <TopBar back={back} title={title} subtitle={finished ? 'تمام شد' : `کارت ${faNum(i + 1)} از ${faNum(deck.length)}`} />
+      <ProgressBar value={Math.min(i, deck.length)} max={deck.length} tone="secondary" label="پیشرفت جلسه" class="mb-5" />
+
+      {finished ? (
+        <section class="flex flex-col items-center py-10 text-center animate-fade-up">
+          <span class="grid size-16 place-items-center bg-secondary-soft text-secondary rounded-full">
+            <PartyPopper size={30} />
+          </span>
+          <h2 class="mt-4 text-h2 font-black">آفرین! این دور تمام شد.</h2>
+          <p class="mt-1 text-muted">کارت‌هایی که بلد بودی دیرتر دوباره می‌آیند؛ بقیه زودتر.</p>
+          {earned > 0 && (
+            <p class="mt-4 inline-flex h-9 items-center gap-1.5 bg-accent-soft px-4 font-black text-accent rounded-full animate-pop">
+              <Sparkles size={16} aria-hidden="true" /> +{faNum(earned)} امتیاز
+            </p>
+          )}
+          {tally.learned > 0 && <p class="mt-2 text-caption font-semibold text-secondary">{faNum(tally.learned)} واژه به مرحله‌ی «یادگرفته» رسید.</p>}
+          <dl class="mt-6 grid w-full max-w-sm grid-cols-3 gap-2">
+            {GRADES.slice().reverse().map((g) => (
+              <div key={g.k} class="border border-line bg-surface p-3 rounded-md">
+                <dt class="text-caption text-muted">{g.label}</dt>
+                <dd class="text-h3 font-black">{faNum(tally[g.k])}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="mt-8 flex w-full max-w-sm flex-col gap-2">
+            <Button size="lg" onClick={again}>
+              <RotateCcw size={18} aria-hidden="true" /> یک دور دیگر
+            </Button>
+            <Button as="a" href={'#' + back} variant="secondary" size="lg">بازگشت</Button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <Flashcard key={`${deck[i].id}-${i}`} item={deck[i]} flipped={flipped} onFlip={() => setFlipped(!flipped)} onSwipe={(g) => (flipped ? grade(g) : setFlipped(true))} />
+          <p class="mt-3 text-center text-caption text-muted" aria-hidden="true">
+            زدن = دیدن معنی · کشیدن به راست = بلدم · به چپ = مرور دوباره
+          </p>
+          <div class="mt-5 grid grid-cols-3 gap-2" aria-label="ارزیابی">
+            {GRADES.map((g) => (
+              <button
+                key={g.k}
+                type="button"
+                disabled={!flipped}
+                onClick={() => grade(g.k)}
+                class={cx('flex h-16 flex-col items-center justify-center gap-0.5 text-body font-bold border rounded-lg disabled:opacity-40', g.cls, PRESS)}
+              >
+                <g.icon size={20} aria-hidden="true" />
+                {g.label}
+              </button>
+            ))}
+          </div>
+          {!flipped && (
+            <Button variant="secondary" size="lg" class="mt-3 w-full" onClick={() => setFlipped(true)}>
+              نمایش معنی
+            </Button>
+          )}
+        </>
+      )}
+    </Page>
+  );
+}
