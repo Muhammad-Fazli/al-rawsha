@@ -2,9 +2,11 @@ import { useState } from 'preact/hooks';
 import { Bookmark, ChevronDown, ChevronLeft, Eye, Flame, Info, LogIn, LogOut, Monitor, Moon, Sparkles, Sun, WifiOff } from 'lucide-preact';
 import { ArchMark } from '../components/Brand.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { toast } from '../components/Toast.jsx';
 import { Button, CARD, cx, ProgressBar, ProgressRing } from '../components/ui.jsx';
 import { allLessons, meta } from '../lib/data.js';
-import { courseProgress, learnedCount, POINTS, resetAll, signOut, stageOf, streak, update, useStore } from '../lib/store.js';
+import { signOut } from '../lib/auth.js';
+import { courseProgress, learnedCount, POINTS, resetAll, stageOf, streak, update, useStore } from '../lib/store.js';
 import { faNum, formatPhone, LEVELS } from '../lib/text.js';
 import { setTheme } from '../lib/theme.js';
 
@@ -285,7 +287,7 @@ export default function Profile() {
             </button>
           </Row>
           {account.phone && (
-            <Row icon={LogOut} title="خروج از حساب" as="button" type="button" onClick={signOut} class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start hover:bg-sunken/60" />
+            <Row icon={LogOut} title="خروج از حساب" as="button" type="button" onClick={() => signOut().catch(() => toast({ text: 'خروج انجام نشد؛ اتصال اینترنت را بررسی کن.' }))} class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-start hover:bg-sunken/60" />
           )}
         </div>
       </section>

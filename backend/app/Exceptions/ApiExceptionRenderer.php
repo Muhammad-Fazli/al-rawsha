@@ -47,7 +47,12 @@ class ApiExceptionRenderer
             return $this->json($status, $denied->getCode(), $denied->getMessage(), $e->getHeaders());
         }
 
-        return $this->json($status, headers: $e->getHeaders());
+        $response = $this->json($status, headers: $e->getHeaders());
+        if ($status === 429 && isset($e->getHeaders()['Retry-After'])) {
+            $response->setData($response->getData(true) + ['retry_after' => (int) $e->getHeaders()['Retry-After']]);
+        }
+
+        return $response;
     }
 
     private function json(int $status, ?string $code = null, ?string $message = null, array $headers = []): JsonResponse

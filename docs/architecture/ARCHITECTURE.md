@@ -224,6 +224,10 @@ Client Action → Form Request (Validation) → Policy → Service (Business Rul
   - `VITE_API_URL` (فقط از `.env.*` Vite؛ نمونه در `.env.example`) ⇒ Itemها از `/items` و درس‌نامه از `/lessons/{l-h}/sections`. هر خطا (شبکه، API خاموش، 401/403) ⇒ همان داده‌ی bundle. بدون `VITE_API_URL` (build فعلی production) ⇒ رفتار قبلی، بدون درخواست شبکه.
   - درس‌نامه‌ی قفل اصلاً درخواست نمی‌شود. `meta.json` (فهرست درس‌ها) و ترجمه‌ی مثال‌ها در صفحه‌ی واژه (`Word.jsx` ← `loadLevel`) هنوز از bundle می‌آیند؛ هر دو در مرحله‌ی ۷ (حذف درس‌نامه از bundle) جابه‌جا می‌شوند.
   - CORS: فقط Originهای `CORS_ALLOWED_ORIGINS` در `.env` Backend.
+- **وضعیت مرحله‌ی ۲ (2026-12-04، انجام شد):**
+  - Backend: `POST /auth/otp`، `POST /auth/otp/verify` (Session برای وب، Token با `device_name`)، `POST /auth/logout`، `GET /me`؛ جدول `otp_codes` و ستون‌های ورود روی `users`.
+  - Frontend: `src/lib/auth.js`؛ صفحه‌ی ورود به API وصل است؛ `sf:account` فقط cache جلسه‌ی سرور است و در شروع برنامه با `/me` به‌روز می‌شود (401 ⇒ خارج‌شده). خروج اول روی سرور، بعد محلی.
+  - هنوز هیچ قابلیتی پشت ورود قفل نشده و داده‌ی یادگیری همان localStorage است (مرحله‌های ۳ تا ۶).
 - هر مرحله: endpoint ⇒ تست ⇒ Frontend ⇒ بررسی (پرامپت §۲۶). ترتیب ۸ و ۹ قابل جابه‌جایی است.
 - **آفلاین برای کاربر واردشده:** اقدام‌ها اول در UI اعمال و در صف محلی (`sf:outbox`) با `client_event_id` ذخیره می‌شوند؛ با برگشت اینترنت ارسال و با پاسخ سرور هماهنگ می‌شوند. سرور مرجع نهایی است.
 - **خروج از حساب:** cache شخصی از دستگاه پاک می‌شود.

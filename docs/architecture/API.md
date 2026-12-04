@@ -504,3 +504,8 @@ Feature test برای هر endpoint، روی `shami_fars_testing` و فقط با
 | G3-03 | `User::hasActiveSubscription()` تا مرحله‌ی ۷ (جدول اشتراک) همیشه `false` است | قفل گام‌ها طبق D-32 فعال می‌ماند |
 | G3-04 | موضوع‌ها از `src/lib/data.js` به `src/data/topics.json` (با `slug` ثابت `t1`…`t10`) منتقل شدند؛ Frontend همان را import می‌کند | منبع واحد برای Frontend و Import |
 | G3-05 | عنوان سطح‌ها (مبتدی/متوسط/پیشرفته) هنگام اولین Import از ثابت داخل `ContentImporter` می‌آید (در `src/data` نیست) | بعداً در پنل قابل ویرایش |
+| G3-06 | `/me` در مرحله‌ی ۲ فقط `user` و `subscription` را می‌دهد؛ `stats` و `needs_local_import` با جدول‌هایشان (مراحل ۳–۵) اضافه می‌شوند. `PATCH /me` هم مرحله‌ی ۳ (همراه ادغام تنظیمات) | ساخت مرحله‌به‌مرحله (§۱۶) |
+| G3-07 | `purpose: link` و `POST /me/phone` همراه Google (مرحله‌ی ۸) ساخته می‌شوند؛ الان فقط `login` | بدون حساب Google، اتصال شماره معنی ندارد |
+| G3-08 | درایور `log` پیامک در production خطا می‌دهد (کد ورود هرگز در لاگ production نمی‌رود) | ایمنی D-19 |
+| G3-09 | تأیید کد: علاوه بر ۵ تلاش هر کد، ۱۰ درخواست در دقیقه برای هر IP | کند کردن حدس خودکار |
+| G3-10 | Frontend همه‌ی درخواست‌ها را با `credentials: include` می‌فرستد؛ POSTها اول `/sanctum/csrf-cookie` و بعد هدر `X-XSRF-TOKEN`. بدون `VITE_API_URL` ورود همان نسخه‌ی نمایشی می‌ماند | Sanctum SPA (G1-03) |

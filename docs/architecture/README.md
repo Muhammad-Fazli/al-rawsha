@@ -17,7 +17,7 @@
 | 0 — Audit | ✅ تأیید شد (2026-12-04)؛ سؤال‌های Blocking پاسخ گرفتند (D-08 تا D-23) |
 | 1 — Architecture | ✅ تأیید شد (2026-12-04)؛ G1-01…G1-11 و D-24…D-34 |
 | 2 — Data + API Contract | ✅ تأیید شد (2026-12-04)؛ G2-01…G2-11 و D-35 |
-| 3 — Implementation | در حال انجام — راه‌اندازی ✅؛ **مرحله‌ی ۱ ✅** (Backend: محتوا + `content:import` + API عمومی، ۱۵ تست؛ Frontend: `src/lib/api.js`، Itemها و درس‌نامه از API با fallback به bundle)؛ بعدی: مرحله‌ی ۲ (OTP + Sanctum) |
+| 3 — Implementation | در حال انجام — مرحله‌ی ۱ ✅ (محتوا + Import + API عمومی + اتصال Frontend)؛ **مرحله‌ی ۲ ✅** (ورود OTP + Sanctum، ۳۵ تست)؛ بعدی: مرحله‌ی ۳ (`/me/state` + انتقال یک‌باره‌ی داده‌ی محلی) |
 
 ## خلاصه‌ی Audit (Gate 0)
 
@@ -47,3 +47,4 @@
 - **Laravel 13.45** در `backend/`؛ Composer 2.8 (`C:\composer\composer.phar`).
 - **DB:** MariaDB 10.4.32؛ dev = `shami_fars`، تست = `shami_fars_testing` (در `phpunit.xml`). ستون JSON روی 10.4 = `LONGTEXT CHECK(json_valid)` (بررسی شد).
 - **git:** `git init` در ریشه (D-09)؛ هنوز commit نشده. `*.zip` و `.claude/settings.local.json` به `.gitignore` اضافه شد.
+- **ورود در توسعه:** کد ورود در `backend/storage/logs/laravel.log` نوشته می‌شود (خط `[sms] to 09…`)؛ پیامک واقعی بعد از انتخاب سرویس (D-19).

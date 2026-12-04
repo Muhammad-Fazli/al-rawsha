@@ -87,3 +87,8 @@
 | G3-03 | 2026-12-04 | `hasActiveSubscription()` تا مرحله‌ی ۷ = false | D-32 | — | Technical |
 | G3-04 | 2026-12-04 | موضوع‌ها در `src/data/topics.json` | منبع واحد | Frontend: `data.js` | Technical |
 | G3-05 | 2026-12-04 | عنوان سطح‌ها در اولین Import از ثابت Importer | در داده نیست | — | Technical |
+| G3-06 | 2026-12-04 | `/me` در مرحله‌ی ۲ فقط `user` و `subscription` را می‌دهد؛ `stats` و `needs_local_import` با جدول‌هایشان (مراحل ۳–۵) اضافه می‌شوند. `PATCH /me` هم مرحله‌ی ۳ (همراه ادغام تنظیمات) | ساخت مرحله‌به‌مرحله (§۱۶) | `API.md` §۷ | Technical |
+| G3-07 | 2026-12-04 | `purpose: link` و `POST /me/phone` همراه Google (مرحله‌ی ۸) ساخته می‌شوند؛ الان فقط `login` | بدون حساب Google، اتصال شماره معنی ندارد | `API.md` §۷ | Technical |
+| G3-08 | 2026-12-04 | درایور `log` پیامک در production خطا می‌دهد (کد ورود هرگز در لاگ production نمی‌رود) | ایمنی D-19 | `API.md` §۷ | Technical |
+| G3-09 | 2026-12-04 | تأیید کد: علاوه بر ۵ تلاش هر کد، ۱۰ درخواست در دقیقه برای هر IP | کند کردن حدس خودکار | `API.md` §۷ | Technical |
+| G3-10 | 2026-12-04 | Frontend همه‌ی درخواست‌ها را با `credentials: include` می‌فرستد؛ POSTها اول `/sanctum/csrf-cookie` و بعد هدر `X-XSRF-TOKEN`. بدون `VITE_API_URL` ورود همان نسخه‌ی نمایشی می‌ماند | Sanctum SPA (G1-03) | `API.md` §۷ | Technical |

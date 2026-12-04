@@ -5,15 +5,11 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
 import { Button, cx } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
-import { signIn } from '../lib/store.js';
+import { apiEnabled } from '../lib/api.js';
+import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js';
 import { faDigits, faNum, formatPhone } from '../lib/text.js';
 
-/*
-  UI/UX only. No SMS, no auth API, no tokens: the "send" and "verify" steps are simulated
-  so the flow can be designed and tested. Swap `fakeRequest` for real calls in the backend phase.
-*/
-const RESEND_SECONDS = 120;
-const fakeRequest = (ms = 700) => new Promise((r) => setTimeout(r, ms));
+// Phone + one-time code (API.md §3.2). With no backend configured, src/lib/auth.js simulates it.
 
 /** Persian/Arabic digits → Latin, strip spaces/dashes, normalise +98 / 0098 / 9xx forms to 09xxxxxxxxx. */
 function normalizePhone(raw) {
@@ -32,18 +28,25 @@ function PhoneStep({ initial, onSent }) {
   const [value, setValue] = useState(initial ? formatPhone(initial) : '');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState('');
   const phone = normalizePhone(value);
   const ok = validPhone(phone);
-  const showError = touched && value && !ok;
+  const showError = (touched && value && !ok) || !!serverError;
 
   const submit = async (e) => {
     e.preventDefault();
     setTouched(true);
     if (!ok || busy) return;
     setBusy(true);
-    await fakeRequest();
-    setBusy(false);
-    onSent(phone);
+    setServerError('');
+    try {
+      await sendCode(phone);
+      onSent(phone);
+    } catch (err) {
+      setServerError(authErrorText(err));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -62,7 +65,10 @@ function PhoneStep({ initial, onSent }) {
           dir="ltr"
           placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
           value={value}
-          onInput={(e) => setValue(e.currentTarget.value)}
+          onInput={(e) => {
+            setValue(e.currentTarget.value);
+            setServerError('');
+          }}
           onBlur={() => setTouched(true)}
           aria-invalid={showError ? 'true' : 'false'}
           aria-describedby="phone-hint"
@@ -71,7 +77,7 @@ function PhoneStep({ initial, onSent }) {
         />
       </div>
       <p id="phone-hint" class={cx('mt-2 text-caption', showError ? 'font-semibold text-danger' : 'text-muted')} role={showError ? 'alert' : undefined}>
-        {showError ? 'شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : 'مثلاً ۰۹۱۲۳۴۵۶۷۸۹ — اعداد فارسی هم قبول است.'}
+        {serverError || (showError ? 'شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : 'مثلاً ۰۹۱۲۳۴۵۶۷۸۹ — اعداد فارسی هم قبول است.')}
       </p>
 
       <Button type="submit" size="lg" class="mt-6 w-full" disabled={busy} aria-busy={busy ? 'true' : 'false'}>
@@ -103,16 +109,17 @@ function OtpStep({ phone, onEdit, onVerified }) {
   const verify = async (code) => {
     setBusy(true);
     setError('');
-    await fakeRequest(800);
-    setBusy(false);
-    // Demo rule so the error state can be seen: «000000» is treated as a wrong code.
-    if (code === '000000') {
-      setError('کد وارد شده درست نیست. دوباره امتحان کن.');
+    try {
+      await verifyCode(phone, code);
+      onVerified();
+    } catch (err) {
+      setError(authErrorText(err));
+      if (err.code === 'otp_expired') setLeft(0); // offer a new code right away
       setDigits(['', '', '', '', '', '']);
-      refs.current[0]?.focus();
-      return;
+      setTimeout(() => refs.current[0]?.focus());
+    } finally {
+      setBusy(false);
     }
-    onVerified();
   };
 
   const setAt = (i, v) => {
@@ -150,13 +157,18 @@ function OtpStep({ phone, onEdit, onVerified }) {
 
   const resend = async () => {
     setBusy(true);
-    await fakeRequest(500);
-    setBusy(false);
-    setLeft(RESEND_SECONDS);
-    setDigits(['', '', '', '', '', '']);
-    setError('');
-    refs.current[0]?.focus();
-    toast({ text: 'کد جدید ارسال شد' });
+    try {
+      await sendCode(phone);
+      setLeft(RESEND_SECONDS);
+      setDigits(['', '', '', '', '', '']);
+      setError('');
+      toast({ text: 'کد جدید ارسال شد' });
+    } catch (err) {
+      setError(authErrorText(err));
+    } finally {
+      setBusy(false);
+      setTimeout(() => refs.current[0]?.focus());
+    }
   };
 
   return (
@@ -216,9 +228,11 @@ function OtpStep({ phone, onEdit, onVerified }) {
         )}
       </div>
 
-      <p class="mt-8 bg-sunken p-3 text-caption text-muted rounded-md">
-        نسخه‌ی نمایشی: پیامکی ارسال نمی‌شود. هر کد ۶ رقمی پذیرفته می‌شود (به‌جز ۰۰۰۰۰۰ برای دیدن حالت خطا).
-      </p>
+      {!apiEnabled && (
+        <p class="mt-8 bg-sunken p-3 text-caption text-muted rounded-md">
+          نسخه‌ی نمایشی: پیامکی ارسال نمی‌شود. هر کد ۶ رقمی پذیرفته می‌شود (به‌جز ۰۰۰۰۰۰ برای دیدن حالت خطا).
+        </p>
+      )}
     </div>
   );
 }
@@ -279,10 +293,7 @@ export default function Login() {
           <OtpStep
             phone={phone}
             onEdit={() => setStep('phone')}
-            onVerified={() => {
-              signIn(phone);
-              setStep('done');
-            }}
+            onVerified={() => setStep('done')}
           />
         )}
         {step === 'done' && <SuccessStep />}

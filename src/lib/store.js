@@ -33,8 +33,8 @@ const defaults = {
   score: { total: 0, awarded: {} },
   // Lesson quizzes: best score (0–100) per lesson "l-h".
   quiz: { best: {} },
-  // UI-only sign-in (no backend yet): just remembers the number the user typed.
-  account: { phone: null, at: null },
+  // Who is signed in — a cache of the server session (src/lib/auth.js), not the source of truth.
+  account: { phone: null, at: null, subscription: false },
 };
 
 const state = {};
@@ -262,8 +262,6 @@ export function courseProgress(totalLessons) {
 }
 
 /* ───────────── Account (UI only) ───────────── */
-export const signIn = (phone) => update('account', () => ({ phone, at: Date.now() }));
-export const signOut = () => update('account', () => ({ phone: null, at: null }));
 
 // Existing learners shouldn't start from zero: seed the score once from what they already did.
 if (!hadScore) {
