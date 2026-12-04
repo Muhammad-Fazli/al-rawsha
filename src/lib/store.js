@@ -110,19 +110,7 @@ export function uncompleteLesson(l, h) {
   });
 }
 
-/* ───────────── My Words (favourites) ───────────── */
-
-export const isSaved = (id) => !!state.saved.ids[id];
-export function toggleSaved(id) {
-  const adding = !state.saved.ids[id];
-  update('saved', (s) => {
-    const ids = { ...s.ids };
-    if (ids[id]) delete ids[id];
-    else ids[id] = Date.now();
-    return { ids };
-  });
-  return adding;
-}
+/* My Words (favourites): see src/lib/mywords.js (login lock + server sync). */
 
 /* Leitner intervals in days for boxes 1..5 */
 const INTERVALS = [0, 1, 3, 7, 16];

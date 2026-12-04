@@ -2,6 +2,8 @@
 // progress into the account (D-11, POST /me/import). Stage 3: after the import the server
 // is the source of truth; per-action sync comes in later stages (ARCHITECTURE.md §16).
 import { ApiError, apiDelete, apiEnabled, apiGet, apiPatch, apiPost, apiUpload } from './api.js';
+import { applyServerSaved } from './mywords.js';
+import { flush } from './outbox.js';
 import { getState, update } from './store.js';
 import { applyTheme } from './theme.js';
 
@@ -13,6 +15,10 @@ export const emptyProfile = Object.fromEntries(PROFILE_KEYS.map((k) => [k, null]
 const DEVICE_KEY = 'sf:device';
 const IMPORTED_KEY = 'sf:imported'; // { [phone]: timestamp } — accounts this device already moved its data into
 const BACKUP_KEY = 'sf:backup';
+// Whose account the cached learning data belongs to. Another account signing in on this device
+// must not be offered to import it (G3-15).
+const OWNER_KEY = 'sf:owner';
+const setOwner = (phone) => localStorage.setItem(OWNER_KEY, phone);
 
 const readJson = (k, fb) => {
   try {
@@ -59,7 +65,9 @@ export function hasLocalData(s = getState()) {
 /** Should we offer «انتقال پیشرفت این دستگاه»? */
 export function importPending(s = getState()) {
   const phone = s.account.phone;
-  return apiEnabled && !!phone && !readJson(IMPORTED_KEY, {})[phone] && hasLocalData(s);
+  const owner = localStorage.getItem(OWNER_KEY);
+  if (!apiEnabled || !phone || (owner && owner !== phone)) return false;
+  return !readJson(IMPORTED_KEY, {})[phone] && hasLocalData(s);
 }
 
 /* ───────────── Server → local cache ───────────── */
@@ -86,7 +94,7 @@ export const clearProfile = () => update('profile', () => emptyProfile);
 function applyState(st) {
   const s = getState();
   const ms = (iso) => (iso ? Date.parse(iso) : Date.now());
-  update('saved', () => ({ ids: Object.fromEntries(st.saved.map((id) => [id, s.saved.ids[id] || Date.now()])) }));
+  applyServerSaved(st.saved);
   update('srs', () => ({ cards: Object.fromEntries(Object.entries(st.cards).map(([id, c]) => [id, { b: c.b, d: ms(c.d), r: c.r }])) }));
   const last = st.progress.last;
   const [l, h] = last ? last.key.split('-').map(Number) : [];
@@ -129,9 +137,26 @@ export async function importLocal() {
   });
 
   writeJson(IMPORTED_KEY, { ...readJson(IMPORTED_KEY, {}), [phone]: Date.now() });
+  setOwner(phone);
   applyState(res.state);
+  flush();
   applyUser(res.user, s.account.subscription);
   return res.summary;
+}
+
+/**
+ * Bring the account's synced data into the cache (stage 4: «کلمات من»; later stages add the rest).
+ * Skipped while this device still has data waiting to be imported, so nothing local is overwritten.
+ * Throws ApiError.
+ */
+export async function pullState() {
+  const phone = getState().account.phone;
+  if (!apiEnabled || !phone || importPending()) return;
+  await flush(); // send queued changes first, so the answer already includes them
+  const st = await apiGet('/me/state');
+  if (getState().account.phone !== phone) return; // signed out meanwhile
+  applyServerSaved(st.saved);
+  setOwner(phone);
 }
 
 /** PATCH /me with only the changed fields; null clears a field. Throws ApiError (422 → field errors). */

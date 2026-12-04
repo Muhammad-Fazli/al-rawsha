@@ -6,6 +6,7 @@ import { Button, CARD, cx, PRESS, SectionHeader, TONE_SOFT } from '../components
 import { meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { addToLeitner, dueIds, LEARNED_BOX, nextDueAt, useStore } from '../lib/store.js';
+import { useSavedIds } from '../lib/mywords.js';
 import { faNum, LEVELS } from '../lib/text.js';
 
 const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
@@ -125,7 +126,7 @@ function TodayHero({ cards, savedIds }) {
 
 export default function Practice() {
   const cards = useStore('srs').cards;
-  const savedIds = useStore('saved').ids;
+  const savedIds = useSavedIds();
   const saved = Object.keys(savedIds).length;
   const inBox = Object.keys(cards).length;
   const learned = Object.values(cards).filter((c) => c.b >= LEARNED_BOX).length;

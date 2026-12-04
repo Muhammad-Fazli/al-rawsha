@@ -57,6 +57,7 @@ async function send(method, path, body, timeout) {
 /** POST/PATCH/DELETE `/api/v1{path}` (fetch the CSRF cookie first when needed). Return `data`. Throw ApiError. */
 export const apiPost = (path, body) => send('POST', path, body);
 export const apiPatch = (path, body) => send('PATCH', path, body);
+export const apiPut = (path, body) => send('PUT', path, body);
 export const apiDelete = (path) => send('DELETE', path);
 /** Multipart upload (a FormData body); slow networks get more time. */
 export const apiUpload = (path, form) => send('POST', path, form, 30000);

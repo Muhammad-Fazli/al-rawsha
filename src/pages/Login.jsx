@@ -8,6 +8,7 @@ import { navigate } from '../lib/router.js';
 import { apiEnabled } from '../lib/api.js';
 import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js';
 import { importPending } from '../lib/me.js';
+import { dropIntent, pendingIntent, resumeIntent } from '../lib/intent.js';
 import { ImportPrompt } from '../components/ImportPrompt.jsx';
 import { faDigits, faNum, formatPhone } from '../lib/text.js';
 
@@ -242,8 +243,11 @@ function OtpStep({ phone, onEdit, onVerified }) {
 /* ───────────── Step 3: success ───────────── */
 
 function SuccessStep() {
+  // D-10: finish what the guest was doing (e.g. saving a word) and go back to that page.
+  const [target] = useState(resumeIntent);
+  const home = target === '/';
   useEffect(() => {
-    const t = setTimeout(() => navigate('/', null, { replace: true }), 1800);
+    const t = setTimeout(() => navigate(target, null, { replace: true }), 1800);
     return () => clearTimeout(t);
   }, []);
   return (
@@ -253,10 +257,10 @@ function SuccessStep() {
       </span>
       <h1 class="mt-5 text-h2 font-black">ورود با موفقیت انجام شد.</h1>
       <p class="mt-1 text-muted">
-        <span lang="ar" class="text-ar-sm font-bold">أهلا وسهلا!</span> در حال رفتن به خانه…
+        <span lang="ar" class="text-ar-sm font-bold">أهلا وسهلا!</span> {home ? 'در حال رفتن به خانه…' : 'در حال برگشت به همان صفحه…'}
       </p>
-      <Button as="a" href="#/" size="lg" class="mt-6 w-full max-w-xs">
-        رفتن به خانه
+      <Button as="a" href={`#${target}`} size="lg" class="mt-6 w-full max-w-xs">
+        {home ? 'رفتن به خانه' : 'ادامه'}
       </Button>
     </div>
   );
@@ -265,6 +269,9 @@ function SuccessStep() {
 export default function Login() {
   const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
+  const [reason] = useState(() => pendingIntent()?.reason);
+  // Leaving without signing in cancels the action; after success it was already used. A reload keeps it.
+  useEffect(() => dropIntent, []);
 
   return (
     <Page>
@@ -281,6 +288,11 @@ export default function Login() {
             <span class="h-1 flex-1 bg-brand rounded-full" />
             <span class={cx('h-1 flex-1 rounded-full transition-colors duration-300', step === 'otp' ? 'bg-brand' : 'bg-line')} />
           </div>
+        )}
+        {step === 'phone' && reason && (
+          <p class="mb-4 bg-brand-soft p-3 text-caption font-semibold text-brand rounded-lg" role="note">
+            {reason}
+          </p>
         )}
         {step === 'phone' && (
           <PhoneStep

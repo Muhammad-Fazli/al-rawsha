@@ -10,6 +10,7 @@ import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { meta, searchItems, TOPICS, useItems } from '../lib/data.js';
 import { href, navigate } from '../lib/router.js';
 import { dueIds, useStore } from '../lib/store.js';
+import { useSavedIds } from '../lib/mywords.js';
 import { faNum, KIND, LEVELS } from '../lib/text.js';
 import { useDebounced } from '../lib/useDebounced.js';
 
@@ -53,7 +54,7 @@ function Shortcut({ to, icon: Icon, title, sub, tone }) {
  */
 const STRIP_MAX = 8;
 export function MyWordsStrip({ items }) {
-  const ids = useStore('saved').ids;
+  const ids = useSavedIds();
   const srs = useStore('srs').cards;
   const all = Object.keys(ids);
   const list = items ? items.filter((d) => ids[d.id]).sort((a, b) => ids[b.id] - ids[a.id]).slice(0, STRIP_MAX) : [];

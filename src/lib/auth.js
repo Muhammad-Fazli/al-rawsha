@@ -2,7 +2,8 @@
 // `sf:account` only caches who is signed in so the UI can render offline.
 // Without a backend (VITE_API_URL unset) the old simulated flow keeps working for the demo build.
 import { ApiError, apiEnabled, apiGet, apiPost } from './api.js';
-import { applyUser, clearProfile } from './me.js';
+import { applyUser, clearProfile, importPending, pullState } from './me.js';
+import { clearOutbox, flush, pendingOps } from './outbox.js';
 import { update } from './store.js';
 import { faNum } from './text.js';
 
@@ -26,6 +27,7 @@ export async function verifyCode(phone, code) {
   }
   const data = await apiPost('/auth/otp/verify', { phone, code });
   applyUser(data.user);
+  await pullState().catch(() => {}); // the list loads again on the next start if this fails
 }
 
 /** Re-check the session (app start). A 401 means signed out; network errors keep the cached state. */
@@ -34,6 +36,7 @@ export async function refreshAccount() {
   try {
     const me = await apiGet('/me');
     applyUser(me.user, me.subscription?.active);
+    await pullState();
   } catch (e) {
     if (e.status === 401) {
       update('account', () => signedOut);
@@ -42,9 +45,16 @@ export async function refreshAccount() {
   }
 }
 
-/** Sign out on the server, then locally. Throws ApiError if the server could not be reached. */
+/**
+ * Send what is still queued, sign out on the server, then drop the account's cached data (§16).
+ * Throws ApiError if the server could not be reached or queued changes could not be sent.
+ */
 export async function signOut() {
+  // Data this device never moved into the account (import «بعداً») is the guest's own: keep it.
+  const ownedByAccount = apiEnabled && !importPending();
   if (apiEnabled) {
+    await flush();
+    if (pendingOps().length) throw new ApiError(0, 'unsynced'); // don't lose changes made offline
     try {
       await apiPost('/auth/logout');
     } catch (e) {
@@ -53,6 +63,8 @@ export async function signOut() {
   }
   update('account', () => signedOut);
   clearProfile();
+  if (ownedByAccount) update('saved', () => ({ ids: {} }));
+  clearOutbox();
 }
 
 /** A Persian message for a failed send/verify. */

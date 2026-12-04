@@ -10,6 +10,7 @@ import { allLessons, meta } from '../lib/data.js';
 import { apiEnabled } from '../lib/api.js';
 import { signOut } from '../lib/auth.js';
 import { importPending, savePrefs } from '../lib/me.js';
+import { useSavedIds } from '../lib/mywords.js';
 import { courseProgress, learnedCount, POINTS, resetAll, stageOf, streak, useStore } from '../lib/store.js';
 import { faNum, formatPhone, LEVELS } from '../lib/text.js';
 import { setTheme } from '../lib/theme.js';
@@ -244,7 +245,7 @@ export default function Profile() {
   useStore('profile');
   const [later, setLater] = useState(false);
   const current = AVATARS.find((a) => a.k === prefs.avatar) || AVATARS[0];
-  const saved = Object.keys(useStore('saved').ids).length;
+  const saved = Object.keys(useSavedIds()).length;
   const [confirm, setConfirm] = useState(false);
 
   const themes = [

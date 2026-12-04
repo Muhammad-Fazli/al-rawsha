@@ -6,12 +6,14 @@ import { toast } from '../components/Toast.jsx';
 import { Button, CARD, Chip, cx, Scroller } from '../components/ui.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { useItems } from '../lib/data.js';
+import { requireLogin } from '../lib/intent.js';
+import { myWordsLocked, useSavedIds } from '../lib/mywords.js';
 import { addToLeitner, useStore } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
 /** «کلمات من»: the learner's favourites. Practising them is a separate, explicit step (Leitner). */
 export default function Saved() {
-  const ids = useStore('saved').ids;
+  const ids = useSavedIds();
   const cards = useStore('srs').cards;
   const [filter, setFilter] = useState('all');
   const { state, data, retry } = useItems();
@@ -29,6 +31,15 @@ export default function Saved() {
   return (
     <Page>
       <TopBar back="/words" title="کلمات من" subtitle={all.length ? `${faNum(all.length)} کلمه · ${faNum(practising)} در حال تمرین` : undefined} />
+      {myWordsLocked() ? (
+        <EmptyState
+          icon={Bookmark}
+          title="«کلمات من» مال حساب توست."
+          text="وارد شو تا واژه‌های دلخواهت را نگه داری و روی هر دستگاهی داشته باشی."
+          action={<Button onClick={() => requireLogin({ type: 'goto', reason: 'برای دیدن «کلمات من» وارد شو.' })}>ورود</Button>}
+        />
+      ) : (
+        <>
       {state === 'error' && <ErrorState onRetry={retry} />}
       {state === 'loading' && <CardListSkeleton rows={2} />}
       {state === 'ready' &&
@@ -78,6 +89,8 @@ export default function Saved() {
             action={<Button as="a" href="#/search" variant="secondary">جستجوی یک واژه</Button>}
           />
         ))}
+        </>
+      )}
     </Page>
   );
 }

@@ -6,9 +6,10 @@ use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ProfilePhotoController;
+use App\Http\Controllers\Api\V1\SavedItemController;
 use Illuminate\Support\Facades\Route;
 
-// Contract: docs/architecture/API.md. Stages 1–3 (ARCHITECTURE.md §16).
+// Contract: docs/architecture/API.md. Stages 1–4 (ARCHITECTURE.md §16).
 Route::prefix('v1')->group(function () {
     // Public content
     Route::middleware('cache.headers:public;max_age=3600;etag')->group(function () {
@@ -32,5 +33,11 @@ Route::prefix('v1')->group(function () {
         Route::get('me/photo', [ProfilePhotoController::class, 'show'])->name('me.photo');
         Route::post('me/photo', [ProfilePhotoController::class, 'store'])->middleware('throttle:10,1');
         Route::delete('me/photo', [ProfilePhotoController::class, 'destroy']);
+
+        // My Words (stage 4). Generous limit: a reconnecting device replays its offline queue.
+        Route::middleware('throttle:120,1')->group(function () {
+            Route::put('me/saved/{item}', [SavedItemController::class, 'store']);
+            Route::delete('me/saved/{item}', [SavedItemController::class, 'destroy']);
+        });
     });
 });

@@ -1,20 +1,29 @@
 import { Bookmark, BookmarkCheck, CircleCheck, Layers } from 'lucide-preact';
 import { toast } from './Toast.jsx';
 import { Button, cx } from './ui.jsx';
-import { addToLeitner, inLeitner, toggleSaved, useStore } from '../lib/store.js';
+import { requireLogin } from '../lib/intent.js';
+import { myWordsLocked, savedIdsNow, setSaved, useSavedIds } from '../lib/mywords.js';
+import { addToLeitner, inLeitner, useStore } from '../lib/store.js';
 
 /* ───────────── Actions with feedback (shared by cards, detail and search) ───────────── */
 
-/** Add to / remove from «کلمات من». Adding offers the next natural step: practising it in Leitner. */
+/**
+ * Add to / remove from «کلمات من». Adding offers the next natural step: practising it in Leitner.
+ * A guest goes to login first and the save finishes there (D-10).
+ */
 export function toggleMyWord(item) {
-  const added = toggleSaved(item.id);
+  if (myWordsLocked()) {
+    return requireLogin({ type: 'save', id: item.id, reason: 'برای نگه داشتن واژه‌ها در «کلمات من» وارد شو؛ بعد از ورود همین واژه ذخیره می‌شود.' });
+  }
+  const added = !savedIdsNow()[item.id];
+  setSaved(item.id, added);
   if (added) {
     toast({
       text: 'به کلمات من اضافه شد',
       action: inLeitner(item.id) ? undefined : { label: 'افزودن به لایتنر', run: () => addWordToLeitner(item) },
     });
   } else {
-    toast({ text: 'از کلمات من حذف شد', action: { label: 'برگردان', run: () => toggleSaved(item.id) } });
+    toast({ text: 'از کلمات من حذف شد', action: { label: 'برگردان', run: () => setSaved(item.id, true) } });
   }
 }
 
@@ -25,7 +34,7 @@ export function addWordToLeitner(item) {
 
 /** Icon-only bookmark for compact cards. */
 export function SaveButton({ item, class: c }) {
-  const saved = !!useStore('saved').ids[item.id];
+  const saved = !!useSavedIds()[item.id];
   return (
     <button
       type="button"
@@ -52,7 +61,7 @@ export function SaveButton({ item, class: c }) {
  * «کلمات من» = favourites; «لایتنر» = actually practising.
  */
 export function WordActions({ item, class: c }) {
-  const saved = !!useStore('saved').ids[item.id];
+  const saved = !!useSavedIds()[item.id];
   const practising = !!useStore('srs').cards[item.id];
   return (
     <div class={cx('grid grid-cols-1 gap-2 sm:grid-cols-2', c)}>

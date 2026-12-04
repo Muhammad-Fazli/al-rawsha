@@ -1,4 +1,5 @@
 import { lessonOf } from './data.js';
+import { savedIdsNow } from './mywords.js';
 import { getState } from './store.js';
 import { LEVELS } from './text.js';
 
@@ -8,7 +9,7 @@ export function buildDeck(items, { deck, l, h }, size = 20) {
   const now = Date.now();
   let pool;
   if (deck === 'lesson') pool = items.filter((d) => d.l === +l && d.h === +h);
-  else if (deck === 'saved') pool = items.filter((d) => getState().saved.ids[d.id]);
+  else if (deck === 'saved') pool = items.filter((d) => savedIdsNow()[d.id]);
   else if (deck === 'level') pool = items.filter((d) => d.l === +l && d.s !== 'sentence');
   else if (deck === 'due') pool = items.filter((d) => cards[d.id] && cards[d.id].d <= now);
   else pool = items.filter((d) => d.s !== 'sentence');
