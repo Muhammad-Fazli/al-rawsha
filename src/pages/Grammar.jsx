@@ -1,31 +1,57 @@
-import { useState } from 'preact/hooks';
 import { ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { Chip, LevelBadge, Scroller } from '../components/ui.jsx';
+import { Row } from '../components/WordRows.jsx';
+import { CARD, cx, LevelBadge, PRESS } from '../components/ui.jsx';
 import { meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { faNum, GRAMMAR_CATS } from '../lib/text.js';
 
-/** Grammar index: short rules grouped by category, each opening the exact lesson section. */
-export default function Grammar({ query }) {
-  const [cat, setCat] = useState(+query.c || 0);
+// Which categories the page shows (indexes into GRAMMAR_CATS). Product decision for now: only «ضمایر» (the first).
+// Add 1, 2, 3 here to bring زمان‌ها، افعال، اسامی back — nothing else needs to change.
+const SHOWN = [0];
+const PREVIEW = 12;
+
+const rowsOf = (cat) => {
   const rows = [];
   for (const lv of meta.levels)
     for (const ls of lv.lessons)
       ls.secs.forEach((s, si) => s.k === 'g' && s.g === cat && rows.push({ l: lv.l, h: ls.h, si, t: s.t, lesson: ls.t }));
+  return rows;
+};
+
+/** Hub: one heading + one scrolling row per category, «همه» opens that category's full list. */
+function GrammarHub() {
+  return (
+    <Page>
+      <TopBar back="/learn" title="گرامر" subtitle="قاعده ← مثال ← معنی، در بخش‌های کوتاه" />
+      {SHOWN.map((c) => {
+        const rows = rowsOf(c);
+        return (
+          <Row key={c} id={`g${c}`} title={GRAMMAR_CATS[c]} all={`#/grammar?c=${c}`}>
+            {rows.slice(0, PREVIEW).map((r) => (
+              <a key={`${r.l}-${r.h}-${r.si}`} href={href(`/learn/${r.l}/${r.h}`, { s: r.si })} class={cx(CARD, 'flex h-20 w-44 shrink-0 flex-col justify-center gap-1 px-4 hover:border-line-strong', PRESS)}>
+                <span class="line-clamp-2 font-bold leading-snug">{r.t}</span>
+                <span class="truncate text-caption text-muted">درس {faNum(r.h)}</span>
+              </a>
+            ))}
+          </Row>
+        );
+      })}
+    </Page>
+  );
+}
+
+/** Grammar index: short rules grouped by category, each opening the exact lesson section. */
+export default function Grammar({ query }) {
+  if (query.c === undefined) return <GrammarHub />;
+  const cat = SHOWN.includes(+query.c) ? +query.c : SHOWN[0];
+  const rows = rowsOf(cat);
 
   const byLevel = [1, 2, 3].map((l) => rows.filter((r) => r.l === l)).filter((g) => g.length);
 
   return (
     <Page>
-      <TopBar back="/learn" title="گرامر" subtitle="قاعده ← مثال ← معنی، در بخش‌های کوتاه" />
-      <Scroller label="دسته‌ی گرامر">
-        {GRAMMAR_CATS.map((g, i) => (
-          <Chip key={i} on={cat === i} onClick={() => setCat(i)}>
-            {g}
-          </Chip>
-        ))}
-      </Scroller>
+      <TopBar back="/grammar" title={GRAMMAR_CATS[cat]} subtitle="قاعده ← مثال ← معنی، در بخش‌های کوتاه" />
       <p class="mt-3 mb-4 text-caption text-muted">
         {faNum(rows.length)} نکته در «{GRAMMAR_CATS[cat]}»
       </p>

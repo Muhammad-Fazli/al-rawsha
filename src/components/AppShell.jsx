@@ -1,4 +1,4 @@
-import { House, GraduationCap, Languages, Layers, User, ArrowRight } from 'lucide-preact';
+import { House, GraduationCap, Languages, Layers, User, Ellipsis, ArrowRight } from 'lucide-preact';
 import { cx, IconButton, PRESS } from './ui.jsx';
 import { Logo } from './Brand.jsx';
 import { goBack } from '../lib/router.js';
@@ -9,7 +9,11 @@ export const TABS = [
   { key: 'words', path: '/words', label: 'واژه‌ها', icon: Languages },
   { key: 'practice', path: '/practice', label: 'تمرین', icon: Layers },
   { key: 'profile', path: '/profile', label: 'پروفایل', icon: User },
+  { key: 'more', path: '/more', label: 'سایر', icon: Ellipsis },
 ];
+
+// Bottom bar, right to left (RTL): پروفایل، یادگیری، خانه (center)، واژه‌ها، سایر. «تمرین» is reached from the home quick-access box.
+const BOTTOM = ['profile', 'learn', 'home', 'words', 'more'].map((k) => TABS.find((t) => t.key === k));
 
 /** Mobile: fixed bottom bar. Desktop (lg): side rail on the inline-start (right in RTL). */
 export function Navigation({ active, hideOnMobile }) {
@@ -23,8 +27,8 @@ export function Navigation({ active, hideOnMobile }) {
         )}
       >
         <ul class="mx-auto grid h-nav max-w-lg grid-cols-5 px-1">
-          {TABS.map((t) => {
-            const on = t.key === active;
+          {BOTTOM.map((t) => {
+            const on = t.key === active || (t.key === 'words' && active === 'practice');
             const Icon = t.icon;
             return (
               <li key={t.key} class="flex">

@@ -1,4 +1,4 @@
-import { useMemo } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { BookOpen, ChevronLeft, MessageSquareQuote } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
@@ -8,6 +8,7 @@ import { WordActions } from '../components/WordActions.jsx';
 import { lessonOf, loadLevel, useAsync, useItems } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { removeCard } from '../lib/leitner.js';
+import { markSeen } from '../lib/recent.js';
 import { useCards } from '../lib/store.js';
 import { faNum, KIND, LEVELS, norm } from '../lib/text.js';
 
@@ -65,6 +66,9 @@ export default function Word({ id }) {
   const item = data?.find((d) => d.id === id);
   const card = useCards()[id];
   const fa = useTranslations(item);
+  useEffect(() => {
+    if (item) markSeen(item.id);
+  }, [item?.id]);
 
   if (state === 'error') return <Page><TopBar back="/words" title="واژه" /><ErrorState onRetry={retry} /></Page>;
   if (state !== 'ready') return <Page><TopBar back="/words" title="واژه" /><CardListSkeleton rows={2} /></Page>;

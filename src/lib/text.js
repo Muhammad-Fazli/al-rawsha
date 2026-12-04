@@ -46,8 +46,8 @@ export function greeting(d = new Date()) {
 /** Lebanese greeting to pair with the Persian one — a small cultural touch. */
 export function greetingAr(d = new Date()) {
   const h = d.getHours();
-  if (h >= 5 && h < 12) return 'صباح الخير';
-  return 'مسا الخير';
+  if (h >= 5 && h < 12) return 'صباحو';
+  return 'مساو';
 }
 
 /** Latin digits in a string → Persian digits (keeps zero-padding, unlike faNum). */

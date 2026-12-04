@@ -6,6 +6,7 @@
   "description": "آموزش لهجه لبنانی برای فارسی‌زبانان — PWA",
   "scripts": {
     "data": "node scripts/extract-data.mjs",
+    "top-words": "node scripts/top-words.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"

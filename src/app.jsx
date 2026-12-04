@@ -13,6 +13,7 @@ const pages = {
   lesson: () => import('./pages/Lesson.jsx'),
   exercise: () => import('./pages/Exercise.jsx'),
   words: () => import('./pages/Words.jsx'),
+  wordlist: () => import('./pages/WordList.jsx'),
   topic: () => import('./pages/Topic.jsx'),
   verbs: () => import('./pages/Verbs.jsx'),
   practice: () => import('./pages/Practice.jsx'),
@@ -20,6 +21,7 @@ const pages = {
   grammar: () => import('./pages/Grammar.jsx'),
   reading: () => import('./pages/Reading.jsx'),
   profile: () => import('./pages/Profile.jsx'),
+  more: () => import('./pages/More.jsx'),
   search: () => import('./pages/Search.jsx'),
   saved: () => import('./pages/Saved.jsx'),
   word: () => import('./pages/Word.jsx'),
@@ -36,6 +38,7 @@ function match({ parts }) {
   if (a === 'learn') return { page: 'learn', tab: 'learn' };
   if (a === 'grammar') return { page: 'grammar', tab: 'learn' };
   if (a === 'reading') return { page: 'reading', tab: 'learn', params: { kind: b } };
+  if (a === 'words' && b === 'list' && c) return { page: 'wordlist', tab: 'words', params: { kind: c } };
   if (a === 'words' && b === 'topic') return { page: 'topic', tab: 'words', params: { i: +c } };
   if (a === 'words') return { page: 'words', tab: 'words' };
   if (a === 'verbs') return { page: 'verbs', tab: 'words' };
@@ -45,6 +48,7 @@ function match({ parts }) {
   if (a === 'login') return { page: 'login', tab: 'profile', immersive: true };
   if (a === 'practice' && b === 'session') return { page: 'session', tab: 'practice', immersive: true };
   if (a === 'practice') return { page: 'practice', tab: 'practice' };
+  if (a === 'more') return { page: 'more', tab: 'more' };
   if (a === 'profile') return { page: 'profile', tab: 'profile' };
   return { page: 'home', tab: 'home' };
 }

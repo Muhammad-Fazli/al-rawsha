@@ -27,6 +27,8 @@ const defaults = {
   // last opened lesson: { l, h, s (section index), at (timestamp) }
   progress: { last: null, done: {}, visited: {} },
   saved: { ids: {} },
+  // Recently opened words, newest first (src/lib/recent.js); synced to the account.
+  recent: { ids: [] },
   // Leitner: { [itemId]: { b: box 1..5, d: dueTimestamp, r: reviews } }
   srs: { cards: {} },
   activity: { days: {} }, // { 'YYYY-MM-DD': reviewsCount }

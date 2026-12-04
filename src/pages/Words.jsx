@@ -1,38 +1,16 @@
-import { useMemo, useState } from 'preact/hooks';
-import { Bookmark, ChevronLeft, Layers, Plus, Zap } from 'lucide-preact';
+import { useMemo } from 'preact/hooks';
+import { Bookmark, ChevronLeft, Layers, Plus } from 'lucide-preact';
 import { topicIcon } from '../components/topicIcons.js';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { IncrementalList } from '../components/IncrementalList.jsx';
-import { SearchBar } from '../components/SearchBar.jsx';
-import { CardListSkeleton, ErrorState, NoResults } from '../components/States.jsx';
-import { CARD, Chip, cx, PRESS, Scroller, SectionHeader, TONE_SOFT } from '../components/ui.jsx';
-import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { meta, searchItems, TOPICS, useItems } from '../lib/data.js';
-import { href, navigate } from '../lib/router.js';
+import { CategoryCard, Row, RowSkeleton, WordCard } from '../components/WordRows.jsx';
+import { CARD, cx, PRESS, Scroller, TONE_SOFT } from '../components/ui.jsx';
+import TOP_WORDS from '../data/top-words.json';
+import { meta, TOPICS, useItems } from '../lib/data.js';
+import { href } from '../lib/router.js';
 import { dueIds, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
-import { faNum, KIND, LEVELS } from '../lib/text.js';
-import { useDebounced } from '../lib/useDebounced.js';
-
-
-export function Filters({ level, setLevel, kind, setKind }) {
-  return (
-    <div class="space-y-2">
-      <Scroller label="سطح">
-        <Chip on={!level} onClick={() => setLevel(0)}>همه‌ی سطح‌ها</Chip>
-        {[1, 2, 3].map((l) => (
-          <Chip key={l} on={level === l} onClick={() => setLevel(l)}>{LEVELS[l].name}</Chip>
-        ))}
-      </Scroller>
-      <Scroller label="نوع">
-        <Chip on={kind === 'all'} onClick={() => setKind('all')}>همه</Chip>
-        {Object.keys(KIND).map((k) => (
-          <Chip key={k} on={kind === k} onClick={() => setKind(k)}>{KIND[k].plural}</Chip>
-        ))}
-      </Scroller>
-    </div>
-  );
-}
+import { useRecentIds } from '../lib/recent.js';
+import { faNum, LEVELS } from '../lib/text.js';
 
 function Shortcut({ to, icon: Icon, title, sub, tone }) {
   return (
@@ -118,102 +96,54 @@ export function MyWordsStrip({ items }) {
   );
 }
 
-export default function Words({ query }) {
-  const [q, setQ] = useState(query.q || '');
-  const [level, setLevel] = useState(+query.l || 0);
-  const [kind, setKind] = useState(query.k || 'all');
-  const dq = useDebounced(q);
-  const { state, data, retry } = useItems();
+const PREVIEW = 12;
+
+export default function Words() {
+  const { state, data } = useItems();
+  const recent = useRecentIds();
   useCards();
   const due = dueIds().length;
-  const filtering = !!dq.trim() || level || kind !== 'all';
+  const byId = useMemo(() => (data ? Object.fromEntries(data.map((d) => [d.id, d])) : {}), [data]);
+  const ready = state === 'ready';
 
-  // Keep filters in the URL so Back restores the same view.
-  const sync = (patch) => navigate('/words', { q, l: level || '', k: kind === 'all' ? '' : kind, ...patch }, { replace: true });
-
-  const list = useMemo(() => {
-    if (!data || !filtering) return [];
-    const base = dq.trim() ? searchItems(data, dq) : data;
-    return base.filter((d) => (!level || d.l === level) && (kind === 'all' || d.s === kind));
-  }, [data, dq, level, kind, filtering]);
-
-  const pickLevel = (v) => {
-    setLevel(v);
-    sync({ l: v || '' });
-  };
+  const recentItems = recent.map((id) => byId[id]).filter(Boolean).slice(0, PREVIEW);
+  const topItems = TOP_WORDS.map((id) => byId[id]).filter(Boolean).slice(0, PREVIEW);
+  const idioms = useMemo(() => (data ? data.filter((d) => d.s === 'idiom').slice(0, PREVIEW) : []), [data]);
 
   return (
     <Page>
-      <TopBar title="واژه‌ها" subtitle={`${faNum(meta.total)} واژه، عبارت و جمله`} />
-      <SearchBar value={q} onInput={(v) => { setQ(v); sync({ q: v }); }} placeholder="واژه‌ی لبنانی یا معنی فارسی..." />
-      {/* Refining filters appear once the learner is searching/browsing, so «کلمات من» stays at the top. */}
-      {(filtering || q.trim()) && (
-        <div class="mt-3 animate-fade-up">
-          <Filters level={level} setLevel={pickLevel} kind={kind} setKind={(v) => { setKind(v); sync({ k: v === 'all' ? '' : v }); }} />
-        </div>
-      )}
+      <TopBar title="واژه‌آموزی" subtitle={`${faNum(meta.total)} واژه، عبارت و جمله`} />
+      <div class="mt-3">
+        <MyWordsStrip items={data} />
+      </div>
 
-      {filtering ? (
-        <section class="mt-4" aria-live="polite">
-          {state === 'error' && <ErrorState onRetry={retry} />}
-          {state === 'loading' && <CardListSkeleton />}
-          {state === 'ready' && (
-            <>
-              <p class="mb-3 text-caption text-muted">{faNum(list.length)} مورد</p>
-              {list.length ? (
-                <IncrementalList items={list} resetKey={`${dq}|${level}|${kind}`} render={(d) => <VocabularyCard key={d.id} item={d} />} />
-              ) : (
-                <NoResults onReset={() => { setQ(''); setLevel(0); setKind('all'); navigate('/words', null, { replace: true }); }} resetLabel="بازگشت به واژه‌ها" />
-              )}
-            </>
-          )}
-        </section>
-      ) : (
-        <>
-          <div class="mt-6">
-            <MyWordsStrip items={data} />
-          </div>
+      <div class="mt-6">
+        <Shortcut to="#/practice" icon={Layers} title="لایتنر" sub={due ? `${faNum(due)} کلمه آماده مرور` : 'مرور روزانه'} tone="secondary" />
+      </div>
 
-          <div class="mt-6 grid grid-cols-2 gap-3">
-            <Shortcut to="#/practice" icon={Layers} title="لایتنر" sub={due ? `${faNum(due)} کلمه آماده مرور` : 'مرور روزانه'} tone="secondary" />
-            <Shortcut to="#/verbs" icon={Zap} title="افعال مهم" sub={`${faNum(meta.counts.verb)} فعل`} tone="accent" />
-          </div>
+      <Row id="r-recent" title="اخیراً دیده شده" all={recentItems.length ? '#/words/list/recent' : null}>
+        {!ready ? <RowSkeleton /> : recentItems.length ? recentItems.map((d) => <WordCard key={d.id} d={d} />) : <p class="py-3 text-caption text-muted">واژه‌هایی که باز کنی این‌جا می‌آید.</p>}
+      </Row>
 
-          <section class="mt-6" aria-labelledby="bylevel">
-            <h2 id="bylevel" class="mb-2 text-caption font-bold text-muted">مرور همه‌ی واژه‌ها بر اساس سطح</h2>
-            <div class="grid grid-cols-3 gap-2">
-              {[1, 2, 3].map((l) => (
-                <button key={l} type="button" onClick={() => pickLevel(l)} class={cx(CARD, 'h-12 font-bold hover:border-line-strong', PRESS)}>
-                  {LEVELS[l].name}
-                </button>
-              ))}
-            </div>
-          </section>
+      <Row id="r-top" title="پرکاربردترین‌ها" all="#/words/list/top">
+        {!ready ? <RowSkeleton /> : topItems.map((d) => <WordCard key={d.id} d={d} />)}
+      </Row>
 
-          <section class="mt-8" aria-labelledby="cats">
-            <SectionHeader id="cats" title="موضوع‌ها" eyebrow="واژه‌ها دسته‌بندی‌شده بر اساس درس" />
-            <ul class="divide-y divide-line overflow-hidden border border-line bg-surface rounded-lg">
-              {TOPICS.map((tp, i) => {
-                const Icon = topicIcon(tp.icon);
-                return (
-                  <li key={i}>
-                    <a href={`#/words/topic/${i}`} class="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-sunken/60">
-                      <Icon size={22} class="shrink-0 text-secondary" strokeWidth={1.8} aria-hidden="true" />
-                      <span class="min-w-0 flex-1">
-                        <span class="block font-bold">{tp.t}</span>
-                        <span class="block text-caption text-muted">
-                          {faNum(tp.L.length)} درس · {faNum(tp.count)} مورد
-                        </span>
-                      </span>
-                      <ChevronLeft size={20} class="text-muted" aria-hidden="true" />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </>
-      )}
+      <Row id="r-levels" title="واژه‌آموزی سطحی" all="#/words/list/levels">
+        {[1, 2, 3].map((l) => (
+          <CategoryCard key={l} to={`#/words/list/level-${l}`} title={`سطح ${LEVELS[l].name}`} sub={`${faNum(meta.levels[l - 1].lessons.reduce((a, x) => a + x.count, 0))} مورد`} />
+        ))}
+      </Row>
+
+      <Row id="r-topics" title="واژه‌آموزی موضوعی" all="#/words/list/topics">
+        {TOPICS.map((tp, i) => (
+          <CategoryCard key={i} to={`#/words/topic/${i}`} icon={topicIcon(tp.icon)} title={tp.t} sub={`${faNum(tp.count)} مورد`} />
+        ))}
+      </Row>
+
+      <Row id="r-idioms" title="عبارت‌ها و اصطلاحات" all="#/words/list/idioms">
+        {!ready ? <RowSkeleton /> : idioms.map((d) => <WordCard key={d.id} d={d} />)}
+      </Row>
     </Page>
   );
 }

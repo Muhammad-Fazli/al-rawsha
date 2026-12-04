@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ProfilePhotoController;
+use App\Http\Controllers\Api\V1\RecentItemController;
 use App\Http\Controllers\Api\V1\SavedItemController;
 use App\Http\Controllers\Api\V1\StudyController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:120,1')->group(function () {
             Route::put('me/saved/{item}', [SavedItemController::class, 'store']);
             Route::delete('me/saved/{item}', [SavedItemController::class, 'destroy']);
+            Route::put('me/recent/{item}', [RecentItemController::class, 'store']);
         });
 
         // Leitner and rounds (stage 5). A round of 20 cards is 20 reviews + 1 finish.

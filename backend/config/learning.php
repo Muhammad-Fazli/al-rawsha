@@ -10,6 +10,9 @@ return [
     'stages' => [0, 50, 150, 300, 500, 800],
 
     'learned_box' => 3,
+
+    // «اخیراً دیده شده»: how many words are kept per learner.
+    'recent_max' => 20,
     'quiz_pass' => 70,
 
     // Leitner intervals in days for boxes 1..5; 0 means 10 minutes.

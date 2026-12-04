@@ -20,12 +20,9 @@ export function ArchMark({ class: c = 'size-8' }) {
 
 export function Logo() {
   return (
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-1">
       <ArchMark class="size-9" />
-      <div class="leading-tight">
-        <p class="text-body-lg font-black tracking-tight">الروشه</p>
-        <p class="text-caption text-muted">لهجه لبنانی برای فارسی‌زبانان</p>
-      </div>
+      <p class="text-body-lg font-black tracking-tight">الروشه</p>
     </div>
   );
 }

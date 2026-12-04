@@ -3,6 +3,7 @@
 // is the source of truth; per-action sync comes in later stages (ARCHITECTURE.md §16).
 import { ApiError, apiDelete, apiEnabled, apiGet, apiPatch, apiPost, apiUpload } from './api.js';
 import { applyServerSaved } from './mywords.js';
+import { applyServerRecent } from './recent.js';
 import { flush, pendingOps } from './outbox.js';
 import { getState, update } from './store.js';
 import { applyTheme } from './theme.js';
@@ -95,6 +96,7 @@ function applyState(st) {
   const s = getState();
   const ms = (iso) => (iso ? Date.parse(iso) : Date.now());
   applyServerSaved(st.saved);
+  applyServerRecent(st.recent || []);
   applyStudy(st);
   const last = st.progress.last;
   const [l, h] = last ? last.key.split('-').map(Number) : [];
@@ -162,6 +164,7 @@ export async function pullState() {
   const st = await apiGet('/me/state');
   if (getState().account.phone !== phone) return; // signed out meanwhile
   applyServerSaved(st.saved);
+  applyServerRecent(st.recent || []);
   // Cards and score change with every review; while some are still queued, the screen keeps its own view.
   if (!pendingOps().length) applyStudy(st);
   setOwner(phone);

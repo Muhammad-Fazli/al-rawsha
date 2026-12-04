@@ -43,6 +43,8 @@ class LearnerState
         return [
             'saved' => DB::table('saved_items')->where('saved_items.user_id', $uid)
                 ->join('items', 'items.id', '=', 'saved_items.item_id')->orderBy('saved_items.created_at')->orderBy('saved_items.item_id')->pluck('items.public_id'),
+            'recent' => DB::table('recent_items')->where('recent_items.user_id', $uid)
+                ->join('items', 'items.id', '=', 'recent_items.item_id')->orderByDesc('recent_items.viewed_at')->orderByDesc('recent_items.item_id')->pluck('items.public_id'),
             'cards' => (object) DB::table('srs_cards')->where('srs_cards.user_id', $uid)
                 ->join('items', 'items.id', '=', 'srs_cards.item_id')
                 ->get(['items.public_id', 'box', 'due_at', 'reviews'])

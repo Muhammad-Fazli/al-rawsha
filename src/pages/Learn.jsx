@@ -1,9 +1,8 @@
-import { Headphones, ScrollText } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { LessonCard } from '../components/LessonCard.jsx';
 import { LessonSteps } from '../components/LessonSteps.jsx';
 import { SearchBar } from '../components/SearchBar.jsx';
-import { CARD, cx, PRESS, ProgressBar, TONE_SOFT } from '../components/ui.jsx';
+import { CARD, cx, ProgressBar } from '../components/ui.jsx';
 import { meta } from '../lib/data.js';
 import { navigate } from '../lib/router.js';
 import { useStore } from '../lib/store.js';
@@ -48,19 +47,6 @@ export default function Learn({ query }) {
       <TopBar title="یادگیری" subtitle="۳ سطح · ۳۰ درس" />
       <SearchBar href="#/search" placeholder="جستجو در درس‌ها، واژه‌ها و گرامر..." />
 
-      <div class="mt-3 grid grid-cols-2 gap-3">
-        {[
-          ['#/grammar', ScrollText, 'گرامر', 'accent'],
-          ['#/reading', Headphones, 'خواندن و شنیدن', 'secondary'],
-        ].map(([to, Icon, t, tn]) => (
-          <a key={to} href={to} class={cx(CARD, 'flex h-14 items-center gap-3 px-3 font-bold hover:border-line-strong', PRESS)}>
-            <span class={cx('grid size-9 place-items-center rounded-sm', TONE_SOFT[tn])}>
-              <Icon size={18} />
-            </span>
-            {t}
-          </a>
-        ))}
-      </div>
 
       <div class="mt-6">
         <LevelTabs value={l} onChange={(x) => navigate('/learn', { l: x }, { replace: true })} />
