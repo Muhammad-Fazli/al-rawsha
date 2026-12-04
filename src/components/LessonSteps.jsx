@@ -4,7 +4,7 @@ import { LockedState } from './Locked.jsx';
 import { cx, IconButton, LevelBadge, PRESS } from './ui.jsx';
 import { canUse, hasSubscription, isFreeStep, STEPS } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
-import { QUIZ_PASS, useStore } from '../lib/store.js';
+import { QUIZ_PASS, useCards, useStore } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
 // The lesson's path, step by step (D-25): words → lesson notes → flashcards → exercises → quiz.
@@ -53,7 +53,7 @@ export function LessonSteps({ l, h, onClose }) {
   const lesson = lessonOf(l, h);
   const progress = useStore('progress');
   const quiz = useStore('quiz');
-  const cards = useStore('srs').cards;
+  const cards = useCards();
   const { data } = useItems();
   const [lockedView, setLockedView] = useState(false);
   const box = useRef(null);

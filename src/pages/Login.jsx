@@ -10,6 +10,9 @@ import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth
 import { importPending } from '../lib/me.js';
 import { dropIntent, pendingIntent, resumeIntent } from '../lib/intent.js';
 import { ImportPrompt } from '../components/ImportPrompt.jsx';
+// Register the actions a guest may resume after login (D-10), even if login was reloaded.
+import '../lib/leitner.js';
+import '../lib/mywords.js';
 import { faDigits, faNum, formatPhone } from '../lib/text.js';
 
 // Phone + one-time code (API.md §3.2). With no backend configured, src/lib/auth.js simulates it.

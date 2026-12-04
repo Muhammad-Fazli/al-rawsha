@@ -2,6 +2,7 @@
 // Light data lives in localStorage; each slice is a separate key so a
 // corrupted value never wipes the rest.
 import { useEffect, useState } from 'preact/hooks';
+import { apiEnabled } from './api.js';
 
 const PREFIX = 'sf:';
 
@@ -75,6 +76,21 @@ export function resetAll() {
   }
 }
 
+/* ───────────── Personal data lock (D-10) ───────────── */
+// With a backend, personal features need a login. A guest's old local data is kept on the device
+// (ARCHITECTURE §16) but reads as empty until they sign in. Without a backend nothing is locked.
+
+const EMPTY = Object.freeze({});
+export const personalLocked = () => apiEnabled && !state.account.phone;
+
+/** Leitner cards as the UI may show them: `{ [itemId]: { b, d, r } }`, empty while locked. */
+export const cardsNow = () => (personalLocked() ? EMPTY : state.srs.cards);
+export function useCards() {
+  useStore('account');
+  useStore('srs');
+  return cardsNow();
+}
+
 /* ───────────── Domain helpers ───────────── */
 
 export const today = (d = new Date()) =>
@@ -139,7 +155,7 @@ export function gradeCard(id, grade) {
 
 /* ───────────── Leitner membership ───────────── */
 
-export const inLeitner = (id) => !!state.srs.cards[id];
+export const inLeitner = (id) => !!cardsNow()[id];
 
 /** Put words into the Leitner box: they become due for review right away. Returns how many were new. */
 export function addToLeitner(ids) {
@@ -164,20 +180,21 @@ export function removeFromLeitner(id) {
 /** Earliest future due time (for "next review" hints), or null. */
 export function nextDueAt(now = Date.now()) {
   let min = null;
-  for (const c of Object.values(state.srs.cards)) if (c.d > now && (min === null || c.d < min)) min = c.d;
+  for (const c of Object.values(cardsNow())) if (c.d > now && (min === null || c.d < min)) min = c.d;
   return min;
 }
 
-export const learnedCount = () => Object.values(state.srs.cards).filter((c) => c.b >= LEARNED_BOX).length;
+export const learnedCount = () => Object.values(cardsNow()).filter((c) => c.b >= LEARNED_BOX).length;
 
 export function dueIds(now = Date.now()) {
-  return Object.entries(state.srs.cards)
+  return Object.entries(cardsNow())
     .filter(([, c]) => c.d <= now)
     .map(([id]) => id);
 }
 
 /** Consecutive days (ending today or yesterday) with at least one review or lesson visit. */
 export function streak() {
+  if (personalLocked()) return 0;
   const days = state.activity.days;
   let n = 0;
   const d = new Date();

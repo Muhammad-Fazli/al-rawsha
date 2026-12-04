@@ -64,7 +64,8 @@ class LearnerState
         ];
     }
 
-    private function roundsToday(int $uid): array
+    /** Scored review and practice rounds today (Tehran day), for the daily cap (D-34). */
+    public function roundsToday(int $uid): array
     {
         $counts = DB::table('score_events')->where(['user_id' => $uid, 'day' => ActivityService::today()])
             ->whereIn('reason', ['review_round', 'practice_round'])->groupBy('reason')

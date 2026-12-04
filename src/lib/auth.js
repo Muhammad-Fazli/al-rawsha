@@ -63,7 +63,12 @@ export async function signOut() {
   }
   update('account', () => signedOut);
   clearProfile();
-  if (ownedByAccount) update('saved', () => ({ ids: {} }));
+  if (ownedByAccount) {
+    // The account's synced data leaves the device (§16); it comes back from the server on the next login.
+    update('saved', () => ({ ids: {} }));
+    update('srs', () => ({ cards: {} }));
+    update('score', () => ({ total: 0, awarded: {} }));
+  }
   clearOutbox();
 }
 

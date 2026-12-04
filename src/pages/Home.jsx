@@ -8,7 +8,7 @@ import { allLessons, lessonOf, meta, useItems, wordOfDay } from '../lib/data.js'
 import { canUse } from '../lib/access.js';
 import { PHOTOS } from '../lib/photos.js';
 import { href } from '../lib/router.js';
-import { courseProgress, dueIds, nextDueAt, streak, useStore } from '../lib/store.js';
+import { courseProgress, dueIds, nextDueAt, streak, useCards, useStore } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { faNum, greeting, greetingAr, LEVELS } from '../lib/text.js';
 import { resolvedTheme, toggleTheme } from '../lib/theme.js';
@@ -271,7 +271,7 @@ function inTime(ts) {
 }
 
 function DailyReview() {
-  const cards = useStore('srs').cards;
+  const cards = useCards();
   const savedIds = useSavedIds();
   const due = dueIds().length;
   const inBox = Object.keys(cards).length;

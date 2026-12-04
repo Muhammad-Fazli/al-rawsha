@@ -8,13 +8,14 @@ import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { useItems } from '../lib/data.js';
 import { requireLogin } from '../lib/intent.js';
 import { myWordsLocked, useSavedIds } from '../lib/mywords.js';
-import { addToLeitner, useStore } from '../lib/store.js';
+import { addCards } from '../lib/leitner.js';
+import { useCards } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
 /** «کلمات من»: the learner's favourites. Practising them is a separate, explicit step (Leitner). */
 export default function Saved() {
   const ids = useSavedIds();
-  const cards = useStore('srs').cards;
+  const cards = useCards();
   const [filter, setFilter] = useState('all');
   const { state, data, retry } = useItems();
   // Newest first.
@@ -24,7 +25,7 @@ export default function Saved() {
   const list = filter === 'in' ? all.filter((d) => cards[d.id]) : filter === 'out' ? outside : all;
 
   const addAll = () => {
-    const n = addToLeitner(outside.map((d) => d.id));
+    const n = addCards(outside.map((d) => d.id));
     toast({ text: `${faNum(n)} کلمه به لایتنر اضافه شد`, action: { label: 'شروع مرور', href: '#/practice/session?deck=due' } });
   };
 

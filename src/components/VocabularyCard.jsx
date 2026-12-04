@@ -4,7 +4,7 @@ import { SaveButton, WordActions } from './WordActions.jsx';
 import { Badge, CARD, cx } from './ui.jsx';
 import { KIND } from '../lib/text.js';
 import { href } from '../lib/router.js';
-import { useStore } from '../lib/store.js';
+import { useCards } from '../lib/store.js';
 
 const KIND_TONE = { word: 'neutral', idiom: 'accent', sentence: 'secondary', verb: 'brand' };
 
@@ -24,7 +24,7 @@ export function ExampleLine({ text, class: c }) {
  * `featured` = the best search match: bigger headword and both learning actions inline.
  */
 export function VocabularyCard({ item: d, featured }) {
-  const practising = !!useStore('srs').cards[d.id];
+  const practising = !!useCards()[d.id];
   const long = d.s === 'sentence';
   const ex = d.e[0];
 

@@ -5,7 +5,9 @@ import { toast } from '../components/Toast.jsx';
 import { Button, CARD, cx, PRESS, SectionHeader, TONE_SOFT } from '../components/ui.jsx';
 import { meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
-import { addToLeitner, dueIds, LEARNED_BOX, nextDueAt, useStore } from '../lib/store.js';
+import { requireLogin } from '../lib/intent.js';
+import { addCards } from '../lib/leitner.js';
+import { dueIds, LEARNED_BOX, nextDueAt, personalLocked, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { faNum, LEVELS } from '../lib/text.js';
 
@@ -73,7 +75,12 @@ function TodayHero({ cards, savedIds }) {
   const minutes = Math.max(1, Math.round((Math.min(due, 20) * 8) / 60));
 
   let label, title, text, cta;
-  if (due) {
+  if (personalLocked()) {
+    label = 'لایتنر';
+    title = 'کارت‌هایت را با ورود نگه دار';
+    text = 'وارد شو تا واژه‌ها در لایتنر بمانند و هر روز همان‌هایی که وقت مرورشان است برگردند.';
+    cta = <Button variant="onHero" size="lg" class="mt-5 w-full sm:w-auto" onClick={() => requireLogin({ type: 'goto', reason: 'برای مرور با لایتنر وارد شو.' })}>ورود</Button>;
+  } else if (due) {
     label = 'مرور امروز';
     title = `${faNum(due)} کلمه آماده مرور`;
     text = due > 20 ? `هر دور ۲۰ کلمه است؛ حدود ${faNum(minutes)} دقیقه.` : `حدود ${faNum(minutes)} دقیقه وقت می‌گیرد.`;
@@ -95,7 +102,7 @@ function TodayHero({ cards, savedIds }) {
         size="lg"
         class="mt-5 w-full sm:w-auto"
         onClick={() => {
-          const n = addToLeitner(savedOutside);
+          const n = addCards(savedOutside);
           toast({ text: `${faNum(n)} کلمه به لایتنر اضافه شد` });
         }}
       >
@@ -125,7 +132,7 @@ function TodayHero({ cards, savedIds }) {
 }
 
 export default function Practice() {
-  const cards = useStore('srs').cards;
+  const cards = useCards();
   const savedIds = useSavedIds();
   const saved = Object.keys(savedIds).length;
   const inBox = Object.keys(cards).length;

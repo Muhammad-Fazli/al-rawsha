@@ -7,7 +7,8 @@ import { Badge, Button, CARD, cx, LevelBadge, PRESS, SectionHeader } from '../co
 import { WordActions } from '../components/WordActions.jsx';
 import { lessonOf, loadLevel, useAsync, useItems } from '../lib/data.js';
 import { href } from '../lib/router.js';
-import { removeFromLeitner, useStore } from '../lib/store.js';
+import { removeCard } from '../lib/leitner.js';
+import { useCards } from '../lib/store.js';
 import { faNum, KIND, LEVELS, norm } from '../lib/text.js';
 
 const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
@@ -62,7 +63,7 @@ function Related({ item, items }) {
 export default function Word({ id }) {
   const { state, data, retry } = useItems();
   const item = data?.find((d) => d.id === id);
-  const card = useStore('srs').cards[id];
+  const card = useCards()[id];
   const fa = useTranslations(item);
 
   if (state === 'error') return <Page><TopBar back="/words" title="واژه" /><ErrorState onRetry={retry} /></Page>;
@@ -108,7 +109,7 @@ export default function Word({ id }) {
         {card ? (
           <>
             مرور بعدی: {when(card.d)} ·{' '}
-            <button type="button" onClick={() => removeFromLeitner(item.id)} class="inline-flex h-9 items-center font-semibold text-muted underline underline-offset-4 hover:text-brand">
+            <button type="button" onClick={() => removeCard(item.id)} class="inline-flex h-9 items-center font-semibold text-muted underline underline-offset-4 hover:text-brand">
               بیرون آوردن از لایتنر
             </button>
           </>

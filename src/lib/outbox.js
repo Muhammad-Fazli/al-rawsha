@@ -2,11 +2,11 @@
 // queued here and sent in order when the network allows. The server stays the source of truth.
 // Each op has a `key` (e.g. "saved:206dzn197"); a newer op with the same key replaces the old one,
 // so toggling a word ten times offline sends one request. Ops are tied to the account that made them.
-import { apiDelete, apiPut } from './api.js';
+import { apiDelete, apiPost, apiPut } from './api.js';
 import { getState } from './store.js';
 
 const KEY = 'sf:outbox';
-const SEND = { PUT: apiPut, DELETE: apiDelete };
+const SEND = { POST: apiPost, PUT: apiPut, DELETE: apiDelete };
 const RETRY_MS = 30000;
 
 const read = () => {
@@ -27,7 +27,12 @@ const write = (ops) => {
 /** Ops still waiting for the current account (oldest first). */
 export const pendingOps = () => read().filter((op) => op.phone === getState().account.phone);
 
-/** Queue `{ key, method, path }` for the signed-in account and try to send it at once. */
+// Answers of ops sent from this page, by key, for UI that wants the server's verdict (e.g. round points).
+const results = new Map();
+/** The server's `data` for an op sent since the page loaded, or undefined (not sent yet / sent earlier). */
+export const resultOf = (key) => results.get(key);
+
+/** Queue `{ key, method, path, body? }` for the signed-in account and try to send it at once. */
 export function enqueue(op) {
   const phone = getState().account.phone;
   if (!phone) return;
@@ -58,7 +63,7 @@ async function drain() {
       continue;
     }
     try {
-      await SEND[op.method](op.path);
+      results.set(op.key, await SEND[op.method](op.path, op.body));
       drop(op);
     } catch (e) {
       if (e.status === 0 || e.status === 429 || e.status >= 500) {

@@ -7,9 +7,10 @@ use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ProfilePhotoController;
 use App\Http\Controllers\Api\V1\SavedItemController;
+use App\Http\Controllers\Api\V1\StudyController;
 use Illuminate\Support\Facades\Route;
 
-// Contract: docs/architecture/API.md. Stages 1–4 (ARCHITECTURE.md §16).
+// Contract: docs/architecture/API.md. Stages 1–5 (ARCHITECTURE.md §16).
 Route::prefix('v1')->group(function () {
     // Public content
     Route::middleware('cache.headers:public;max_age=3600;etag')->group(function () {
@@ -38,6 +39,14 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:120,1')->group(function () {
             Route::put('me/saved/{item}', [SavedItemController::class, 'store']);
             Route::delete('me/saved/{item}', [SavedItemController::class, 'destroy']);
+        });
+
+        // Leitner and rounds (stage 5). A round of 20 cards is 20 reviews + 1 finish.
+        Route::middleware('throttle:240,1')->group(function () {
+            Route::post('me/cards', [StudyController::class, 'addCards']);
+            Route::delete('me/cards/{item}', [StudyController::class, 'removeCard']);
+            Route::post('me/reviews', [StudyController::class, 'review']);
+            Route::post('me/rounds/{uuid}/finish', [StudyController::class, 'finishRound'])->whereUuid('uuid');
         });
     });
 });

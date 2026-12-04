@@ -11,7 +11,7 @@ import { apiEnabled } from '../lib/api.js';
 import { signOut } from '../lib/auth.js';
 import { importPending, savePrefs } from '../lib/me.js';
 import { useSavedIds } from '../lib/mywords.js';
-import { courseProgress, learnedCount, POINTS, resetAll, stageOf, streak, useStore } from '../lib/store.js';
+import { courseProgress, learnedCount, personalLocked, POINTS, resetAll, stageOf, streak, useCards, useStore } from '../lib/store.js';
 import { faNum, formatPhone, LEVELS } from '../lib/text.js';
 import { setTheme } from '../lib/theme.js';
 
@@ -171,7 +171,7 @@ function Growth() {
 }
 
 function Stats() {
-  useStore('srs');
+  useCards();
   const progress = useStore('progress');
   const days = streak();
   const items = [
@@ -237,6 +237,22 @@ function Details() {
   );
 }
 
+/** For a guest: score, stage and streak belong to an account (D-10). */
+function GuestGrowth() {
+  return (
+    <section class={cx(CARD, 'mt-4 flex items-center gap-4 p-5')} aria-labelledby="growth-guest">
+      <Sparkles size={28} class="shrink-0 text-accent" aria-hidden="true" />
+      <div class="min-w-0 flex-1">
+        <h2 id="growth-guest" class="font-extrabold">امتیاز، مرحله و روزهای پیاپی</h2>
+        <p class="mt-0.5 text-caption text-muted">با ورود، هر مرور و هر درس امتیاز می‌گیرد و پیشرفتت روی همه‌ی دستگاه‌ها می‌ماند.</p>
+      </div>
+      <Button as="a" href="#/login" variant="soft" size="sm">
+        <LogIn size={16} aria-hidden="true" /> ورود
+      </Button>
+    </section>
+  );
+}
+
 /* ───────────── Screen ───────────── */
 
 export default function Profile() {
@@ -261,9 +277,15 @@ export default function Profile() {
       {!later && importPending() && <ImportPrompt card onDone={() => setLater(true)} />}
       <Identity current={current} />
       {apiEnabled && account.phone && <ProfileDetails />}
-      <Growth />
-      <Stats />
-      <Details />
+      {personalLocked() ? (
+        <GuestGrowth />
+      ) : (
+        <>
+          <Growth />
+          <Stats />
+          <Details />
+        </>
+      )}
 
       <section class="mt-6" aria-labelledby="settings">
         <h2 id="settings" class="mb-2 px-1 text-caption font-bold text-muted">تنظیمات</h2>

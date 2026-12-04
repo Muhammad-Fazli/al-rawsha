@@ -5,12 +5,12 @@ import { toast } from '../components/Toast.jsx';
 import { apiEnabled } from './api.js';
 import { onIntent } from './intent.js';
 import { enqueue, pendingOps } from './outbox.js';
-import { getState, update, useStore } from './store.js';
+import { getState, personalLocked, update, useStore } from './store.js';
 
 const EMPTY = Object.freeze({});
 
 /** True when saving words would first need a login. */
-export const myWordsLocked = () => apiEnabled && !getState().account.phone;
+export const myWordsLocked = personalLocked;
 
 /** The visible list: `{ [itemId]: savedAt }`, empty while locked. */
 export const savedIdsNow = () => (myWordsLocked() ? EMPTY : getState().saved.ids);

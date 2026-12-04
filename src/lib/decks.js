@@ -1,11 +1,11 @@
 import { lessonOf } from './data.js';
 import { savedIdsNow } from './mywords.js';
-import { getState } from './store.js';
+import { cardsNow } from './store.js';
 import { LEVELS } from './text.js';
 
 /** Build a study queue: due cards first, then new cards (sentences excluded — too long for cards). */
 export function buildDeck(items, { deck, l, h }, size = 20) {
-  const { cards } = getState().srs;
+  const cards = cardsNow();
   const now = Date.now();
   let pool;
   if (deck === 'lesson') pool = items.filter((d) => d.l === +l && d.h === +h);

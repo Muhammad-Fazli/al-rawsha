@@ -3,7 +3,8 @@ import { toast } from './Toast.jsx';
 import { Button, cx } from './ui.jsx';
 import { requireLogin } from '../lib/intent.js';
 import { myWordsLocked, savedIdsNow, setSaved, useSavedIds } from '../lib/mywords.js';
-import { addToLeitner, inLeitner, useStore } from '../lib/store.js';
+import { addCards } from '../lib/leitner.js';
+import { inLeitner, personalLocked, useCards } from '../lib/store.js';
 
 /* ───────────── Actions with feedback (shared by cards, detail and search) ───────────── */
 
@@ -28,7 +29,10 @@ export function toggleMyWord(item) {
 }
 
 export function addWordToLeitner(item) {
-  addToLeitner(item.id);
+  if (personalLocked()) {
+    return requireLogin({ type: 'leitner', ids: [item.id], reason: 'برای مرور واژه‌ها با لایتنر وارد شو؛ بعد از ورود همین واژه به لایتنر می‌رود.' });
+  }
+  addCards(item.id);
   toast({ text: 'به لایتنر اضافه شد؛ امروز مرورش می‌کنی', action: { label: 'مرور', href: '#/practice/session?deck=due' } });
 }
 
@@ -62,7 +66,7 @@ export function SaveButton({ item, class: c }) {
  */
 export function WordActions({ item, class: c }) {
   const saved = !!useSavedIds()[item.id];
-  const practising = !!useStore('srs').cards[item.id];
+  const practising = !!useCards()[item.id];
   return (
     <div class={cx('grid grid-cols-1 gap-2 sm:grid-cols-2', c)}>
       <Button variant={saved ? 'soft' : 'primary'} onClick={() => toggleMyWord(item)} aria-pressed={saved ? 'true' : 'false'}>

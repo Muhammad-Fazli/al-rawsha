@@ -1,9 +1,9 @@
-// The signed-in learner's profile (D-36 … D-40) and the one-time move of this device's
+// The signed-in learner's profile (D-36 … D-40), the server's learning state, and the one-time move of this device's
 // progress into the account (D-11, POST /me/import). Stage 3: after the import the server
 // is the source of truth; per-action sync comes in later stages (ARCHITECTURE.md §16).
 import { ApiError, apiDelete, apiEnabled, apiGet, apiPatch, apiPost, apiUpload } from './api.js';
 import { applyServerSaved } from './mywords.js';
-import { flush } from './outbox.js';
+import { flush, pendingOps } from './outbox.js';
 import { getState, update } from './store.js';
 import { applyTheme } from './theme.js';
 
@@ -95,7 +95,7 @@ function applyState(st) {
   const s = getState();
   const ms = (iso) => (iso ? Date.parse(iso) : Date.now());
   applyServerSaved(st.saved);
-  update('srs', () => ({ cards: Object.fromEntries(Object.entries(st.cards).map(([id, c]) => [id, { b: c.b, d: ms(c.d), r: c.r }])) }));
+  applyStudy(st);
   const last = st.progress.last;
   const [l, h] = last ? last.key.split('-').map(Number) : [];
   update('progress', () => ({
@@ -104,7 +104,13 @@ function applyState(st) {
     done: Object.fromEntries(st.progress.done.map((k) => [k, s.progress.done[k] || Date.now()])),
   }));
   update('quiz', () => ({ best: { ...st.quiz.best } }));
+}
+
+/** Leitner cards, active days and score from the server (stage 5). */
+function applyStudy(st) {
+  update('srs', () => ({ cards: Object.fromEntries(Object.entries(st.cards).map(([id, c]) => [id, { b: c.b, d: Date.parse(c.d), r: c.r }])) }));
   // The server sends the last 90 days; older local days only matter for history, so keep them.
+  // Lesson visits are still local until stage 6, hence the maximum rather than a replacement.
   update('activity', (a) => {
     const days = { ...a.days };
     for (const [d, n] of Object.entries(st.activity)) days[d] = Math.max(days[d] || 0, n);
@@ -156,6 +162,8 @@ export async function pullState() {
   const st = await apiGet('/me/state');
   if (getState().account.phone !== phone) return; // signed out meanwhile
   applyServerSaved(st.saved);
+  // Cards and score change with every review; while some are still queued, the screen keeps its own view.
+  if (!pendingOps().length) applyStudy(st);
   setOwner(phone);
 }
 

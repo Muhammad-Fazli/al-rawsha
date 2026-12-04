@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Check, PartyPopper, RotateCcw, Sparkles, Undo2, X } from 'lucide-preact';
+import { Check, CloudOff, LogIn, PartyPopper, RotateCcw, Sparkles, Undo2, X } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { Flashcard } from '../components/Flashcard.jsx';
 import { LockedState } from '../components/Locked.jsx';
@@ -8,7 +8,9 @@ import { Button, cx, PRESS, ProgressBar } from '../components/ui.jsx';
 import { canUse } from '../lib/access.js';
 import { useItems } from '../lib/data.js';
 import { buildDeck, deckTitle } from '../lib/decks.js';
-import { addPoints, gradeCard, POINTS } from '../lib/store.js';
+import { requireLogin } from '../lib/intent.js';
+import { finishRound, grade as gradeOnAccount, newRound } from '../lib/leitner.js';
+import { personalLocked, POINTS } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
 const GRADES = [
@@ -26,6 +28,10 @@ export default function Session({ query }) {
   const [tally, setTally] = useState(EMPTY_TALLY);
   const [earned, setEarned] = useState(0);
   const awardedRound = useRef(false);
+  const round = useRef(null);
+  const [verdict, setVerdict] = useState(null); // the server's answer for this round: { points, capped } | { pending }
+  // A guest may play a free lesson's flashcards, but nothing is saved (D-33).
+  const guest = personalLocked();
   const back = query.deck === 'lesson' ? `/learn?l=${query.l}&open=${query.h}` : '/practice';
 
   useEffect(() => {
@@ -35,14 +41,16 @@ export default function Session({ query }) {
       setFlipped(false);
       setTally(EMPTY_TALLY);
       setEarned(0);
+      setVerdict(null);
       awardedRound.current = false;
+      round.current = newRound(query);
     }
   }, [data, query.deck, query.l, query.h]);
 
   const grade = (g) => {
     const item = deck[i];
     if (!item) return;
-    const { learned } = gradeCard(item.id, g);
+    const { learned } = guest ? { learned: false } : gradeOnAccount(item.id, g, round.current);
     if (learned) setEarned((e) => e + POINTS.word);
     setTally((t) => ({ ...t, [g]: t[g] + 1, learned: t.learned + (learned ? 1 : 0) }));
     // "hard" cards come back once more at the end of this session.
@@ -62,16 +70,29 @@ export default function Session({ query }) {
     return () => removeEventListener('keydown', on);
   });
 
-  // One small reward per finished round: review (due cards) +5, free practice +10.
+  // One small reward per finished round: review (due cards) +5, free practice +10, within the daily cap.
   const roundDone = !!deck?.length && i >= deck.length;
   useEffect(() => {
-    if (!roundDone || awardedRound.current) return;
+    if (!roundDone || awardedRound.current || guest) return;
     awardedRound.current = true;
-    const pts = addPoints(query.deck === 'due' ? POINTS.review : POINTS.practice);
-    setEarned((e) => e + pts);
+    const r = round.current;
+    finishRound(r, query.deck).then((res) => {
+      if (round.current !== r) return; // a new round started meanwhile
+      setVerdict(res);
+      if (res.points) setEarned((e) => e + res.points);
+    });
   }, [roundDone]);
 
   const title = deckTitle(query);
+  // Leitner, My Words and level decks are personal (D-10); only a free lesson deck is open to guests.
+  if (guest && query.deck !== 'lesson') {
+    return (
+      <Page>
+        <TopBar back={back} title={title} />
+        <EmptyState icon={LogIn} title="مرور با لایتنر مال حساب توست." text="وارد شو تا کارت‌هایت ذخیره شوند، به‌موقع برای مرور برگردند و امتیاز بگیری." action={<Button onClick={() => requireLogin({ type: 'goto', reason: 'برای مرور با لایتنر وارد شو.' })}>ورود</Button>} />
+      </Page>
+    );
+  }
   if (query.deck === 'lesson' && !canUse(+query.l, +query.h, 'flashcards')) {
     return <Page><TopBar back={back} title={title} /><LockedState title="فلش‌کارت این درس با اشتراک باز می‌شود" back={`#${back}`} backLabel="بازگشت به گام‌های درس" /></Page>;
   }
@@ -93,7 +114,9 @@ export default function Session({ query }) {
     setI(0);
     setTally(EMPTY_TALLY);
     setEarned(0);
+    setVerdict(null);
     awardedRound.current = false;
+    round.current = newRound(query);
   };
   return (
     <Page>
@@ -106,13 +129,28 @@ export default function Session({ query }) {
             <PartyPopper size={30} />
           </span>
           <h2 class="mt-4 text-h2 font-black">آفرین! این دور تمام شد.</h2>
-          <p class="mt-1 text-muted">کارت‌هایی که بلد بودی دیرتر دوباره می‌آیند؛ بقیه زودتر.</p>
+          {!guest && <p class="mt-1 text-muted">کارت‌هایی که بلد بودی دیرتر دوباره می‌آیند؛ بقیه زودتر.</p>}
           {earned > 0 && (
             <p class="mt-4 inline-flex h-9 items-center gap-1.5 bg-accent-soft px-4 font-black text-accent rounded-full animate-pop">
               <Sparkles size={16} aria-hidden="true" /> +{faNum(earned)} امتیاز
             </p>
           )}
           {tally.learned > 0 && <p class="mt-2 text-caption font-semibold text-secondary">{faNum(tally.learned)} واژه به مرحله‌ی «یادگرفته» رسید.</p>}
+          {verdict?.capped && <p class="mt-2 text-caption text-muted">امتیاز دورهای امروزِ این نوع کامل گرفته شده؛ فردا دوباره امتیاز می‌گیری. مرور همچنان ثبت شد.</p>}
+          {verdict?.pending && (
+            <p class="mt-2 inline-flex items-center gap-1.5 text-caption text-muted">
+              <CloudOff size={14} aria-hidden="true" /> ذخیره شد؛ امتیاز این دور بعد از وصل شدن به اینترنت حساب می‌شود.
+            </p>
+          )}
+          {guest && (
+            <div class="mt-5 w-full max-w-sm border border-line bg-surface p-4 text-start rounded-lg">
+              <p class="font-bold">این دور ذخیره نشد.</p>
+              <p class="mt-0.5 text-caption text-muted">وارد شو تا واژه‌ها در لایتنر بمانند، به‌موقع برای مرور برگردند و امتیاز بگیری.</p>
+              <Button class="mt-3 w-full" onClick={() => requireLogin({ type: 'goto', reason: 'برای ذخیره‌ی مرورها و امتیاز وارد شو.' })}>
+                <LogIn size={18} aria-hidden="true" /> ورود
+              </Button>
+            </div>
+          )}
           <dl class="mt-6 grid w-full max-w-sm grid-cols-3 gap-2">
             {GRADES.slice().reverse().map((g) => (
               <div key={g.k} class="border border-line bg-surface p-3 rounded-md">
