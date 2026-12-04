@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
-import { ChevronLeft, Eye, Monitor, Moon, Sun, Trash2 } from 'lucide-preact';
+import { ChevronLeft, Eye, Monitor, Moon, Sun, Trash2, Volume2 } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
 import { savePrefs } from '../lib/me.js';
 import { resetAll, useStore } from '../lib/store.js';
+import { DEFAULT_VOICE, useSpeech, VOICES } from '../lib/speech.js';
 import { setTheme } from '../lib/theme.js';
 
 function Row({ icon: Icon, title, to, children, as: Tag = 'div', ...rest }) {
@@ -34,6 +35,12 @@ const THEMES = [
 export default function Settings() {
   const prefs = useStore('prefs');
   const [confirm, setConfirm] = useState(false);
+  const { speak } = useSpeech();
+  const voice = VOICES.some((v) => v.id === prefs.voice) ? prefs.voice : DEFAULT_VOICE;
+  const pickVoice = (id) => {
+    savePrefs({ voice: id });
+    setTimeout(() => speak('الحمدلله', 'voice-preview'), 0); // short sample in the chosen voice
+  };
 
   return (
     <Page>
@@ -71,6 +78,31 @@ export default function Settings() {
               <span class={cx('absolute top-1 size-5 bg-white rounded-full shadow-xs transition-[inset-inline-start] duration-200', prefs.showFa ? 'start-6' : 'start-1')} />
             </button>
           </Row>
+        </div>
+      </section>
+
+      <section class="mt-6" aria-labelledby="voice">
+        <h2 id="voice" class="mb-2 px-1 text-caption font-bold text-muted">صدای تلفظ</h2>
+        <div class={cx(CARD, 'p-4')}>
+          <p class="mb-2 flex items-center gap-2 font-semibold">
+            <Volume2 size={20} class="text-muted" aria-hidden="true" /> صدای لبنانی کلمات
+          </p>
+          <div role="radiogroup" aria-label="صدای تلفظ" class="grid grid-cols-2 gap-1 p-1 bg-sunken rounded-lg">
+            {VOICES.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="radio"
+                aria-checked={voice === v.id}
+                onClick={() => pickVoice(v.id)}
+                class={cx('flex h-11 flex-col items-center justify-center font-bold rounded-md transition-colors duration-150', voice === v.id ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}
+              >
+                {v.label}
+                <span class="text-caption font-normal">{v.hint}</span>
+              </button>
+            ))}
+          </div>
+          <p class="mt-2 text-caption text-muted">با انتخاب هر صدا، یک نمونه پخش می‌شود.</p>
         </div>
       </section>
 

@@ -1,6 +1,15 @@
-// Pronunciation: pre-generated Lebanese voice clips (public/audio/<id>.mp3, listed in manifest.json by Arabic text)
+// Pronunciation: pre-generated Lebanese voice clips (public/audio/<voice>/<id>.mp3, listed in manifest.json by Arabic text)
 // when one exists for the word; otherwise the browser's built-in speech engine.
 import { useEffect, useState } from 'preact/hooks';
+import { getState } from './store.js';
+
+// The two recorded Lebanese voices (public/audio/<voice>/<id>.mp3); the learner picks one in Settings.
+export const VOICES = [
+  { id: 'layla', label: 'لیلا', hint: 'صدای زنانه' },
+  { id: 'rami', label: 'رامی', hint: 'صدای مردانه' },
+];
+export const DEFAULT_VOICE = 'layla';
+const clipVoice = () => (VOICES.some((v) => v.id === getState().prefs.voice) ? getState().prefs.voice : DEFAULT_VOICE);
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 let voice = null;
@@ -26,7 +35,9 @@ if (synth) {
 
 // --- recorded clips ---------------------------------------------------------------------------
 const base = import.meta.env.BASE_URL || './';
-let manifest = null; // text → clip id
+let manifest = null; // normalised text → clip id (vowel marks and shadda stripped, so any vowelling of a word matches)
+const norm = (t) => t.replace(/[\u064B-\u0652\u0670]/g, '').trim();
+const clipOf = (t) => manifest?.[norm(t)];
 let manifestLoad = null;
 function loadManifest() {
   manifestLoad ||= fetch(`${base}audio/manifest.json`)
@@ -52,7 +63,7 @@ function stopClip() {
 }
 async function playClip(id, onend) {
   // fetch → blob so the service worker's cache serves it offline (audio elements use range requests)
-  const r = await fetch(`${base}audio/${id}.mp3`);
+  const r = await fetch(`${base}audio/${clipVoice()}/${id}.mp3`);
   if (!r.ok) throw new Error('clip');
   stopClip();
   playerUrl = URL.createObjectURL(await r.blob());
@@ -77,7 +88,7 @@ export function useSpeech() {
 
   const speak = (text, key = text) => {
     const done = () => setSpeaking((k) => (k === key ? null : k));
-    const id = manifest?.[text];
+    const id = clipOf(text);
     if (id) {
       synth?.cancel();
       setSpeaking(key);
@@ -105,6 +116,6 @@ export function useSpeech() {
     synth?.cancel();
     setSpeaking(null);
   };
-  const has = (text) => !!manifest?.[text];
+  const has = (text) => !!clipOf(text);
   return { supported: !!synth || !!manifest, available: !!voice, ready: ready && !!manifest, speak, stop, speaking, has };
 }

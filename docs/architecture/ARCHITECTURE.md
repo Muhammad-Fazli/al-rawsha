@@ -39,7 +39,9 @@ lebanese-course.html ──(npm run data / scripts/extract-data.mjs)──> src/
 
 ## ۴. صدا
 
-- `public/audio/<itemId>.mp3` — ۱۰۱۷ فایل (۱۰۱۶ با id یک Item منطبق)، ساخته‌شده با Fish TTS (`tools/tts-compare/bulk.mjs`، کلید از `tools/tts-compare/.env`).
+- `public/audio/<voice>/<id>.mp3` — دو صدای لبنانی (`layla` پیش‌فرض، `rami`)، هرکدام ۱۰۱۱ کلیپ؛ ساخته‌شده با Edge TTS (Azure `ar-LB-LaylaNeural` / `ar-LB-RamiNeural`) با `tools/tts-compare/edge_bulk.py`. متن ورودی = اعراب لبنانی (`tashkeel/all.json`) + بازنویسی تلفظ (ق→ء، ث→ت، ذ→د، ظ→ض). کلیپ‌های قدیمی Fish در `tools/tts-compare/archive-fish/` بایگانی شده‌اند.
+- انتخاب صدا در «تنظیمات» (`prefs.voice`، فقط روی دستگاه؛ به API ارسال نمی‌شود).
+- ⚠️ Edge TTS یک endpoint غیررسمی است؛ برای تولید رسمی/تجاری باید به Azure Speech API رفت.
 - `public/audio/manifest.json`: **متن عربی → id** (۱۰۱۱ ورودی). پخش بر اساس متن است، نه id.
 - نبود کلیپ ⇒ Web Speech API (صدای `ar-LB` یا نزدیک‌ترین).
 

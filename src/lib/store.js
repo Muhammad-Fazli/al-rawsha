@@ -23,7 +23,7 @@ function write(key, value) {
 }
 
 const defaults = {
-  prefs: { theme: 'system', showFa: true, avatar: 'arch' },
+  prefs: { theme: 'system', showFa: true, avatar: 'arch', voice: 'layla' }, // voice: device-only (not synced)
   // last opened lesson: { l, h, s (section index), at (timestamp) }
   progress: { last: null, done: {}, visited: {} },
   saved: { ids: {} },

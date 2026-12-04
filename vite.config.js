@@ -53,7 +53,7 @@ export default defineConfig({
           },
           {
             // Recorded pronunciation: not precached (≈15 MB+); each clip is kept after its first play.
-            urlPattern: ({ url }) => /\/audio\/[^/]+\.mp3$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/audio\/(?:[^/]+\/)?[^/]+\.mp3$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'audio', expiration: { maxEntries: 3000 }, cacheableResponse: { statuses: [200] } },
           },

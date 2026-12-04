@@ -190,7 +190,7 @@ export function savePrefs(patch) {
   update('prefs', () => patch);
   if (patch.theme) applyTheme();
   if (!apiEnabled || !getState().account.phone || importPending()) return;
-  const { avatar, ...settings } = patch;
+  const { avatar, voice, ...settings } = patch; // voice stays on this device (the API only knows theme/showFa)
   const body = { ...(avatar ? { avatar } : {}), ...(Object.keys(settings).length ? { settings } : {}) };
   apiPatch('/me', body).catch(() => {}); // offline: the local choice still stands
 }
