@@ -5,7 +5,6 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import TOP_WORDS from '../data/top-words.json';
 import { meta, TOPICS, useItems } from '../lib/data.js';
 import { useRecentIds } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
@@ -26,7 +25,6 @@ const CATEGORY_PAGES = {
 
 const LISTS = {
   recent: { title: 'اخیراً دیده شده', empty: 'هنوز واژه‌ای باز نکرده‌ای.' },
-  top: { title: 'پرکاربردترین‌ها', sub: 'بیشترین تکرار در مثال‌ها و گفتگوهای دوره' },
   idioms: { title: 'عبارت‌ها و اصطلاحات' },
 };
 
@@ -40,7 +38,6 @@ export default function WordList({ kind }) {
   const list = useMemo(() => {
     if (!data) return [];
     if (kind === 'recent') return recent.map((id) => data.find((d) => d.id === id)).filter(Boolean);
-    if (kind === 'top') return TOP_WORDS.map((id) => data.find((d) => d.id === id)).filter(Boolean);
     if (kind === 'idioms') return data.filter((d) => d.s === 'idiom');
     if (level) return data.filter((d) => d.l === level);
     return [];
@@ -74,7 +71,20 @@ export default function WordList({ kind }) {
       <TopBar back="/words" title={conf.title} subtitle={state === 'ready' ? `${faNum(list.length)} مورد${conf.sub ? ` · ${conf.sub}` : ''}` : conf.sub} />
       {state === 'error' && <ErrorState onRetry={retry} />}
       {state === 'loading' && <CardListSkeleton />}
-      {state === 'ready' &&
+      {state === 'ready' && kind === 'idioms' && list.length > 0 &&
+        [1, 2, 3].map((l) => {
+          const group = list.filter((d) => d.l === l);
+          if (!group.length) return null;
+          return (
+            <section key={l} class="mt-5" aria-label={`سطح ${LEVELS[l].name}`}>
+              <h2 class="mb-2 flex items-baseline justify-between text-h3 font-extrabold">
+                {LEVELS[l].name} <span class="text-caption font-semibold text-muted">{faNum(group.length)} مورد</span>
+              </h2>
+              <div class="space-y-3">{group.map((d) => <VocabularyCard key={d.id} item={d} />)}</div>
+            </section>
+          );
+        })}
+      {state === 'ready' && kind !== 'idioms' &&
         (list.length ? (
           <IncrementalList items={list} resetKey={kind} render={(d) => <VocabularyCard key={d.id} item={d} />} />
         ) : (

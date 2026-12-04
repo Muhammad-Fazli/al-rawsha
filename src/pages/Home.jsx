@@ -1,7 +1,8 @@
-import { ArrowLeft, BookOpen, Bookmark, Flame, Headphones, Languages, Layers, Moon, ScrollText, Sun } from 'lucide-preact';
+import { ArrowLeft, BookOpen, Bookmark, Flame, Headphones, Languages, Layers, ScrollText } from 'lucide-preact';
 import { Logo, ArchPattern } from '../components/Brand.jsx';
+import { AvatarButton } from '../components/AvatarCircle.jsx';
 import { Page } from '../components/AppShell.jsx';
-import { Button, CARD, cx, IconButton, PRESS, ProgressBar, TONE_SOFT } from '../components/ui.jsx';
+import { Button, CARD, cx, PRESS, ProgressBar, TONE_SOFT } from '../components/ui.jsx';
 import { allLessons, lessonOf, meta } from '../lib/data.js';
 import { canUse } from '../lib/access.js';
 import { PHOTOS } from '../lib/photos.js';
@@ -9,7 +10,6 @@ import { href } from '../lib/router.js';
 import { courseProgress, dueIds, streak, useStore } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { faNum, greetingAr, LEVELS } from '../lib/text.js';
-import { resolvedTheme, toggleTheme } from '../lib/theme.js';
 
 // Layout: phones keep the compact, single-column home (unchanged).
 // From md (tablet) up the home becomes a photo-led page: a Raouché hero with the greeting inside,
@@ -18,8 +18,10 @@ import { resolvedTheme, toggleTheme } from '../lib/theme.js';
 /* ───────────── Header & greeting ───────────── */
 
 function HomeHeader() {
-  useStore('prefs');
-  const dark = resolvedTheme() === 'dark';
+  const prefs = useStore('prefs');
+  const account = useStore('account');
+  const profile = useStore('profile');
+  const photo = account.phone ? profile.photo_url : null;
   return (
     <header class="flex h-16 items-center justify-between md:h-20">
       <div class="lg:hidden">
@@ -27,9 +29,7 @@ function HomeHeader() {
       </div>
       <div class="hidden lg:block" />
       <div class="flex items-center gap-1">
-        <IconButton label={dark ? 'حالت روز' : 'حالت شب'} onClick={toggleTheme}>
-          {dark ? <Sun size={22} /> : <Moon size={22} />}
-        </IconButton>
+        <AvatarButton avatar={prefs.avatar} photo={photo} />
       </div>
     </header>
   );
@@ -40,7 +40,7 @@ function Greeting() {
   const days = streak();
   return (
     <section class="pt-2 pb-5" aria-labelledby="greet">
-      <h1 id="greet" lang="ar" class="text-ar-lg font-black text-accent md:text-display">{greetingAr()}</h1>
+      <h1 id="greet" lang="ar" class="text-ar-lg font-black text-ink md:text-display">{greetingAr()}</h1>
       {days > 0 && (
         <p class="mt-1 flex items-center gap-1.5 text-muted">
           <Flame size={18} class="text-accent" aria-hidden="true" />
@@ -259,7 +259,7 @@ function PhotoCredits() {
 }
 
 /* ───────────── Screen ───────────── */
-// Calm home: greeting, continue-learning hero, quick access to Leitner + My Words, then the four paths.
+// Calm home: greeting, continue-learning hero, the four paths, and quick access to Leitner + My Words at the bottom.
 
 export default function Home() {
   return (
@@ -268,9 +268,9 @@ export default function Home() {
       <Greeting />
       <div class="space-y-4 md:space-y-6">
         <ContinueCard />
-        <QuickAccess />
         <LearningPaths />
         <PhotoCredits />
+        <QuickAccess />
       </div>
     </Page>
   );

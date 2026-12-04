@@ -22,7 +22,20 @@ export function WordCard({ d }) {
 }
 
 /** Category card (a level, a topic, a grammar group): title over a small caption. */
-export function CategoryCard({ to, icon: Icon, title, sub, class: c }) {
+export function CategoryCard({ to, icon: Icon, photo, title, sub, class: c }) {
+  if (photo) {
+    return (
+      <a href={to} class={cx(CARD, 'group flex w-40 shrink-0 flex-col overflow-hidden hover:border-line-strong', PRESS, c)}>
+        <span class="relative block aspect-4/3 overflow-hidden bg-sunken">
+          <img src={photo.src} alt="" loading="lazy" decoding="async" class="size-full object-cover transition-transform duration-300 group-hover:scale-105" />
+        </span>
+        <span class="flex flex-col gap-0.5 px-3 py-2">
+          <span class="truncate font-bold leading-snug">{title}</span>
+          {sub && <span class="truncate text-caption text-muted">{sub}</span>}
+        </span>
+      </a>
+    );
+  }
   return (
     <a href={to} class={cx(CARD, 'flex h-20 w-40 shrink-0 flex-col justify-center gap-1 px-4 hover:border-line-strong', PRESS, c)}>
       {Icon && <Icon size={20} class="text-secondary" strokeWidth={1.8} aria-hidden="true" />}

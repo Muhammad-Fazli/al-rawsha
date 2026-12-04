@@ -93,11 +93,16 @@ export const clearProfile = () => update('profile', () => emptyProfile);
 
 /** Replace the local learning data with the account's (after a successful import). */
 function applyState(st) {
-  const s = getState();
-  const ms = (iso) => (iso ? Date.parse(iso) : Date.now());
   applyServerSaved(st.saved);
   applyServerRecent(st.recent || []);
   applyStudy(st);
+  applyProgress(st);
+}
+
+/** Lesson progress and quiz bests from the server (stage 6). */
+function applyProgress(st) {
+  const s = getState();
+  const ms = (iso) => (iso ? Date.parse(iso) : Date.now());
   const last = st.progress.last;
   const [l, h] = last ? last.key.split('-').map(Number) : [];
   update('progress', () => ({
@@ -112,7 +117,7 @@ function applyState(st) {
 function applyStudy(st) {
   update('srs', () => ({ cards: Object.fromEntries(Object.entries(st.cards).map(([id, c]) => [id, { b: c.b, d: Date.parse(c.d), r: c.r }])) }));
   // The server sends the last 90 days; older local days only matter for history, so keep them.
-  // Lesson visits are still local until stage 6, hence the maximum rather than a replacement.
+  // The maximum (not a replacement) keeps a day this device saw before its queued ops reached the server.
   update('activity', (a) => {
     const days = { ...a.days };
     for (const [d, n] of Object.entries(st.activity)) days[d] = Math.max(days[d] || 0, n);
@@ -165,8 +170,11 @@ export async function pullState() {
   if (getState().account.phone !== phone) return; // signed out meanwhile
   applyServerSaved(st.saved);
   applyServerRecent(st.recent || []);
-  // Cards and score change with every review; while some are still queued, the screen keeps its own view.
-  if (!pendingOps().length) applyStudy(st);
+  // Cards, score and lesson progress change with every action; while some are still queued, the screen keeps its own view.
+  if (!pendingOps().length) {
+    applyStudy(st);
+    applyProgress(st);
+  }
   setOwner(phone);
 }
 

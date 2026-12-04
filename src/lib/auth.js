@@ -68,6 +68,8 @@ export async function signOut() {
     update('saved', () => ({ ids: {} }));
     update('srs', () => ({ cards: {} }));
     update('recent', () => ({ ids: [] }));
+    update('progress', () => ({ last: null, done: {}, visited: {} }));
+    update('quiz', () => ({ best: {} }));
     update('score', () => ({ total: 0, awarded: {} }));
   }
   clearOutbox();

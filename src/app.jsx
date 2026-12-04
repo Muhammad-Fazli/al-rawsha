@@ -22,6 +22,9 @@ const pages = {
   reading: () => import('./pages/Reading.jsx'),
   profile: () => import('./pages/Profile.jsx'),
   more: () => import('./pages/More.jsx'),
+  settings: () => import('./pages/Settings.jsx'),
+  info: () => import('./pages/Info.jsx'),
+  buy: () => import('./pages/Buy.jsx'),
   search: () => import('./pages/Search.jsx'),
   saved: () => import('./pages/Saved.jsx'),
   word: () => import('./pages/Word.jsx'),
@@ -49,6 +52,10 @@ function match({ parts }) {
   if (a === 'practice' && b === 'session') return { page: 'session', tab: 'practice', immersive: true };
   if (a === 'practice') return { page: 'practice', tab: 'practice' };
   if (a === 'more') return { page: 'more', tab: 'more' };
+  if (a === 'settings' && b === 'rules') return { page: 'info', tab: 'more', params: { kind: 'rules' } };
+  if (a === 'settings' && b === 'about') return { page: 'info', tab: 'more', params: { kind: 'about' } };
+  if (a === 'settings') return { page: 'settings', tab: 'more' };
+  if (a === 'buy') return { page: 'buy', tab: 'more' };
   if (a === 'profile') return { page: 'profile', tab: 'profile' };
   return { page: 'home', tab: 'home' };
 }

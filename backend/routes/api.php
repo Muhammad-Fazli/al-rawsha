@@ -4,14 +4,16 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\LessonController;
+use App\Http\Controllers\Api\V1\LessonProgressController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\ProfilePhotoController;
+use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\RecentItemController;
 use App\Http\Controllers\Api\V1\SavedItemController;
 use App\Http\Controllers\Api\V1\StudyController;
 use Illuminate\Support\Facades\Route;
 
-// Contract: docs/architecture/API.md. Stages 1–5 (ARCHITECTURE.md §16).
+// Contract: docs/architecture/API.md. Stages 1–6 (ARCHITECTURE.md §16).
 Route::prefix('v1')->group(function () {
     // Public content
     Route::middleware('cache.headers:public;max_age=3600;etag')->group(function () {
@@ -49,6 +51,14 @@ Route::prefix('v1')->group(function () {
             Route::delete('me/cards/{item}', [StudyController::class, 'removeCard']);
             Route::post('me/reviews', [StudyController::class, 'review']);
             Route::post('me/rounds/{uuid}/finish', [StudyController::class, 'finishRound'])->whereUuid('uuid');
+        });
+
+        // Lesson progress and the quiz (stage 6, API.md §3.6–§3.7). Gated per step (D-24, D-25).
+        Route::middleware('throttle:240,1')->group(function () {
+            Route::post('me/lessons/{lesson}/open', [LessonProgressController::class, 'open']);
+            Route::post('me/lessons/{lesson}/complete', [LessonProgressController::class, 'complete']);
+            Route::delete('me/lessons/{lesson}/complete', [LessonProgressController::class, 'uncomplete']);
+            Route::post('me/quizzes', [QuizController::class, 'store']);
         });
     });
 });

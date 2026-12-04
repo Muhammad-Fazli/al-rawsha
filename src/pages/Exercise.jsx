@@ -8,7 +8,8 @@ import { Button, CARD, cx, PRESS, ProgressBar } from '../components/ui.jsx';
 import { canUse } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
 import { dictationItems, quizQuestions, reverseQuestions, sameText, verbQuestions } from '../lib/exercises.js';
-import { markActive, QUIZ_PASS, recordQuiz, useStore } from '../lib/store.js';
+import { submitQuiz } from '../lib/progress.js';
+import { markActive, QUIZ_PASS, useStore } from '../lib/store.js';
 import { useSpeech } from '../lib/speech.js';
 import { faNum } from '../lib/text.js';
 
@@ -27,7 +28,7 @@ function ChoiceQuestion({ q, onDone }) {
   useEffect(() => {
     const on = (e) => {
       if (!answered && /^[1-4]$/.test(e.key) && q.options[+e.key - 1]) choose(q.options[+e.key - 1]);
-      else if (answered && e.key === 'Enter') onDone(pick === q.answer);
+      else if (answered && e.key === 'Enter') onDone(pick === q.answer, pick);
     };
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
@@ -74,7 +75,7 @@ function ChoiceQuestion({ q, onDone }) {
       </ul>
 
       {answered && (
-        <Button size="lg" class="mt-5 w-full animate-fade-up" onClick={() => onDone(pick === q.answer)} autoFocus>
+        <Button size="lg" class="mt-5 w-full animate-fade-up" onClick={() => onDone(pick === q.answer, pick)} autoFocus>
           ادامه <ArrowLeft size={20} aria-hidden="true" />
         </Button>
       )}
@@ -202,6 +203,7 @@ function ExerciseScreen({ l, h, kind }) {
   const [i, setI] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [points, setPoints] = useState(0);
+  const [answers, setAnswers] = useState([]); // quiz: what was picked, for the server to grade
   const [waited, setWaited] = useState(false);
   const back = `/learn?l=${l}&open=${h}`;
 
@@ -231,12 +233,15 @@ function ExerciseScreen({ l, h, kind }) {
 
   const total = questions.length;
   const finished = i >= total;
-  const next = (ok) => {
+  const next = (ok, pick) => {
     const c = correct + (ok ? 1 : 0);
+    const q = questions[i];
+    const picked = kind === 'quiz' ? [...answers, { item: q.item.id, dir: q.oLang === 'fa' ? 'ar_fa' : 'fa_ar', choice: pick }] : answers;
     setCorrect(c);
+    setAnswers(picked);
     setI(i + 1);
     if (i + 1 >= total) {
-      if (kind === 'quiz') setPoints(recordQuiz(l, h, Math.round((c / total) * 100)));
+      if (kind === 'quiz') submitQuiz(l, h, picked, Math.round((c / total) * 100)).then((r) => setPoints(r.points));
       else markActive();
     }
   };
@@ -245,6 +250,7 @@ function ExerciseScreen({ l, h, kind }) {
     setI(0);
     setCorrect(0);
     setPoints(0);
+    setAnswers([]);
   };
 
   return (

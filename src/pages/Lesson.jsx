@@ -11,7 +11,8 @@ import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { canUse } from '../lib/access.js';
 import { allLessons, lessonOf, loadLesson, meta, useAsync, useItems } from '../lib/data.js';
 import { href, navigate } from '../lib/router.js';
-import { completeLesson, courseProgress, markActive, setLastLesson, uncompleteLesson, update, useStore } from '../lib/store.js';
+import { finishLesson as finishOnAccount, openLesson, unfinishLesson } from '../lib/progress.js';
+import { courseProgress, update, useStore } from '../lib/store.js';
 import { faNum, KIND, LEVELS, SEC_KIND } from '../lib/text.js';
 
 const SEC_ICON = { d: MessagesSquare, g: ScrollText, p: FileText };
@@ -132,8 +133,7 @@ export default function Lesson({ l, h, query }) {
     if (!lesson || locked) return;
     setOpen({ [startSec]: true });
     setFinish(null);
-    setLastLesson(l, h, startSec);
-    markActive();
+    openLesson(l, h, startSec);
   }, [l, h]);
 
   useEffect(() => {
@@ -145,14 +145,14 @@ export default function Lesson({ l, h, query }) {
   const done = !!progress.done[`${l}-${h}`];
   const next = lessonOf(l, h + 1) ? [l, h + 1] : lessonOf(l + 1, 1) ? [l + 1, 1] : null;
   const showFa = prefs.showFa;
-  const finishLesson = () => {
+  const finishLesson = async () => {
     const before = courseProgress(allLessons.length);
-    const points = completeLesson(l, h);
+    const points = await finishOnAccount(l, h);
     setFinish({ points, before, after: courseProgress(allLessons.length) });
   };
   const toggleSec = (i) => {
     setOpen((o) => ({ ...o, [i]: !o[i] }));
-    if (!open[i]) setLastLesson(l, h, i);
+    if (!open[i]) openLesson(l, h, i);
   };
 
   return (
@@ -240,7 +240,7 @@ export default function Lesson({ l, h, query }) {
               <Layers size={18} aria-hidden="true" /> مرور واژه‌های این درس با فلش‌کارت
             </Button>
             {done && (
-              <button type="button" onClick={() => uncompleteLesson(l, h)} class="mt-2 inline-flex h-9 w-full items-center justify-center text-caption font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
+              <button type="button" onClick={() => unfinishLesson(l, h)} class="mt-2 inline-flex h-9 w-full items-center justify-center text-caption font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
                 برداشتن علامت «تمام‌شده»
               </button>
             )}
