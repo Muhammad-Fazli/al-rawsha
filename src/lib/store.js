@@ -35,6 +35,8 @@ const defaults = {
   quiz: { best: {} },
   // Who is signed in — a cache of the server session (src/lib/auth.js), not the source of truth.
   account: { phone: null, at: null, subscription: false },
+  // Profile fields from the server (D-36 … D-40); empty when signed out. See src/lib/me.js.
+  profile: { first_name: null, last_name: null, photo_url: null, province: null, city: null, birth_year: null, age: null },
 };
 
 const state = {};

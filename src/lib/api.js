@@ -24,10 +24,12 @@ async function request(url, { method = 'GET', body, timeout = 8000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const form = body instanceof FormData; // multipart: the browser sets the boundary itself
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && xsrf()) headers['X-XSRF-TOKEN'] = xsrf();
   try {
-    return await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'include', signal: ctrl.signal });
+    const payload = body === undefined || form ? body : JSON.stringify(body);
+    return await fetch(url, { method, headers, body: payload, credentials: 'include', signal: ctrl.signal });
   } catch {
     throw new ApiError(0, 'network');
   } finally {
@@ -47,8 +49,14 @@ async function call(path, options) {
 /** GET `/api/v1{path}` and return its `data`. Throws ApiError. */
 export const apiGet = (path, options) => call(path, options);
 
-/** POST to `/api/v1{path}` (fetches the CSRF cookie first when needed). Returns `data`. Throws ApiError. */
-export async function apiPost(path, body) {
+async function send(method, path, body, timeout) {
   if (apiEnabled && !xsrf()) await request(new URL(BASE).origin + '/sanctum/csrf-cookie').catch(() => {});
-  return call(path, { method: 'POST', body });
+  return call(path, { method, body, timeout });
 }
+
+/** POST/PATCH/DELETE `/api/v1{path}` (fetch the CSRF cookie first when needed). Return `data`. Throw ApiError. */
+export const apiPost = (path, body) => send('POST', path, body);
+export const apiPatch = (path, body) => send('PATCH', path, body);
+export const apiDelete = (path) => send('DELETE', path);
+/** Multipart upload (a FormData body); slow networks get more time. */
+export const apiUpload = (path, form) => send('POST', path, form, 30000);

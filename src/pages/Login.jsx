@@ -7,6 +7,8 @@ import { Button, cx } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import { apiEnabled } from '../lib/api.js';
 import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js';
+import { importPending } from '../lib/me.js';
+import { ImportPrompt } from '../components/ImportPrompt.jsx';
 import { faDigits, faNum, formatPhone } from '../lib/text.js';
 
 // Phone + one-time code (API.md §3.2). With no backend configured, src/lib/auth.js simulates it.
@@ -268,13 +270,13 @@ export default function Login() {
     <Page>
       <TopBar back="/profile" title={step === 'otp' ? 'تأیید شماره' : 'ورود'} />
       <div class="mx-auto max-w-sm pt-2">
-        {step !== 'done' && (
+        {(step === 'phone' || step === 'otp') && (
           <div class="mb-8 flex justify-center">
             <Logo />
           </div>
         )}
         {/* step indicator */}
-        {step !== 'done' && (
+        {(step === 'phone' || step === 'otp') && (
           <div class="mb-6 flex gap-1.5" aria-label={`مرحله ${faNum(step === 'phone' ? 1 : 2)} از ۲`} role="img">
             <span class="h-1 flex-1 bg-brand rounded-full" />
             <span class={cx('h-1 flex-1 rounded-full transition-colors duration-300', step === 'otp' ? 'bg-brand' : 'bg-line')} />
@@ -293,9 +295,11 @@ export default function Login() {
           <OtpStep
             phone={phone}
             onEdit={() => setStep('phone')}
-            onVerified={() => setStep('done')}
+            onVerified={() => setStep(importPending() ? 'import' : 'done')}
           />
         )}
+        {/* D-11: offer once to move this device's progress into the account */}
+        {step === 'import' && <ImportPrompt onDone={() => setStep('done')} />}
         {step === 'done' && <SuccessStep />}
       </div>
     </Page>

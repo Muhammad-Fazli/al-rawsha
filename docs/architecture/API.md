@@ -110,6 +110,12 @@
 | email | VARCHAR(191) NULL | **unique**؛ از Google یا ایمیل ادمین |
 | avatar | VARCHAR(32) | پیش‌فرض `'arch'` (کلید آواتارهای فعلی) |
 | settings | JSON NULL | `{"theme":"system|light|dark","showFa":true}` |
+| first_name, last_name | VARCHAR(50) NULL | D-36 |
+| photo_path | VARCHAR NULL | فایل خصوصی روی دیسک `local` (`profile-photos/…webp`)؛ هرگز در خروجی API نیست (D-37) |
+| province_id, city_id | FK NULL → provinces / cities (`nullOnDelete`) | D-38 |
+| birth_year | SMALLINT NULL | سال شمسی (D-39) |
+
+**`provinces`** (`name` unique) و **`cities`** (`province_id`، `code` unique = کد تقسیمات کشوری، `name`) — از `places:import` (D-41).
 | is_admin | BOOLEAN | پیش‌فرض false (G1-05) |
 | password | VARCHAR(255) NULL | فقط ادمین |
 | remember_token | | استاندارد لاراول |
@@ -345,7 +351,15 @@ HTML گرامر فقط از ادمین/Import می‌آید و هنگام ذخی
 `stage` با همان آستانه‌های فعلی (۰/۵۰/۱۵۰/۳۰۰/۵۰۰/۸۰۰) و Streak با همان تعریف فعلی، از روی داده‌ی سرور.
 
 #### `🔒 PATCH /api/v1/me`
-`{ "name"?, "avatar"?, "settings"?: { "theme"?, "showFa"? } }` ⇒ `200` همان `/me`. `avatar` فقط از فهرست کلیدهای مجاز (config).
+`{ "first_name"?, "last_name"?, "avatar"?, "province"?, "city"?, "birth_year"?, "settings"?: { "theme"?, "showFa"? } }` ⇒ `200` همان `/me` (G3-11).
+- همه اختیاری (D-40)؛ `null` یعنی پاک کردن. نام‌ها حداکثر ۵۰ حرف (فاصله‌های اضافه حذف می‌شود).
+- `avatar` فقط از `config('learning.avatars')`. `province` = نام استان؛ `city` = کد شهر و باید در همان استان باشد (۴۲۲ با پیام فارسی). تغییر استان بدون `city` شهر قبلی را پاک می‌کند.
+- `birth_year` شمسی، بین «امسال − ۱۰۰» و «امسال − ۵». خروجی `user` این‌ها را هم دارد: `first_name, last_name, photo_url, province, city {code, name}, birth_year, age`.
+
+#### `🔒 POST /api/v1/me/photo` · `🔒 GET /api/v1/me/photo` · `🔒 DELETE /api/v1/me/photo`
+- POST (multipart، فیلد `photo`): jpg/png/webp، حداکثر ۲MB، ۶۴ تا ۶۰۰۰ پیکسل ⇒ برش مربعی و ۲۵۶×۲۵۶ webp در سرور ⇒ `204`. عکس قبلی حذف می‌شود. ۱۰ بار در دقیقه.
+- GET فقط عکس خود کاربر (با کوکی نشست)؛ `Cache-Control: private, immutable`؛ `photo_url` پارامتر نسخه دارد، پس عکس جدید فوراً دیده می‌شود. بدون عکس ⇒ `404`.
+- DELETE ⇒ `204` و فایل پاک می‌شود؛ آواتار انتخابی دوباره نمایش داده می‌شود.
 
 #### `🔒 GET /api/v1/me/state`
 تصویر کامل وضعیت شخصی برای cache Frontend (جایگزین کلیدهای `sf:` بعد از ورود). شکل عمداً نزدیک به store فعلی است:
@@ -508,4 +522,8 @@ Feature test برای هر endpoint، روی `shami_fars_testing` و فقط با
 | G3-07 | `purpose: link` و `POST /me/phone` همراه Google (مرحله‌ی ۸) ساخته می‌شوند؛ الان فقط `login` | بدون حساب Google، اتصال شماره معنی ندارد |
 | G3-08 | درایور `log` پیامک در production خطا می‌دهد (کد ورود هرگز در لاگ production نمی‌رود) | ایمنی D-19 |
 | G3-09 | تأیید کد: علاوه بر ۵ تلاش هر کد، ۱۰ درخواست در دقیقه برای هر IP | کند کردن حدس خودکار |
+| G3-11 | پروفایل (D-36…D-41) به `PATCH /me` و `/me/photo` اضافه شد؛ API از `first_name`/`last_name` استفاده می‌کند، نه `name` | درخواست کاربر وسط مرحله‌ی ۳ |
+| G3-12 | `needs_local_import` از `/me` حذف شد: فقط خود دستگاه می‌داند داده‌ی محلی دارد یا نه؛ Frontend با `sf:imported` (به ازای شماره) و `sf:device` (همان `import_id`) تصمیم می‌گیرد | سرور نمی‌تواند وضعیت یک دستگاه را بداند |
+| G3-13 | `quiz_results.correct/total` برای ردیف‌های `source=import` NULL است (دستگاه فقط درصد را نگه می‌داشت) | داده‌ی واقعی |
+| G3-14 | `stats` در `/me` عدد `lessons_done` را هم دارد | نمایش پروفایل |
 | G3-10 | Frontend همه‌ی درخواست‌ها را با `credentials: include` می‌فرستد؛ POSTها اول `/sanctum/csrf-cookie` و بعد هدر `X-XSRF-TOKEN`. بدون `VITE_API_URL` ورود همان نسخه‌ی نمایشی می‌ماند | Sanctum SPA (G1-03) |

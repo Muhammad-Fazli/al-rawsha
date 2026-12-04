@@ -1,12 +1,16 @@
 import { useState } from 'preact/hooks';
 import { Bookmark, ChevronDown, ChevronLeft, Eye, Flame, Info, LogIn, LogOut, Monitor, Moon, Sparkles, Sun, WifiOff } from 'lucide-preact';
 import { ArchMark } from '../components/Brand.jsx';
+import { ImportPrompt } from '../components/ImportPrompt.jsx';
+import { fullName, PhotoControls, ProfileDetails } from '../components/ProfileDetails.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
 import { Button, CARD, cx, ProgressBar, ProgressRing } from '../components/ui.jsx';
 import { allLessons, meta } from '../lib/data.js';
+import { apiEnabled } from '../lib/api.js';
 import { signOut } from '../lib/auth.js';
-import { courseProgress, learnedCount, POINTS, resetAll, stageOf, streak, update, useStore } from '../lib/store.js';
+import { importPending, savePrefs } from '../lib/me.js';
+import { courseProgress, learnedCount, POINTS, resetAll, stageOf, streak, useStore } from '../lib/store.js';
 import { faNum, formatPhone, LEVELS } from '../lib/text.js';
 import { setTheme } from '../lib/theme.js';
 
@@ -37,7 +41,8 @@ export const AVATARS = [
   { k: '12-moon', label: 'ماه کویر' },
 ];
 
-function Avatar({ a, size = 'size-14' }) {
+function Avatar({ a, photo, size = 'size-14' }) {
+  if (photo) return <img src={photo} alt="" width="56" height="56" class={cx(size, 'rounded-full bg-sunken object-cover')} />;
   return a.k === 'arch' ? (
     <ArchMark class={size} />
   ) : (
@@ -49,6 +54,9 @@ function Avatar({ a, size = 'size-14' }) {
 
 function Identity({ current }) {
   const account = useStore('account');
+  const profile = useStore('profile');
+  const name = account.phone && fullName(profile);
+  const online = apiEnabled && !!account.phone; // the photo lives on the server
   const [pick, setPick] = useState(false);
   return (
     <section class={cx(CARD, 'p-4')} aria-labelledby="who">
@@ -61,13 +69,13 @@ function Identity({ current }) {
           aria-label={`آواتار: ${current.label}. برای تغییر بزن`}
           class="relative shrink-0 rounded-full transition duration-150 active:scale-95"
         >
-          <Avatar a={current} />
+          <Avatar a={current} photo={account.phone && profile.photo_url} />
           <span class="absolute -bottom-0.5 -end-0.5 grid size-6 place-items-center border-2 border-surface bg-sunken text-muted rounded-full" aria-hidden="true">
             <ChevronDown size={14} class={cx('transition-transform duration-200', pick && 'rotate-180')} />
           </span>
         </button>
         <div class="min-w-0 flex-1">
-          <h2 id="who" class="text-body-lg font-extrabold">زبان‌آموز الروشه</h2>
+          <h2 id="who" class="truncate text-body-lg font-extrabold">{name || 'زبان‌آموز الروشه'}</h2>
           {account.phone ? (
             <p class="text-caption text-muted" dir="ltr" lang="fa">
               {formatPhone(account.phone)}
@@ -84,7 +92,8 @@ function Identity({ current }) {
       </div>
 
       {pick && (
-        <div id="avatars" role="radiogroup" aria-label="انتخاب آواتار" class="mt-4 grid grid-cols-5 gap-2 border-t border-line pt-4 animate-fade-up sm:grid-cols-7">
+        <div id="avatars" class="animate-fade-up">
+        <div role="radiogroup" aria-label="انتخاب آواتار" class="mt-4 grid grid-cols-5 gap-2 border-t border-line pt-4 sm:grid-cols-7">
           {AVATARS.map((a) => {
             const on = current.k === a.k;
             return (
@@ -96,7 +105,7 @@ function Identity({ current }) {
                 aria-label={a.label}
                 title={a.label}
                 onClick={() => {
-                  update('prefs', () => ({ avatar: a.k }));
+                  savePrefs({ avatar: a.k });
                   setPick(false);
                 }}
                 class={cx('grid aspect-square place-items-center rounded-full border-2 bg-surface transition-colors duration-150', on ? 'border-brand' : 'border-transparent hover:border-line-strong')}
@@ -105,6 +114,8 @@ function Identity({ current }) {
               </button>
             );
           })}
+        </div>
+        {online && <PhotoControls />}
         </div>
       )}
     </section>
@@ -230,6 +241,8 @@ function Details() {
 export default function Profile() {
   const prefs = useStore('prefs');
   const account = useStore('account');
+  useStore('profile');
+  const [later, setLater] = useState(false);
   const current = AVATARS.find((a) => a.k === prefs.avatar) || AVATARS[0];
   const saved = Object.keys(useStore('saved').ids).length;
   const [confirm, setConfirm] = useState(false);
@@ -244,7 +257,9 @@ export default function Profile() {
     <Page>
       <TopBar title="پروفایل" subtitle="رشد تو در یادگیری لهجه‌ی لبنانی" />
 
+      {!later && importPending() && <ImportPrompt card onDone={() => setLater(true)} />}
       <Identity current={current} />
+      {apiEnabled && account.phone && <ProfileDetails />}
       <Growth />
       <Stats />
       <Details />
@@ -265,7 +280,7 @@ export default function Profile() {
                   type="button"
                   role="radio"
                   aria-checked={prefs.theme === k}
-                  onClick={() => setTheme(k)}
+                  onClick={() => savePrefs({ theme: k })}
                   class={cx('flex h-11 items-center justify-center gap-1.5 font-bold rounded-md transition-colors duration-150', prefs.theme === k ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink')}
                 >
                   <Icon size={16} aria-hidden="true" /> {t}
@@ -280,7 +295,7 @@ export default function Profile() {
               role="switch"
               aria-checked={prefs.showFa}
               aria-label="نمایش ترجمه"
-              onClick={() => update('prefs', (p) => ({ showFa: !p.showFa }))}
+              onClick={() => savePrefs({ showFa: !prefs.showFa })}
               class={cx('relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200', prefs.showFa ? 'bg-secondary' : 'bg-line-strong')}
             >
               <span class={cx('absolute top-1 size-5 bg-white rounded-full shadow-xs transition-[inset-inline-start] duration-200', prefs.showFa ? 'start-6' : 'start-1')} />

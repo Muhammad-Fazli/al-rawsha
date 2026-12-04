@@ -17,7 +17,7 @@
 | 0 — Audit | ✅ تأیید شد (2026-12-04)؛ سؤال‌های Blocking پاسخ گرفتند (D-08 تا D-23) |
 | 1 — Architecture | ✅ تأیید شد (2026-12-04)؛ G1-01…G1-11 و D-24…D-34 |
 | 2 — Data + API Contract | ✅ تأیید شد (2026-12-04)؛ G2-01…G2-11 و D-35 |
-| 3 — Implementation | در حال انجام — مرحله‌ی ۱ ✅ (محتوا + Import + API عمومی + اتصال Frontend)؛ **مرحله‌ی ۲ ✅** (ورود OTP + Sanctum، ۳۵ تست)؛ بعدی: مرحله‌ی ۳ (`/me/state` + انتقال یک‌باره‌ی داده‌ی محلی) |
+| 3 — Implementation | در حال انجام — مرحله‌ی ۱ ✅ (محتوا + Import + API عمومی + اتصال Frontend)؛ **مرحله‌ی ۲ ✅** (ورود OTP + Sanctum، ۳۵ تست)؛ **مرحله‌ی ۳ ✅** (`/me`، `/me/state`، انتقال یک‌باره‌ی داده‌ی محلی، پروفایل و عکس؛ ۴۹ تست)؛ بعدی: مرحله‌ی ۴ (کلمات من) |
 
 ## خلاصه‌ی Audit (Gate 0)
 
@@ -48,3 +48,5 @@
 - **DB:** MariaDB 10.4.32؛ dev = `shami_fars`، تست = `shami_fars_testing` (در `phpunit.xml`). ستون JSON روی 10.4 = `LONGTEXT CHECK(json_valid)` (بررسی شد).
 - **git:** `git init` در ریشه (D-09)؛ هنوز commit نشده. `*.zip` و `.claude/settings.local.json` به `.gitignore` اضافه شد.
 - **ورود در توسعه:** کد ورود در `backend/storage/logs/laravel.log` نوشته می‌شود (خط `[sms] to 09…`)؛ پیامک واقعی بعد از انتخاب سرویس (D-19).
+- **داده‌ی اولیه (هر دو insert-only؛ تکرارشان بی‌خطر است):** `C:\php\8.3\php.exe artisan content:import` (درس‌ها و واژه‌ها) و `C:\php\8.3\php.exe artisan places:import` (۳۱ استان و ۱۲۴۲ شهر از `src/data/iran-places.json`، D-41).
+- **عکس پروفایل:** خصوصی روی `backend/storage/app/private/profile-photos/` (gitignored)؛ فقط از `GET /api/v1/me/photo` و فقط برای خود کاربر.

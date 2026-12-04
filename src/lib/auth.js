@@ -2,6 +2,7 @@
 // `sf:account` only caches who is signed in so the UI can render offline.
 // Without a backend (VITE_API_URL unset) the old simulated flow keeps working for the demo build.
 import { ApiError, apiEnabled, apiGet, apiPost } from './api.js';
+import { applyUser, clearProfile } from './me.js';
 import { update } from './store.js';
 import { faNum } from './text.js';
 
@@ -9,8 +10,6 @@ export const RESEND_SECONDS = 120;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const signedOut = { phone: null, at: null, subscription: false };
-const setAccount = (user, subscription = false) =>
-  update('account', () => ({ phone: user.phone, at: Date.now(), subscription: !!subscription }));
 
 /** Send a login code to `phone` (09xxxxxxxxx). Throws ApiError. */
 export async function sendCode(phone) {
@@ -23,10 +22,10 @@ export async function verifyCode(phone, code) {
   if (!apiEnabled) {
     await pause(800);
     if (code === '000000') throw new ApiError(422, 'otp_invalid', null, { attempts_left: 4 });
-    return setAccount({ phone });
+    return update('account', () => ({ phone, at: Date.now(), subscription: false }));
   }
   const data = await apiPost('/auth/otp/verify', { phone, code });
-  setAccount(data.user);
+  applyUser(data.user);
 }
 
 /** Re-check the session (app start). A 401 means signed out; network errors keep the cached state. */
@@ -34,9 +33,12 @@ export async function refreshAccount() {
   if (!apiEnabled) return;
   try {
     const me = await apiGet('/me');
-    setAccount(me.user, me.subscription?.active);
+    applyUser(me.user, me.subscription?.active);
   } catch (e) {
-    if (e.status === 401) update('account', () => signedOut);
+    if (e.status === 401) {
+      update('account', () => signedOut);
+      clearProfile();
+    }
   }
 }
 
@@ -50,6 +52,7 @@ export async function signOut() {
     }
   }
   update('account', () => signedOut);
+  clearProfile();
 }
 
 /** A Persian message for a failed send/verify. */

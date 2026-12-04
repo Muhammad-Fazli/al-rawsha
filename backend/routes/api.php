@@ -5,9 +5,10 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\ProfilePhotoController;
 use Illuminate\Support\Facades\Route;
 
-// Contract: docs/architecture/API.md. Stages 1–2 (ARCHITECTURE.md §16).
+// Contract: docs/architecture/API.md. Stages 1–3 (ARCHITECTURE.md §16).
 Route::prefix('v1')->group(function () {
     // Public content
     Route::middleware('cache.headers:public;max_age=3600;etag')->group(function () {
@@ -24,5 +25,12 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('me', [MeController::class, 'show']);
+        Route::patch('me', [MeController::class, 'update']);
+        Route::get('me/state', [MeController::class, 'state']);
+        Route::post('me/import', [MeController::class, 'import'])->middleware('throttle:10,1');
+
+        Route::get('me/photo', [ProfilePhotoController::class, 'show'])->name('me.photo');
+        Route::post('me/photo', [ProfilePhotoController::class, 'store'])->middleware('throttle:10,1');
+        Route::delete('me/photo', [ProfilePhotoController::class, 'destroy']);
     });
 });

@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/** Read side of a learner's data: the /me stats and the full /me/state snapshot (API.md §3.3). */
+class LearnerState
+{
+    public function __construct(private ActivityService $activity, private ScoreService $score) {}
+
+    public function stats(User $user): array
+    {
+        $cards = DB::table('srs_cards')->where('user_id', $user->id);
+        $total = $this->score->total($user);
+        $next = (clone $cards)->where('due_at', '>', now())->min('due_at');
+
+        return [
+            'score' => $total,
+            'stage' => ScoreService::stage($total),
+            'streak' => $this->activity->streak($user),
+            'learned' => (clone $cards)->where('box', '>=', config('learning.learned_box'))->count(),
+            'due' => (clone $cards)->where('due_at', '<=', now())->count(),
+            'next_due_at' => $next ? CarbonImmutable::parse($next)->toIso8601ZuluString() : null,
+            'active_today' => $this->activity->isActiveToday($user),
+            'lessons_done' => DB::table('lesson_progress')->where('user_id', $user->id)->whereNotNull('completed_at')->count(),
+        ];
+    }
+
+    public function state(User $user): array
+    {
+        $uid = $user->id;
+        $lessonKey = DB::raw("CONCAT(levels.number, '-', lessons.number) as k");
+        $progress = DB::table('lesson_progress')->where('lesson_progress.user_id', $uid)
+            ->join('lessons', 'lessons.id', '=', 'lesson_progress.lesson_id')
+            ->join('levels', 'levels.id', '=', 'lessons.level_id')
+            ->get([$lessonKey, 'lesson_progress.last_section', 'lesson_progress.last_opened_at', 'lesson_progress.completed_at']);
+        $last = $progress->whereNotNull('last_opened_at')->sortByDesc('last_opened_at')->first();
+
+        return [
+            'saved' => DB::table('saved_items')->where('saved_items.user_id', $uid)
+                ->join('items', 'items.id', '=', 'saved_items.item_id')->orderBy('saved_items.created_at')->pluck('items.public_id'),
+            'cards' => (object) DB::table('srs_cards')->where('srs_cards.user_id', $uid)
+                ->join('items', 'items.id', '=', 'srs_cards.item_id')
+                ->get(['items.public_id', 'box', 'due_at', 'reviews'])
+                ->mapWithKeys(fn ($c) => [$c->public_id => ['b' => $c->box, 'd' => $this->iso($c->due_at), 'r' => $c->reviews]])->all(),
+            'progress' => [
+                'last' => $last ? ['key' => $last->k, 's' => $last->last_section, 'at' => $this->iso($last->last_opened_at)] : null,
+                'visited' => $progress->pluck('k')->values(),
+                'done' => $progress->whereNotNull('completed_at')->pluck('k')->values(),
+            ],
+            'quiz' => ['best' => (object) DB::table('quiz_results')->where('quiz_results.user_id', $uid)
+                ->join('lessons', 'lessons.id', '=', 'quiz_results.lesson_id')
+                ->join('levels', 'levels.id', '=', 'lessons.level_id')
+                ->groupBy('k')->selectRaw("CONCAT(levels.number, '-', lessons.number) as k, MAX(score) as best")
+                ->pluck('best', 'k')->map(fn ($v) => (int) $v)->all()],
+            'activity' => (object) DB::table('activity_days')->where('user_id', $uid)
+                ->where('day', '>=', CarbonImmutable::now(config('learning.timezone'))->subDays(89)->toDateString())
+                ->orderBy('day')->pluck('reviews', 'day')->map(fn ($v) => (int) $v)->all(),
+            'score' => ['total' => $this->score->total($user), 'today' => $this->roundsToday($uid)],
+        ];
+    }
+
+    private function roundsToday(int $uid): array
+    {
+        $counts = DB::table('score_events')->where(['user_id' => $uid, 'day' => ActivityService::today()])
+            ->whereIn('reason', ['review_round', 'practice_round'])->groupBy('reason')
+            ->selectRaw('reason, COUNT(*) as n')->pluck('n', 'reason');
+
+        return ['review_rounds' => (int) ($counts['review_round'] ?? 0), 'practice_rounds' => (int) ($counts['practice_round'] ?? 0)];
+    }
+
+    private function iso(?string $time): ?string
+    {
+        return $time ? CarbonImmutable::parse($time, 'UTC')->toIso8601ZuluString() : null;
+    }
+}
