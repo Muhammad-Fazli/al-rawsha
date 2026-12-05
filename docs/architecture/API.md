@@ -106,6 +106,8 @@
 **`content_drafts`** — تغییر منتشرنشده‌ی یک ردیف منتشرشده (D-43): `draftable` (morph: `level`/`lesson`/`lesson_section`/`item`/`topic`)، `payload JSON` (فقط فیلدهای تغییرکرده)، `user_id`؛ **unique (draftable_type, draftable_id)**.
 **`content_revisions`** — تاریخچه: `revisionable` (morph)، `action` (`created`/`updated`/`draft_saved`/`draft_discarded`/`published`/`hidden`/`restored`/`reordered`)، `changes JSON` (`{فیلد: [قبل، بعد]}`)، `user_id`، `created_at`.
 
+**`content_proposals`** — پیشنهاد اصلاح نیتیو (D-45): `proposable` (morph: `item`/`lesson_section`/`lesson`)، `kind` (`edit`/`reorder`)، `original JSON` (مقدار هنگام پیشنهاد)، `proposed JSON` (ویرایش: `{فیلد: مقدار}`؛ ترتیب: `{"items": [id…]}`)، `note`، `status` (`pending`/`approved`/`rejected`)، `user_id` (نیتیو)، `reviewer_id`، `review_note`، `reviewed_at`.
+
 > API عمومی فقط ردیف‌های `published` را نشان می‌دهد (درس پنهان ⇒ `404`)؛ داده‌ی کاربران روی ردیف پنهان می‌ماند (D-44).
 
 > Course، Audio و Payment جدول ندارند (پرامپت §۱۱، OQ-15، G1-10).

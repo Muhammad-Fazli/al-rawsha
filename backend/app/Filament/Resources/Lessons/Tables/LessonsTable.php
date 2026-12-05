@@ -4,12 +4,15 @@ namespace App\Filament\Resources\Lessons\Tables;
 
 use App\Enums\ContentStatus;
 use App\Filament\Actions\ContentActions;
+use App\Filament\Pages\StudyLessons;
 use App\Filament\Support\ContentColumns;
 use App\Models\Lesson;
 use App\Models\Level;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -41,6 +44,11 @@ class LessonsTable
                 ->orderBy('position'))
             ->recordActions([
                 ViewAction::make(),
+                Action::make('study')
+                    ->label('مطالعه')
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->url(fn (Lesson $record) => StudyLessons::getUrl(['lesson' => $record->id]))
+                    ->hidden(fn (Lesson $record) => $record->status === ContentStatus::Hidden),
                 EditAction::make(),
                 ActionGroup::make(ContentActions::all()),
             ]);

@@ -31,19 +31,7 @@ class SectionForm
                     ->minValue(0)
                     ->visible($isType('grammar')),
 
-                Repeater::make('body.lines')
-                    ->label('خط‌های گفتگو')
-                    ->schema([
-                        Textarea::make('ar')
-                            ->label('عربی')
-                            ->required()
-                            ->rows(2)
-                            ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
-                        Textarea::make('fa')->label('فارسی')->required()->rows(2),
-                    ])
-                    ->columns(2)
-                    ->reorderable()
-                    ->visible($isType('dialogue')),
+                self::dialogueLines()->visible($isType('dialogue')),
 
                 // Raw HTML with its classes is kept as written, so this is a plain textarea, not a rich editor.
                 Textarea::make('body.html')
@@ -53,18 +41,45 @@ class SectionForm
                     ->extraInputAttributes(['dir' => 'ltr', 'spellcheck' => 'false', 'class' => 'font-mono'])
                     ->visible($isType('grammar')),
 
-                Textarea::make('body.ar')
-                    ->label('عربی')
-                    ->required()
-                    ->rows(6)
-                    ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES)
-                    ->visible($isType('passage')),
-                Textarea::make('body.fa')
-                    ->label('فارسی')
-                    ->required()
-                    ->rows(6)
-                    ->visible($isType('passage')),
+                ...array_map(fn (Textarea $field) => $field->visible($isType('passage')), self::passageFields()),
             ])
             ->columns(1);
+    }
+
+    /** The lines of a dialogue; also used by the correction proposal form. */
+    public static function dialogueLines(): Repeater
+    {
+        return Repeater::make('body.lines')
+            ->label('خط‌های گفتگو')
+            ->schema([
+                Textarea::make('ar')
+                    ->label('عربی')
+                    ->required()
+                    ->rows(2)
+                    ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
+                Textarea::make('fa')->label('فارسی')->required()->rows(2),
+            ])
+            ->columns(2)
+            ->reorderable();
+    }
+
+    /**
+     * The Arabic text and its Persian translation of a passage; also used by the correction proposal form.
+     *
+     * @return list<Textarea>
+     */
+    public static function passageFields(): array
+    {
+        return [
+            Textarea::make('body.ar')
+                ->label('عربی')
+                ->required()
+                ->rows(6)
+                ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
+            Textarea::make('body.fa')
+                ->label('فارسی')
+                ->required()
+                ->rows(6),
+        ];
     }
 }

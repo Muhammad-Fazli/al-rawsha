@@ -16,6 +16,9 @@ final class ContentLabels
 
     public const ARABIC_INPUT_ATTRIBUTES = ['lang' => 'ar', 'dir' => 'rtl'];
 
+    /** Navigation group of the native reviewers' pages. */
+    public const REVIEW_GROUP = 'بازبینی';
+
     private const ITEM_KINDS = [
         'word' => 'کلمه',
         'idiom' => 'اصطلاح',

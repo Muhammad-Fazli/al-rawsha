@@ -1,0 +1,31 @@
+/*
+ * Small layout styles for the panel's own Blade views (study page, proposal comparison).
+ * Filament ships prebuilt CSS without arbitrary Tailwind utilities, so these views use named classes.
+ */
+.sf-stack { display: flex; flex-direction: column; gap: 0.75rem; }
+.sf-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.sf-muted { font-size: 0.875rem; color: rgb(107 114 128); }
+.dark .sf-muted { color: rgb(156 163 175); }
+.sf-ar { font-size: 1.125rem; line-height: 1.9; }
+.sf-ar-strong { font-size: 1.2rem; font-weight: 700; }
+.sf-gap-top { margin-top: 0.5rem; }
+
+/* Study page: list of a lesson's words */
+.sf-words > * + * { border-top: 1px solid rgb(229 231 235); }
+.dark .sf-words > * + * { border-top-color: rgb(255 255 255 / 0.1); }
+.sf-word { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.875rem 0; }
+.sf-word-main { display: flex; align-items: flex-start; gap: 0.75rem; }
+.sf-word-body { display: flex; flex-direction: column; gap: 0.25rem; }
+.sf-word-meaning { font-weight: 500; }
+.sf-thumb { width: 3rem; height: 3rem; border-radius: 0.5rem; object-fit: cover; }
+.sf-examples { margin-top: 0.25rem; padding-inline-start: 0.75rem; border-inline-start: 2px solid rgb(229 231 235); }
+.dark .sf-examples { border-inline-start-color: rgb(255 255 255 / 0.1); }
+
+/* Proposal comparison: before / now / proposed */
+.sf-compare { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 768px) { .sf-compare { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sf-compare-col { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.75rem; border-radius: 0.5rem; background: rgb(249 250 251); }
+.dark .sf-compare-col { background: rgb(255 255 255 / 0.04); }
+.sf-compare-col.is-proposed { background: rgb(240 253 244); outline: 1px solid rgb(187 247 208); }
+.dark .sf-compare-col.is-proposed { background: rgb(34 197 94 / 0.08); outline-color: rgb(34 197 94 / 0.3); }
+.sf-compare-title { font-size: 0.75rem; font-weight: 600; color: rgb(107 114 128); margin-bottom: 0.25rem; }
