@@ -69,7 +69,7 @@ class MeController extends Controller
 
         return [
             'user' => new UserResource($user),
-            'subscription' => ['active' => $user->hasActiveSubscription(), 'ends_at' => null],
+            'subscription' => ['active' => $user->hasActiveSubscription(), 'ends_at' => $user->subscriptionEndsAt()?->toIso8601ZuluString()],
             'stats' => $state->stats($user),
         ];
     }

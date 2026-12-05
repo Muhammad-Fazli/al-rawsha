@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'first_name', 'last_name', 'phone', 'phone_verified_at', 'email', 'avatar', 'settings', 'province_id', 'city_id', 'birth_year', 'password'])]
@@ -35,6 +37,7 @@ class User extends Authenticatable implements FilamentUser, HasName
             'phone_verified_at' => 'datetime',
             'settings' => 'array',
             'panel_role' => PanelRole::class,
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -67,12 +70,27 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->belongsTo(City::class);
     }
 
-    /**
-     * Active subscription (D-24). Subscriptions arrive in stage 7 of the migration plan
-     * (ARCHITECTURE.md §16); until then nobody has one, so paid steps stay locked (D-32).
-     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    /** Active subscription (D-24, D-46): one whose period covers now. Unlocks paid lesson steps. */
     public function hasActiveSubscription(): bool
     {
-        return false;
+        return $this->subscriptions()->activeAt()->exists();
+    }
+
+    /**
+     * When access runs out, counting extensions queued after the current period (they are
+     * granted back to back, D-46). Null when there is no active subscription.
+     */
+    public function subscriptionEndsAt(): ?Carbon
+    {
+        if (! $this->hasActiveSubscription()) {
+            return null;
+        }
+
+        return Carbon::parse($this->subscriptions()->notEnded()->max('ends_at'));
     }
 }

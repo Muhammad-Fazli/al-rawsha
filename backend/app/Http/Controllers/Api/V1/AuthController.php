@@ -41,6 +41,7 @@ class AuthController extends Controller
 
         $user = User::firstOrCreate(['phone' => $request->validated('phone')]);
         $user->phone_verified_at ??= now();
+        $user->last_login_at = now(); // shown to admins (D-46)
         $user->save();
 
         $data = ['user' => new UserResource($user), 'created' => $user->wasRecentlyCreated];

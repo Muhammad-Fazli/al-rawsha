@@ -4,7 +4,7 @@ namespace App\Services\Content;
 
 use App\Enums\ProposalKind;
 use App\Enums\ProposalStatus;
-use App\Exceptions\ContentRuleViolation;
+use App\Exceptions\RuleViolation;
 use App\Models\ContentProposal;
 use App\Models\Item;
 use App\Models\Lesson;
@@ -56,12 +56,12 @@ class ProposalService
 
     public function proposeEdit(Model $record, array $values, ?string $note, User $author): ContentProposal
     {
-        $fields = $this->editableFields($record) ?: throw new ContentRuleViolation('این بخش با پیشنهاد قابل اصلاح نیست.');
+        $fields = $this->editableFields($record) ?: throw new RuleViolation('این بخش با پیشنهاد قابل اصلاح نیست.');
         // Compared through the model's casts, so "5" and 5 or re-encoded JSON are not seen as changes.
         $probe = (clone $record)->fill(Arr::only($values, $fields));
         $changed = array_keys(Arr::only($probe->getDirty(), $fields));
         if (! $changed) {
-            throw new ContentRuleViolation('تغییری انجام نشده است؛ مقدار را اصلاح کنید.');
+            throw new RuleViolation('تغییری انجام نشده است؛ مقدار را اصلاح کنید.');
         }
 
         return $this->store(
@@ -80,10 +80,10 @@ class ProposalService
         $current = $this->wordOrder($lesson);
         $itemIds = array_values(array_map('intval', $itemIds));
         if ($itemIds === $current) {
-            throw new ContentRuleViolation('تغییری انجام نشده است؛ مقدار را اصلاح کنید.');
+            throw new RuleViolation('تغییری انجام نشده است؛ مقدار را اصلاح کنید.');
         }
         if (array_diff($itemIds, $current) || count($itemIds) !== count(array_unique($itemIds))) {
-            throw new ContentRuleViolation('ترتیب پیشنهادی شامل کلمه‌هایی است که در این درس نیستند.');
+            throw new RuleViolation('ترتیب پیشنهادی شامل کلمه‌هایی است که در این درس نیستند.');
         }
 
         return $this->store($lesson, ProposalKind::Reorder, ['items' => $current], ['items' => $itemIds], $note, $author);
@@ -115,7 +115,7 @@ class ProposalService
     public function approve(ContentProposal $proposal, User $reviewer, ?string $note = null): void
     {
         $this->resolve($proposal, ProposalStatus::Approved, $reviewer, $note, function () use ($proposal, $reviewer) {
-            $record = $proposal->proposable ?? throw new ContentRuleViolation('مورد پیشنهادی دیگر وجود ندارد.');
+            $record = $proposal->proposable ?? throw new RuleViolation('مورد پیشنهادی دیگر وجود ندارد.');
 
             if ($proposal->kind === ProposalKind::Reorder) {
                 $this->reorderer->reorder($record, 'items', $this->mergeOrder($proposal->proposed['items'], $this->wordOrder($record)), $reviewer);
@@ -154,7 +154,7 @@ class ProposalService
         DB::transaction(function () use ($proposal, $status, $reviewer, $note, $apply) {
             $proposal = ContentProposal::lockForUpdate()->findOrFail($proposal->id);
             if (! $proposal->isPending()) {
-                throw new ContentRuleViolation('این پیشنهاد قبلاً بررسی شده است.');
+                throw new RuleViolation('این پیشنهاد قبلاً بررسی شده است.');
             }
             $apply && $apply();
 

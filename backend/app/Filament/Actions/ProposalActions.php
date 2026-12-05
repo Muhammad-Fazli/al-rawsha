@@ -2,7 +2,7 @@
 
 namespace App\Filament\Actions;
 
-use App\Exceptions\ContentRuleViolation;
+use App\Exceptions\RuleViolation;
 use App\Filament\Resources\Items\Schemas\ItemForm;
 use App\Filament\Resources\Lessons\Schemas\SectionForm;
 use App\Filament\Support\ContentLabels;
@@ -166,7 +166,7 @@ final class ProposalActions
     {
         try {
             $call();
-        } catch (ContentRuleViolation $e) {
+        } catch (RuleViolation $e) {
             Notification::make()->title($e->getMessage())->danger()->send();
             $retry ? $action->halt() : $action->cancel();
         }

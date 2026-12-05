@@ -133,6 +133,7 @@
 | panel_role | VARCHAR(16) NULL، index | `admin` \| `native`؛ NULL = زبان‌آموز (D-42، جای `is_admin` G1-05) |
 | password | VARCHAR(255) NULL | فقط ادمین |
 | remember_token | | استاندارد لاراول |
+| last_login_at | TIMESTAMP NULL | با هر ورود موفق OTP ثبت می‌شود؛ فقط برای ادمین (D-46) |
 | timestamps | | |
 
 قانون (در کد، نه DB): کاربر عادی دست‌کم یکی از `phone`/`google_id` را دارد؛ ادمین `email` + `password`.
@@ -231,17 +232,18 @@
 
 ### ۱.۴ اشتراک
 
-**`plans`** — `name VARCHAR(100)`، `duration_days SMALLINT UNSIGNED`، `is_active BOOLEAN`، timestamps.
+**`plans`** — `name VARCHAR(100)`، `duration_days SMALLINT UNSIGNED`، `price_toman INT UNSIGNED NULL` (فقط نمایشی، D-46)، `is_active BOOLEAN` (پلن غیرفعال اعطا نمی‌شود)، timestamps. حذف ندارد.
 
 **`subscriptions`**
 | ستون | نوع | نکته |
 |---|---|---|
 | user_id | FK | |
 | plan_id | FK NULL | `nullOnDelete` |
-| starts_at, ends_at | TIMESTAMP | فعال ⇔ `starts_at ≤ now < ends_at` |
+| starts_at, ends_at | DATETIME | فعال ⇔ `starts_at ≤ now < ends_at`؛ اعطای جدید از پایان دسترسی فعلی شروع می‌شود (D-46) |
 | source | ENUM('admin','payment') | فعلاً فقط admin (D-18) |
 | granted_by | FK NULL → users | ادمین اعطاکننده |
 | note | VARCHAR(255) NULL | |
+| revoked_at, revoked_by | TIMESTAMP NULL، FK NULL → users | لغو: `ends_at` = اکنون (یا `starts_at` برای تمدید در صف)؛ ردیف می‌ماند |
 | timestamps | | **index (user_id, ends_at)** |
 
 ### ۱.۵ رابطه‌ها (Eloquent)
@@ -546,7 +548,7 @@ Feature test برای هر endpoint، روی `shami_fars_testing` و فقط با
 |---|---|---|
 | G3-01 | `grammar_tag VARCHAR` ⇒ `grammar_cat TINYINT` | در داده‌ی واقعی `g` عدد است (اندیس `GRAMMAR_CATS`)، نه متن |
 | G3-02 | فیلد `version` از بدنه‌ی `catalog` و `items` حذف شد؛ نسخه فقط هدر `ETag` (middleware استاندارد `cache.headers` لاراول) | یک منبع برای نسخه؛ کد کمتر |
-| G3-03 | `User::hasActiveSubscription()` تا مرحله‌ی ۷ (جدول اشتراک) همیشه `false` است | قفل گام‌ها طبق D-32 فعال می‌ماند |
+| G3-03 | `User::hasActiveSubscription()` تا مرحله‌ی ۷ (جدول اشتراک) همیشه `false` است — **رفع شد** با جدول `subscriptions` (D-46) | قفل گام‌ها طبق D-32 فعال می‌ماند |
 | G3-04 | موضوع‌ها از `src/lib/data.js` به `src/data/topics.json` (با `slug` ثابت `t1`…`t10`) منتقل شدند؛ Frontend همان را import می‌کند | منبع واحد برای Frontend و Import |
 | G3-05 | عنوان سطح‌ها (مبتدی/متوسط/پیشرفته) هنگام اولین Import از ثابت داخل `ContentImporter` می‌آید (در `src/data` نیست) | بعداً در پنل قابل ویرایش |
 | G3-06 | `/me` در مرحله‌ی ۲ فقط `user` و `subscription` را می‌دهد؛ `stats` و `needs_local_import` با جدول‌هایشان (مراحل ۳–۵) اضافه می‌شوند. `PATCH /me` هم مرحله‌ی ۳ (همراه ادغام تنظیمات) | ساخت مرحله‌به‌مرحله (§۱۶) |
