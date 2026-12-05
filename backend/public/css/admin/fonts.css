@@ -1,0 +1,30 @@
+/* Admin panel fonts, same roles as the app: Persian/UI = IRANYekanX, Arabic/Lebanese = Tajrid (lang="ar"). */
+@font-face {
+  font-family: "IRANYekanX";
+  src:
+    url("../../fonts/IRANYekanX/IRANYekanXVFaNumVF.woff2") format("woff2-variations"),
+    url("../../fonts/IRANYekanX/IRANYekanXVFaNumVF.woff") format("woff-variations");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tajrid";
+  src: url("../../fonts/Tajrid/Tajrid-Regular.woff2") format("woff2");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Tajrid";
+  src: url("../../fonts/Tajrid/Tajrid-Bold.woff2") format("woff2");
+  font-weight: 600 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+[lang="ar"] {
+  font-family: "Tajrid", serif;
+}

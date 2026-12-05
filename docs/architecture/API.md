@@ -116,7 +116,7 @@
 | birth_year | SMALLINT NULL | سال شمسی (D-39) |
 
 **`provinces`** (`name` unique) و **`cities`** (`province_id`، `code` unique = کد تقسیمات کشوری، `name`) — از `places:import` (D-41).
-| is_admin | BOOLEAN | پیش‌فرض false (G1-05) |
+| panel_role | VARCHAR(16) NULL، index | `admin` \| `native`؛ NULL = زبان‌آموز (D-42، جای `is_admin` G1-05) |
 | password | VARCHAR(255) NULL | فقط ادمین |
 | remember_token | | استاندارد لاراول |
 | timestamps | | |
@@ -481,7 +481,7 @@ HTML گرامر فقط از ادمین/Import می‌آید و هنگام ذخی
 
 ### ۳.۹ ادمین
 
-`/admin` (Filament، session جدا با ایمیل + رمز، فقط `is_admin`). Resourceها: سطح، درس (شامل `free_steps`)، بخش، Item، موضوع، کاربر، Plan، اشتراک (اعطا = ساخت Subscription با `source=admin`). **API عمومی برای ادمین ساخته نمی‌شود.**
+`/admin` (Filament، session جدا با ایمیل + رمز، فقط کاربران دارای `panel_role`: `admin` یا `native` — D-42). Resourceها: سطح، درس (شامل `free_steps`)، بخش، Item، موضوع، کاربر، Plan، اشتراک (اعطا = ساخت Subscription با `source=admin`). **API عمومی برای ادمین ساخته نمی‌شود.**
 
 ---
 
