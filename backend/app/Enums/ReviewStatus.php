@@ -5,8 +5,8 @@ namespace App\Enums;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
-/** Where a native's correction proposal stands (D-45). */
-enum ProposalStatus: string implements HasColor, HasLabel
+/** Where a reviewed submission stands: a native's proposal (D-45) or an inbox entry (D-48). */
+enum ReviewStatus: string implements HasColor, HasLabel
 {
     case Pending = 'pending';
     case Approved = 'approved';

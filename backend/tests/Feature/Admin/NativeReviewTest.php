@@ -5,7 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\ContentStatus;
 use App\Enums\PanelRole;
 use App\Enums\ProposalKind;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use App\Filament\Pages\StudyLessons;
 use App\Filament\Resources\ContentProposals\ContentProposalResource;
 use App\Filament\Resources\ContentProposals\Pages\ListContentProposals;
@@ -130,7 +130,7 @@ class NativeReviewTest extends TestCase
             ->assertNotified(self::PROPOSED);
 
         $proposal = ContentProposal::sole();
-        $this->assertSame(ProposalStatus::Pending, $proposal->status);
+        $this->assertSame(ReviewStatus::Pending, $proposal->status);
         $this->assertSame($this->native->id, $proposal->user_id);
         $this->assertSame(['meaning' => 'درود'], $proposal->proposed);
         $this->assertSame('رایج‌تر است', $proposal->note);
@@ -220,7 +220,7 @@ class NativeReviewTest extends TestCase
             ->assertNotified('پیشنهاد تأیید شد.')
             ->assertActionHidden('approve');
 
-        $this->assertSame(ProposalStatus::Approved, $proposal->refresh()->status);
+        $this->assertSame(ReviewStatus::Approved, $proposal->refresh()->status);
         $this->assertSame('سلام', $this->word()->meaning);
         $this->assertSame(['meaning' => 'درود'], $this->word()->draft->payload);
     }
@@ -240,7 +240,7 @@ class NativeReviewTest extends TestCase
             ->assertNotified('پیشنهاد رد شد.');
 
         $proposal->refresh();
-        $this->assertSame(ProposalStatus::Rejected, $proposal->status);
+        $this->assertSame(ReviewStatus::Rejected, $proposal->status);
         $this->assertSame('معنی فعلی درست است', $proposal->review_note);
         $this->assertNull($this->word()->draft);
     }

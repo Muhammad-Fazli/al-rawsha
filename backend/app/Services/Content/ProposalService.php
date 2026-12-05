@@ -3,7 +3,7 @@
 namespace App\Services\Content;
 
 use App\Enums\ProposalKind;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use App\Exceptions\RuleViolation;
 use App\Models\ContentProposal;
 use App\Models\Item;
@@ -114,7 +114,7 @@ class ProposalService
 
     public function approve(ContentProposal $proposal, User $reviewer, ?string $note = null): void
     {
-        $this->resolve($proposal, ProposalStatus::Approved, $reviewer, $note, function () use ($proposal, $reviewer) {
+        $this->resolve($proposal, ReviewStatus::Approved, $reviewer, $note, function () use ($proposal, $reviewer) {
             $record = $proposal->proposable ?? throw new RuleViolation('مورد پیشنهادی دیگر وجود ندارد.');
 
             if ($proposal->kind === ProposalKind::Reorder) {
@@ -130,7 +130,7 @@ class ProposalService
 
     public function reject(ContentProposal $proposal, User $reviewer, ?string $note = null): void
     {
-        $this->resolve($proposal, ProposalStatus::Rejected, $reviewer, $note);
+        $this->resolve($proposal, ReviewStatus::Rejected, $reviewer, $note);
     }
 
     private function store(Model $record, ProposalKind $kind, array $original, array $proposed, ?string $note, User $author): ContentProposal
@@ -142,14 +142,14 @@ class ProposalService
             'note' => filled($note) ? trim($note) : null,
             'user_id' => $author->id,
         ]);
-        $proposal->status = ProposalStatus::Pending;
+        $proposal->status = ReviewStatus::Pending;
         $proposal->proposable()->associate($record);
         $proposal->save();
 
         return $proposal;
     }
 
-    private function resolve(ContentProposal $proposal, ProposalStatus $status, User $reviewer, ?string $note, ?callable $apply = null): void
+    private function resolve(ContentProposal $proposal, ReviewStatus $status, User $reviewer, ?string $note, ?callable $apply = null): void
     {
         DB::transaction(function () use ($proposal, $status, $reviewer, $note, $apply) {
             $proposal = ContentProposal::lockForUpdate()->findOrFail($proposal->id);

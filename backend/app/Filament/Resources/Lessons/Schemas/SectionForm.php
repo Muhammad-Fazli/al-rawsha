@@ -24,26 +24,36 @@ class SectionForm
                     ->options(ContentLabels::sectionTypes())
                     ->required()
                     ->live(),
-                TextInput::make('title')->label('عنوان')->required()->maxLength(150),
-                TextInput::make('grammar_cat')
-                    ->label('دسته‌ی گرامر')
-                    ->integer()
-                    ->minValue(0)
-                    ->visible($isType('grammar')),
+                self::title(),
+                self::grammarCategory()->visible($isType('grammar')),
 
                 self::dialogueLines()->visible($isType('dialogue')),
 
-                // Raw HTML with its classes is kept as written, so this is a plain textarea, not a rich editor.
-                Textarea::make('body.html')
-                    ->label('محتوای HTML')
-                    ->required()
-                    ->rows(14)
-                    ->extraInputAttributes(['dir' => 'ltr', 'spellcheck' => 'false', 'class' => 'font-mono'])
-                    ->visible($isType('grammar')),
+                self::grammarHtml()->visible($isType('grammar')),
 
                 ...array_map(fn (Textarea $field) => $field->visible($isType('passage')), self::passageFields()),
             ])
             ->columns(1);
+    }
+
+    public static function title(): TextInput
+    {
+        return TextInput::make('title')->label('عنوان')->required()->maxLength(150);
+    }
+
+    public static function grammarCategory(): TextInput
+    {
+        return TextInput::make('grammar_cat')->label('دسته‌ی گرامر')->integer()->minValue(0);
+    }
+
+    /** Raw HTML with its classes is kept as written, so this is a plain textarea, not a rich editor. */
+    public static function grammarHtml(): Textarea
+    {
+        return Textarea::make('body.html')
+            ->label('محتوای HTML')
+            ->required()
+            ->rows(14)
+            ->extraInputAttributes(['dir' => 'ltr', 'spellcheck' => 'false', 'class' => 'font-mono']);
     }
 
     /** The lines of a dialogue; also used by the correction proposal form. */

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\PanelRole;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use App\Models\ContentProposal;
 use App\Models\Item;
 use App\Models\Lesson;
@@ -54,7 +54,7 @@ class ContentProposalTest extends TestCase
 
         $this->proposals->approve($proposal, $this->admin, 'ممنون');
 
-        $this->assertSame(ProposalStatus::Approved, $proposal->status);
+        $this->assertSame(ReviewStatus::Approved, $proposal->status);
         $this->assertSame($this->admin->id, $proposal->reviewer_id);
         $this->assertSame('سلام', $this->item()->meaning);
         $this->assertSame(['meaning' => 'درود'], $this->item()->draft->payload);
@@ -113,7 +113,7 @@ class ContentProposalTest extends TestCase
         $proposal = $this->proposals->proposeEdit($this->item(), ['meaning' => 'درود'], null, $this->native);
         $this->proposals->reject($proposal, $this->admin, 'معنی فعلی درست است');
 
-        $this->assertSame(ProposalStatus::Rejected, $proposal->status);
+        $this->assertSame(ReviewStatus::Rejected, $proposal->status);
         $this->assertNull($this->item()->draft);
 
         $this->expectException(InvalidArgumentException::class);

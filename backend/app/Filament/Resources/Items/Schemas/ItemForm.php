@@ -27,12 +27,9 @@ class ItemForm
                     ->searchable()
                     ->preload()
                     ->required(),
-                Select::make('kind')->label('نوع')->options(ContentLabels::itemKinds())->required(),
+                self::kind(),
                 ...self::textFields(),
-                TextInput::make('verb_pattern')
-                    ->label('وزن فعل')
-                    ->maxLength(128)
-                    ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
+                self::verbPattern(),
                 FileUpload::make('image_path')
                     ->label('تصویر')
                     ->image()
@@ -53,26 +50,54 @@ class ItemForm
      */
     public static function textFields(): array
     {
-        return [
-            TextInput::make('arabic')
-                ->label('عربی')
-                ->required()
-                ->maxLength(255)
-                ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
-            TextInput::make('meaning')->label('معنی')->required()->maxLength(255),
-            Repeater::make('examples')
-                ->label('مثال‌ها')
-                ->simple(
-                    TextInput::make('example')
-                        ->required()
-                        ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
-                )
-                ->reorderable()
-                ->addActionLabel('افزودن مثال'),
-            TextInput::make('plural')
-                ->label('جمع')
-                ->maxLength(64)
-                ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
-        ];
+        return [self::arabic(), self::meaning(), self::examples(), self::plural()];
+    }
+
+    public static function kind(): Select
+    {
+        return Select::make('kind')->label('نوع')->options(ContentLabels::itemKinds())->required();
+    }
+
+    public static function arabic(): TextInput
+    {
+        return TextInput::make('arabic')
+            ->label('عربی')
+            ->required()
+            ->maxLength(255)
+            ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES);
+    }
+
+    public static function meaning(): TextInput
+    {
+        return TextInput::make('meaning')->label('معنی')->required()->maxLength(255);
+    }
+
+    public static function examples(): Repeater
+    {
+        return Repeater::make('examples')
+            ->label('مثال‌ها')
+            ->simple(
+                TextInput::make('example')
+                    ->required()
+                    ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES),
+            )
+            ->reorderable()
+            ->addActionLabel('افزودن مثال');
+    }
+
+    public static function plural(): TextInput
+    {
+        return TextInput::make('plural')
+            ->label('جمع')
+            ->maxLength(64)
+            ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES);
+    }
+
+    public static function verbPattern(): TextInput
+    {
+        return TextInput::make('verb_pattern')
+            ->label('وزن فعل')
+            ->maxLength(128)
+            ->extraInputAttributes(ContentLabels::ARABIC_INPUT_ATTRIBUTES);
     }
 }

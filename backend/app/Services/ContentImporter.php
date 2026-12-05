@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\LessonStep;
+use App\Support\FrontendContent;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -15,8 +16,6 @@ use RuntimeException;
  */
 class ContentImporter
 {
-    private const SECTION_TYPES = ['d' => 'dialogue', 'g' => 'grammar', 'p' => 'passage'];
-
     /** Only used for levels that don't exist yet; editable in the admin panel afterwards. */
     private const LEVEL_TITLES = [1 => 'مبتدی', 2 => 'متوسط', 3 => 'پیشرفته'];
 
@@ -81,17 +80,12 @@ class ContentImporter
         foreach ($bodies as $l => $lessons) {
             foreach ($lessons as $i => $lesson) {
                 foreach ($lesson['secs'] as $pos => $s) {
+                    $section = FrontendContent::section($s);
                     $rows[] = [
                         'lesson_id' => $lessonIds[$l.'-'.($i + 1)] ?? throw new RuntimeException("Unknown lesson {$l}-".($i + 1)),
                         'position' => $pos,
-                        'type' => self::SECTION_TYPES[$s['k']] ?? throw new RuntimeException("Unknown section kind {$s['k']}"),
-                        'title' => $s['t'],
-                        'grammar_cat' => $s['g'] ?? null,
-                        'body' => json_encode(match ($s['k']) {
-                            'd' => ['lines' => $s['lines']],
-                            'g' => ['html' => $s['html']],
-                            'p' => ['ar' => $s['ar'], 'fa' => $s['fa']],
-                        }, JSON_UNESCAPED_UNICODE),
+                        ...$section,
+                        'body' => json_encode($section['body'], JSON_UNESCAPED_UNICODE),
                     ];
                 }
             }
@@ -105,15 +99,12 @@ class ContentImporter
         $lessonIds = $this->lessonIds();
         $rows = [];
         foreach ($items as $rank => $d) {
+            $item = FrontendContent::item($d);
             $rows[] = [
                 'public_id' => $d['id'],
                 'lesson_id' => $lessonIds[$d['l'].'-'.$d['h']] ?? throw new RuntimeException("Item {$d['id']}: unknown lesson"),
-                'kind' => $d['s'],
-                'arabic' => $d['a'],
-                'meaning' => $d['m'],
-                'examples' => empty($d['e']) ? null : json_encode($d['e'], JSON_UNESCAPED_UNICODE),
-                'plural' => $d['pl'] ?? null,
-                'verb_pattern' => $d['p'] ?? null,
+                ...$item,
+                'examples' => $item['examples'] === null ? null : json_encode($item['examples'], JSON_UNESCAPED_UNICODE),
                 'rank' => $rank + 1,
                 'position' => $rank + 1, // in-lesson order starts as frequency order (D-44)
             ];

@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProposalKind;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,7 +23,7 @@ class ContentProposal extends Model
     {
         return [
             'kind' => ProposalKind::class,
-            'status' => ProposalStatus::class,
+            'status' => ReviewStatus::class,
             'original' => 'array',
             'proposed' => 'array',
             'reviewed_at' => 'datetime',
@@ -33,12 +33,12 @@ class ContentProposal extends Model
     #[Scope]
     protected function pending(Builder $query): void
     {
-        $query->where('status', ProposalStatus::Pending->value);
+        $query->where('status', ReviewStatus::Pending->value);
     }
 
     public function isPending(): bool
     {
-        return $this->status === ProposalStatus::Pending;
+        return $this->status === ReviewStatus::Pending;
     }
 
     public function proposable(): MorphTo

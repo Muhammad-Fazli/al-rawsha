@@ -30,7 +30,7 @@ final class ProposalPresenter
     ];
 
     /** Single-value fields whose text is Arabic. */
-    private const ARABIC_FIELDS = ['arabic', 'plural'];
+    private const ARABIC_FIELDS = ['arabic', 'plural', 'verb_pattern'];
 
     private const MISSING_TARGET = 'حذف‌شده';
 
@@ -81,7 +81,7 @@ final class ProposalPresenter
     }
 
     /** @return list<array{text: string, arabic: bool}> */
-    private static function lines(string $field, mixed $value): array
+    public static function lines(string $field, mixed $value): array
     {
         if (blank($value)) {
             return [];

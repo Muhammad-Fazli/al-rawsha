@@ -1,5 +1,6 @@
 @php
-    $columns = ['before' => 'مقدار قبلی (هنگام پیشنهاد)', 'now' => 'مقدار فعلی', 'proposed' => 'پیشنهاد'];
+    // Callers may pass their own `$columns` (row key => title); a line with `html` is already cleaned.
+    $columns ??= ['before' => 'مقدار قبلی (هنگام پیشنهاد)', 'now' => 'مقدار فعلی', 'proposed' => 'پیشنهاد'];
 @endphp
 
 <div class="sf-stack">
@@ -10,7 +11,9 @@
                     <div @class(['sf-compare-col', 'is-proposed' => $key === 'proposed'])>
                         <span class="sf-compare-title">{{ $title }}</span>
                         @forelse ($row[$key] as $line)
-                            @if ($line['arabic'])
+                            @if (isset($line['html']))
+                                <div class="fi-prose">{!! $line['html'] !!}</div>
+                            @elseif ($line['arabic'])
                                 <p lang="ar" dir="rtl" class="sf-ar">{{ $line['text'] }}</p>
                             @else
                                 <p>{{ $line['text'] }}</p>

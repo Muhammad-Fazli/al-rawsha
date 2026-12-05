@@ -3,7 +3,7 @@
 namespace App\Filament\Resources\ContentProposals\Tables;
 
 use App\Enums\ProposalKind;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use App\Filament\Support\ContentLabels;
 use App\Filament\Support\ProposalPresenter;
 use App\Models\ContentProposal;
@@ -37,7 +37,7 @@ class ContentProposalsTable
                     ->placeholder('—'),
             ])
             ->filters([
-                SelectFilter::make('status')->label('وضعیت')->options(ProposalStatus::class)->default(ProposalStatus::Pending->value),
+                SelectFilter::make('status')->label('وضعیت')->options(ReviewStatus::class)->default(ReviewStatus::Pending->value),
                 SelectFilter::make('kind')->label('نوع')->options(ProposalKind::class),
             ])
             ->defaultSort('created_at', 'desc')

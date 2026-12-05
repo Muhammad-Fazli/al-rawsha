@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\ProposalKind;
-use App\Enums\ProposalStatus;
+use App\Enums\ReviewStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,8 +18,8 @@ return new class extends Migration
             $table->json('original');
             $table->json('proposed');
             $table->text('note')->nullable();
-            $table->enum('status', array_column(ProposalStatus::cases(), 'value'))
-                ->default(ProposalStatus::Pending->value)->index();
+            $table->enum('status', array_column(ReviewStatus::cases(), 'value'))
+                ->default(ReviewStatus::Pending->value)->index();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('reviewer_id')->nullable()->constrained('users')->nullOnDelete();
             $table->text('review_note')->nullable();
