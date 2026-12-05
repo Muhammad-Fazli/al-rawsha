@@ -35,7 +35,7 @@ class ContentApiTest extends TestCase
     {
         $this->getJson('/api/v1/items')->assertOk()
             ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0', ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'e' => ['مرحبا يا صديقي'], 'pl' => 'مراحب'])
+            ->assertJsonPath('data.0', ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'o' => 1, 'e' => ['مرحبا يا صديقي'], 'pl' => 'مراحب'])
             ->assertJsonPath('data.2.p', 'ع (به/روی)')
             ->assertJsonPath('data.1.e', []);
     }

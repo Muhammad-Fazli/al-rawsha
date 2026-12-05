@@ -16,7 +16,7 @@ class LessonController extends Controller
     public function show(Request $request, Lesson $lesson): JsonResponse
     {
         $gate = Gate::forUser($request->user('sanctum'));
-        $hasVerbs = $lesson->items()->where('kind', 'verb')->exists();
+        $hasVerbs = $lesson->items()->published()->where('kind', 'verb')->exists();
 
         $steps = array_map(function (LessonStep $step) use ($gate, $lesson, $hasVerbs) {
             if ($step === LessonStep::Verbs && ! $hasVerbs) {
@@ -43,7 +43,7 @@ class LessonController extends Controller
     {
         Gate::forUser($request->user('sanctum'))->authorize('useStep', [$lesson, LessonStep::Lesson]);
 
-        $data = $lesson->sections()->get()->map(fn (LessonSection $s) => [
+        $data = $lesson->sections()->published()->get()->map(fn (LessonSection $s) => [
             'position' => $s->position,
             'type' => $s->type,
             'title' => $s->title,

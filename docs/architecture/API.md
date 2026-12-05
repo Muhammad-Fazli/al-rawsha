@@ -53,16 +53,19 @@
 | number | TINYINT UNSIGNED | **unique**؛ ۱..۳ |
 | title | VARCHAR(100) | |
 | intro | TEXT NULL | |
+| status | ENUM('draft','published','hidden') | پیش‌فرض ستون `published` (Import)؛ ساخته‌شده در پنل ⇒ `draft` (D-44) |
 | timestamps | | |
 
 **`lessons`**
 | ستون | نوع | نکته |
 |---|---|---|
 | level_id | FK → levels | `restrictOnDelete` |
-| number | TINYINT UNSIGNED | شماره‌ی درس در سطح (`h`) |
+| number | TINYINT UNSIGNED | شماره‌ی درس در سطح (`h`)؛ **کلید پایدار** (`key`)، با جابه‌جایی عوض نمی‌شود (D-44) |
+| position | SMALLINT UNSIGNED | ترتیب نمایش در سطح؛ فقط با کشیدن در پنل (D-44) |
 | title | VARCHAR(150) | |
 | intro | TEXT NULL | |
 | free_steps | JSON | فهرست گام‌های رایگان (D-24)؛ Import: درس ۱ ⇒ همه‌ی گام‌ها، بقیه ⇒ `["words"]` |
+| status | ENUM | مثل `levels` |
 | timestamps | | |
 | | | **unique (level_id, number)** |
 
@@ -75,6 +78,7 @@
 | title | VARCHAR(150) | |
 | grammar_cat | TINYINT UNSIGNED NULL | فیلد `g` فعلی: شماره‌ی دسته‌ی گرامر (۰..۴ در `GRAMMAR_CATS`) — G3-01 |
 | body | JSON | dialogue: `{"lines":[{"ar","fa"}]}`، grammar: `{"html"}`، passage: `{"ar","fa"}` |
+| status | ENUM | مثل `levels` |
 | timestamps | | |
 | | | **unique (lesson_id, position)** |
 
@@ -90,11 +94,19 @@
 | plural | VARCHAR(64) NULL | |
 | verb_pattern | VARCHAR(128) NULL | الگوی حرف اضافه (`p`) |
 | rank | INT UNSIGNED | ترتیب فعلی (فراوانی) |
+| position | INT UNSIGNED | ترتیب دستی در درس (D-44)؛ Import = rank |
+| image_path | VARCHAR(255) NULL | عکس کارت (WebP روی دیسک `content.images`) |
+| status | ENUM | مثل `levels` |
 | timestamps | | |
-| | | **index (lesson_id, kind)**، index (rank) |
+| | | **index (lesson_id, kind)**، index (rank)، index (lesson_id, position) |
 
-**`topics`** — `slug VARCHAR(50) unique` (داده‌ی فعلی slug ندارد؛ Import می‌سازد: `t1`…`t10` به ترتیب فعلی)، `title VARCHAR(100)`، `icon VARCHAR(50)`، `position SMALLINT`، timestamps.
+**`topics`** — `slug VARCHAR(50) unique` (داده‌ی فعلی slug ندارد؛ Import می‌سازد: `t1`…`t10` به ترتیب فعلی)، `title VARCHAR(100)`، `icon VARCHAR(50)`، `position SMALLINT`، `status` (مثل `levels`)، timestamps.
 **`lesson_topic`** — `topic_id` FK، `lesson_id` FK، `position SMALLINT`؛ **PK (topic_id, lesson_id)**؛ هر دو `cascadeOnDelete`.
+
+**`content_drafts`** — تغییر منتشرنشده‌ی یک ردیف منتشرشده (D-43): `draftable` (morph: `level`/`lesson`/`lesson_section`/`item`/`topic`)، `payload JSON` (فقط فیلدهای تغییرکرده)، `user_id`؛ **unique (draftable_type, draftable_id)**.
+**`content_revisions`** — تاریخچه: `revisionable` (morph)، `action` (`created`/`updated`/`draft_saved`/`draft_discarded`/`published`/`hidden`/`restored`/`reordered`)، `changes JSON` (`{فیلد: [قبل، بعد]}`)، `user_id`، `created_at`.
+
+> API عمومی فقط ردیف‌های `published` را نشان می‌دهد (درس پنهان ⇒ `404`)؛ داده‌ی کاربران روی ردیف پنهان می‌ماند (D-44).
 
 > Course، Audio و Payment جدول ندارند (پرامپت §۱۱، OQ-15، G1-10).
 
@@ -270,7 +282,7 @@ LessonPolicy@useStep(?User, Lesson, step):
 ```json
 { "data": {
   "levels": [{ "number": 1, "title": "مقدماتی", "intro": "…",
-    "lessons": [{ "key": "1-1", "number": 1, "title": "سلام و احوال‌پرسی", "intro": "…",
+    "lessons": [{ "key": "1-1", "number": 1, "position": 1, "title": "سلام و احوال‌پرسی", "intro": "…",
       "sections": [{ "position": 0, "type": "dialogue", "title": "…", "grammar_cat": null }],
       "counts": { "word": 120, "idiom": 10, "sentence": 15, "verb": 0 },
       "free_steps": ["words","lesson","flashcards","reverse","verbs","dictation","quiz"] }] }],
@@ -282,8 +294,9 @@ LessonPolicy@useStep(?User, Lesson, step):
 #### `🌐 GET /api/v1/items`
 کل دیتاست Item (G1-09)، همان شکل فشرده‌ی فعلی تا Frontend تغییر کمی بخواهد. `ETag` + `Cache-Control: public, max-age=3600`.
 ```json
-{ "data": [{ "id": "206dzn197", "a": "كيف بخدمك؟", "m": "چطور خدمت کنم؟", "s": "verb", "l": 2, "h": 6, "e": [], "pl": null, "p": null }] }
+{ "data": [{ "id": "206dzn197", "a": "كيف بخدمك؟", "m": "چطور خدمت کنم؟", "s": "verb", "l": 2, "h": 6, "o": 41, "e": [], "img": "https://…/storage/cards/01J….webp" }] }
 ```
+`o` = ترتیب دستی در درس (D-44)؛ `img` فقط وقتی عکس دارد. فیلدهای خالی حذف می‌شوند.
 
 #### `🌐 GET /api/v1/lessons/{key}`
 یک درس + وضعیت گام‌ها برای همین بیننده (مهمان یا کاربر).

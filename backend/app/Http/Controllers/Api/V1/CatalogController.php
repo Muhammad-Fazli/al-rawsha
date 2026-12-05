@@ -14,10 +14,13 @@ class CatalogController extends Controller
 {
     public function __invoke(): JsonResponse
     {
-        $counts = Item::query()->selectRaw('lesson_id, kind, COUNT(*) as n')->groupBy('lesson_id', 'kind')
+        $counts = Item::query()->published()->selectRaw('lesson_id, kind, COUNT(*) as n')->groupBy('lesson_id', 'kind')
             ->get()->groupBy('lesson_id');
-        $levels = Level::query()->orderBy('number')
-            ->with(['lessons.sections:id,lesson_id,position,type,title,grammar_cat'])->get();
+        $levels = Level::query()->published()->orderBy('number')
+            ->with([
+                'lessons' => fn ($q) => $q->published(),
+                'lessons.sections' => fn ($q) => $q->published()->select('id', 'lesson_id', 'position', 'type', 'title', 'grammar_cat'),
+            ])->get();
         $keys = []; // lesson id => "l-h"
         foreach ($levels as $lv) {
             foreach ($lv->lessons as $ls) {
@@ -35,6 +38,7 @@ class CatalogController extends Controller
                 return [
                     'key' => $keys[$ls->id],
                     'number' => $ls->number,
+                    'position' => $ls->position,
                     'title' => $ls->title,
                     'intro' => $ls->intro,
                     'sections' => $ls->sections->map->only('position', 'type', 'title', 'grammar_cat')->values(),
@@ -44,7 +48,7 @@ class CatalogController extends Controller
             })->values(),
         ])->values();
 
-        $topics = Topic::query()->orderBy('position')->with('lessons:lessons.id')->get()->map(fn (Topic $t) => [
+        $topics = Topic::query()->published()->orderBy('position')->with('lessons:lessons.id')->get()->map(fn (Topic $t) => [
             'slug' => $t->slug,
             'title' => $t->title,
             'icon' => $t->icon,

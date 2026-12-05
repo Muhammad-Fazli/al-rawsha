@@ -7,8 +7,11 @@ use App\Models\Lesson;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
 
-/** The single content-access rule (API.md §2, D-24). Guests are allowed through `?User`. */
-class LessonPolicy
+/**
+ * The single content-access rule for learners (API.md §2, D-24; guests are allowed through `?User`),
+ * plus the admin-panel rules every content type shares (ContentPolicy).
+ */
+class LessonPolicy extends ContentPolicy
 {
     public function useStep(?User $user, Lesson $lesson, LessonStep $step): Response
     {

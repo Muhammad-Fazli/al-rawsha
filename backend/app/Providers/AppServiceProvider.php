@@ -2,8 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\Item;
+use App\Models\Lesson;
+use App\Models\LessonSection;
+use App\Models\Level;
+use App\Models\Topic;
+use App\Services\Content\ImageEnhancer;
+use App\Services\Content\PassThroughImageEnhancer;
 use App\Support\Phone;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -12,11 +20,21 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Card-picture enhancement (D-43): no AI service yet; swap the binding when one is chosen.
+        $this->app->bind(ImageEnhancer::class, PassThroughImageEnhancer::class);
     }
 
     public function boot(): void
     {
+        // Short, stable type names in content_drafts / content_revisions instead of class names.
+        Relation::morphMap([
+            'level' => Level::class,
+            'lesson' => Lesson::class,
+            'lesson_section' => LessonSection::class,
+            'item' => Item::class,
+            'topic' => Topic::class,
+        ]);
+
         // Sending login codes (G2-06): per number and per IP, all values from config/otp.php.
         RateLimiter::for('otp-send', function (Request $request) {
             $phone = Phone::normalize($request->input('phone'));

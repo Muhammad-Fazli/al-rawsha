@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LessonStep;
+use App\Models\Concerns\Publishable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,10 +11,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['level_id', 'number', 'title', 'intro', 'free_steps'])]
+#[Fillable(['level_id', 'number', 'position', 'title', 'intro', 'free_steps'])]
 class Lesson extends Model
 {
-    use HasFactory;
+    use HasFactory, Publishable;
+
+    /**
+     * `number` is the stable public key ("{level}-{number}") that progress and links use;
+     * the order learners see is `position`, which only ContentReorderer changes (D-44).
+     */
+    protected const NON_EDITABLE = ['level_id', 'number', 'position'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $lesson) {
+            $siblings = static::where('level_id', $lesson->level_id);
+            $lesson->number ??= (int) $siblings->clone()->max('number') + 1;
+            $lesson->position ??= (int) $siblings->clone()->max('position') + 1;
+            $lesson->free_steps ??= LessonStep::defaultFree($lesson->number);
+        });
+    }
 
     protected function casts(): array
     {
@@ -51,7 +68,7 @@ class Lesson extends Model
         return in_array($step->value, $this->free_steps ?? [], true);
     }
 
-    /** Route binding by "{level}-{number}", e.g. /lessons/2-5. */
+    /** API route binding by "{level}-{number}", e.g. /lessons/2-5. Only published lessons exist for the app. */
     public function resolveRouteBinding($value, $field = null): ?self
     {
         if (! preg_match('/^(\d{1,2})-(\d{1,2})$/', (string) $value, $m)) {
@@ -59,6 +76,7 @@ class Lesson extends Model
         }
 
         return $this->newQuery()
+            ->published()
             ->where('number', (int) $m[2])
             ->whereHas('level', fn ($q) => $q->where('number', (int) $m[1]))
             ->with('level')

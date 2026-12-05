@@ -63,6 +63,7 @@ class ContentImporter
                 $rows[] = [
                     'level_id' => $levelIds[$lv['l']],
                     'number' => $ls['h'],
+                    'position' => $ls['h'],
                     'title' => $ls['t'],
                     'intro' => $ls['intro'] ?? null,
                     'free_steps' => json_encode(LessonStep::defaultFree($ls['h'])),
@@ -114,6 +115,7 @@ class ContentImporter
                 'plural' => $d['pl'] ?? null,
                 'verb_pattern' => $d['p'] ?? null,
                 'rank' => $rank + 1,
+                'position' => $rank + 1, // in-lesson order starts as frequency order (D-44)
             ];
         }
 
