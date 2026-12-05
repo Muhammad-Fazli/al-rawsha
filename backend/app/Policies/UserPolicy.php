@@ -6,7 +6,8 @@ use App\Models\User;
 
 /**
  * Learner accounts in the admin panel (D-46): admins see profiles and progress, export the list and
- * grant or revoke subscriptions. Accounts are not edited, blocked or deleted from the panel.
+ * grant or revoke subscriptions, and see the analytics (D-47). Accounts are not edited, blocked or
+ * deleted from the panel.
  */
 class UserPolicy
 {
@@ -26,6 +27,12 @@ class UserPolicy
     }
 
     public function manageSubscription(User $user, User $learner): bool
+    {
+        return $user->isPanelAdmin();
+    }
+
+    /** The learner analytics dashboard (D-47). */
+    public function viewAnalytics(User $user): bool
     {
         return $user->isPanelAdmin();
     }
