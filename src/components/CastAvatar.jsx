@@ -6,6 +6,17 @@ export function CastAvatar({ id, size = 'size-10', class: c }) {
   const p = CAST[id] || CAST.stranger;
   const gid = `ca-${id}`;
   const longHair = p.style === 'long';
+  if (p.photo)
+    return (
+      <img
+        src={p.photo}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        class={cx(size, 'shrink-0 rounded-full object-cover', c)}
+        style={{ objectPosition: p.pos || 'center', background: p.bg[1] }}
+      />
+    );
   return (
     <svg viewBox="0 0 64 64" class={cx(size, 'shrink-0 rounded-full', c)} aria-hidden="true">
       <defs>

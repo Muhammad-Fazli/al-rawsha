@@ -3,26 +3,34 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { BookCover } from '../components/BookCover.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { CARD, cx, PRESS } from '../components/ui.jsx';
-import { bookById, bookProgress, BOOKS, hasChapter } from '../lib/books.js';
+import { bookById, bookProgress, BOOKS, hasChapter, SHELVES } from '../lib/books.js';
 import { faNum } from '../lib/text.js';
 import Chapter from './Chapter.jsx';
 
-/** The shelf: every book, with its cover. */
-function Shelf() {
+/** Reading & Listening: shelves stacked top to bottom, each with its books standing in a row. */
+function Shelves() {
   return (
     <Page>
-      <TopBar back="/" title="خواندن و شنیدن" subtitle="قفسه‌ی کتاب‌ها" />
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {BOOKS.map((b) => {
-          const done = Object.keys(bookProgress(b.id)).length;
+      <TopBar back="/" title="خواندن و شنیدن" subtitle="قفسه‌ها" />
+      <div class="space-y-8">
+        {SHELVES.map((sh) => {
+          const books = BOOKS.filter((b) => b.shelf === sh.id);
           return (
-            <a key={b.id} href={`#/reading/${b.id}`} class={cx('group block', PRESS)}>
-              <BookCover book={b} class="transition group-hover:-translate-y-1" />
-              <p lang="ar" class="mt-2 font-bold leading-snug">{b.title}</p>
-              <p class="text-caption text-muted">
-                {faNum(b.chapters.length)} فصل{done ? ` · ${faNum(done)} خوانده‌شده` : ''}
-              </p>
-            </a>
+            <section key={sh.id} aria-label={sh.t}>
+              <h2 class="text-body-lg font-extrabold">{sh.t}</h2>
+              <p class="mb-3 text-caption text-muted">{sh.s}</p>
+              <div class={cx('flex items-end gap-4 overflow-x-auto border-b-[6px] border-line-strong px-2 pb-0.5 rounded-b-sm', books.length ? 'min-h-40' : 'min-h-16')}>
+                {books.length ? (
+                  books.map((b) => (
+                    <a key={b.id} href={`#/reading/${b.id}`} class={cx('group w-24 shrink-0 sm:w-28', PRESS)} aria-label={b.title}>
+                      <BookCover book={b} class="transition group-hover:-translate-y-1" />
+                    </a>
+                  ))
+                ) : (
+                  <p class="w-full self-center text-center text-caption text-muted">به‌زودی</p>
+                )}
+              </div>
+            </section>
           );
         })}
       </div>
@@ -72,7 +80,7 @@ function Book({ book }) {
 }
 
 export default function Reading({ book: id, ch }) {
-  if (!id) return <Shelf />;
+  if (!id) return <Shelves />;
   const book = bookById(id);
   if (!book)
     return (

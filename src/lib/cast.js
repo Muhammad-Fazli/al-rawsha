@@ -23,13 +23,14 @@ export const CAST = {
   seller: { name: 'فروشنده', bg: ['#f9a8d4', '#db2777'], skin: '#e8bd96', hair: '#4a2c1c', style: 'long', top: '#be185d' },
   groom: { name: 'داماد', bg: ['#fdba74', '#c2410c'], skin: '#dcaa80', hair: '#1f1a17', style: 'short', top: '#111827', collar: true },
   boss: { name: 'مدیر شرکت', bg: ['#93c5fd', '#1d4ed8'], skin: '#e0b088', hair: '#9a9a9a', style: 'short', top: '#1f2937', collar: true, glasses: true },
-  // The people of the book «إحكيلي عن حالك» (Reading & Listening).
-  rana: { name: 'رنا', ar: true, bg: ['#f9a8d4', '#be185d'], skin: '#f0c7a0', hair: '#3b2416', style: 'long', top: '#1e293b', glasses: true },
-  jad: { name: 'جاد', ar: true, bg: ['#fcd34d', '#b45309'], skin: '#dcaa80', hair: '#1f1a17', style: 'short', top: '#f8fafc' },
-  sahar: { name: 'سحر', ar: true, bg: ['#5eead4', '#0f766e'], skin: '#e8bd96', hair: '#2b1d16', style: 'bun', top: '#7c3aed' },
-  tarek: { name: 'طارق', ar: true, bg: ['#86efac', '#15803d'], skin: '#d9a47a', hair: '#151110', style: 'short', top: '#dc2626' },
-  maya: { name: 'مايا', ar: true, bg: ['#c4b5fd', '#6d28d9'], skin: '#f0c7a0', hair: '#8a4b23', style: 'long', top: '#0ea5e9' },
-  abufadi: { name: 'أبو فادي', ar: true, bg: ['#fdba74', '#9a3412'], skin: '#d29c72', hair: '#d4d4d4', style: 'bald', top: '#57534e', glasses: true },
+  // The people of the book «إحكيلي عن حالك» (Reading & Listening). `photo`: a real photo (Pexels, free licence;
+  // pexels.com/photo/<pexels id>), resized to 320px squares in public/images/people/; `pos` = object-position.
+  rana: { name: 'رنا', ar: true, bg: ['#f9a8d4', '#be185d'], skin: '#f0c7a0', hair: '#3b2416', style: 'long', top: '#1e293b', glasses: true, photo: './images/people/rana.jpg', pos: 'center', pexels: 32886082 },
+  jad: { name: 'جاد', ar: true, bg: ['#fcd34d', '#b45309'], skin: '#dcaa80', hair: '#1f1a17', style: 'short', top: '#f8fafc', photo: './images/people/jad.jpg', pos: 'center', pexels: 2238944 },
+  sahar: { name: 'سحر', ar: true, bg: ['#5eead4', '#0f766e'], skin: '#e8bd96', hair: '#2b1d16', style: 'bun', top: '#7c3aed', photo: './images/people/sahar.jpg', pos: 'center', pexels: 15026471 },
+  tarek: { name: 'طارق', ar: true, bg: ['#86efac', '#15803d'], skin: '#d9a47a', hair: '#151110', style: 'short', top: '#dc2626', photo: './images/people/tarek.jpg', pos: 'center 20%', pexels: 36439144 },
+  maya: { name: 'مايا', ar: true, bg: ['#c4b5fd', '#6d28d9'], skin: '#f0c7a0', hair: '#8a4b23', style: 'long', top: '#0ea5e9', photo: './images/people/maya.jpg', pos: 'center 20%', pexels: 34833826 },
+  abufadi: { name: 'أبو فادي', ar: true, bg: ['#fdba74', '#9a3412'], skin: '#d29c72', hair: '#d4d4d4', style: 'bald', top: '#57534e', glasses: true, photo: './images/people/abufadi.jpg', pos: '70% 30%', pexels: 32941226 },
 };
 
 /** Ids → who speaks line i. `me` is Nima when he is in the cast (his lines are the learner's own, sent), else the first speaker. */

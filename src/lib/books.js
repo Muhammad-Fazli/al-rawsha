@@ -8,6 +8,7 @@ const files = import.meta.glob('../../content/books/*/ch*.json');
 export const BOOKS = [
   {
     id: 'ihkili',
+    shelf: 'books',
     title: 'إحكيلي عن حالك',
     fa: 'از خودت بگو',
     blurb: 'سی پرسش ساده‌ی روزمره، و شش لبنانی که هر کدام با زبان خودشان جواب می‌دهند.',
@@ -46,6 +47,13 @@ export const BOOKS = [
       ['كيف بتوصف شخصيّتك؟', 'شخصیتت رو چطور توصیف می‌کنی؟'],
     ],
   },
+];
+
+/** The shelves of Reading & Listening; a book sits on one shelf. Empty shelves show «به‌زودی». */
+export const SHELVES = [
+  { id: 'books', t: 'قفسه‌ی کتاب‌ها', s: 'کتاب‌های فصل‌به‌فصل با متن، واژه و آزمون' },
+  { id: 'stories', t: 'داستان‌ها', s: 'داستان‌های کوتاه لبنانی' },
+  { id: 'listen', t: 'گوش دادن', s: 'شنیدنی‌ها با متن و ترجمه' },
 ];
 
 export const bookById = (id) => BOOKS.find((b) => b.id === id);
