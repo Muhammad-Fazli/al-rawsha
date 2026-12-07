@@ -101,7 +101,7 @@ function ContinueCard() {
           <p class="text-caption font-bold text-hero-muted">دوره تمام شد</p>
           <h2 class="mt-1 text-h2 font-black">هر {faNum(allLessons.length)} درس را تمام کردی! 🎉</h2>
           <p class="mt-1 text-caption text-hero-muted">حالا با مرور روزانه واژه‌ها را تازه نگه دار.</p>
-          <Button as="a" href="#/practice" variant="onHero" size="lg" class="mt-5 w-full sm:w-auto md:self-start">رفتن به مرور</Button>
+          <Button as="a" href="#/practice/session?deck=due" variant="onHero" size="lg" class="mt-5 w-full sm:w-auto md:self-start">رفتن به مرور</Button>
         </div>
       </section>
     );
@@ -232,29 +232,9 @@ function QuickAccess() {
   );
   return (
     <section aria-label="دسترسی سریع" class={cx(CARD, 'flex divide-x divide-x-reverse divide-line')}>
-      <Item to="#/practice" icon={Layers} tone="accent" title="لایتنر" sub={due ? `${faNum(due)} کلمه برای مرور` : 'مرور روزانه'} />
+      <Item to="#/practice/session?deck=due" icon={Layers} tone="accent" title="لایتنر" sub={due ? `${faNum(due)} کلمه برای مرور` : 'مرور روزانه'} />
       <Item to="#/saved" icon={Bookmark} tone="brand" title="کلمات من" sub={saved ? `${faNum(saved)} کلمه` : 'کلمه‌های ذخیره‌شده'} />
     </section>
-  );
-}
-
-/* ───────────── Photo credits (the licences require naming the photographers) ───────────── */
-
-function PhotoCredits() {
-  return (
-    <details class="hidden text-caption text-muted md:block">
-      <summary class="w-fit cursor-pointer rounded-sm hover:text-ink">عکس‌ها از ویکی‌مدیا کامنز</summary>
-      <ul class="mt-2 space-y-1">
-        {Object.values(PHOTOS).map((p) => (
-          <li key={p.src}>
-            {p.place}:{' '}
-            <a href={p.page} target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-ink" dir="ltr">
-              {p.author} · {p.license}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }
 
@@ -269,7 +249,6 @@ export default function Home() {
       <div class="space-y-4 md:space-y-6">
         <ContinueCard />
         <LearningPaths />
-        <PhotoCredits />
         <QuickAccess />
       </div>
     </Page>

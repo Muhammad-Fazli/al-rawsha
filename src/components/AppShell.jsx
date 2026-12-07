@@ -75,7 +75,6 @@ export function Navigation({ active, hideOnMobile }) {
             })}
           </ul>
         </nav>
-        <p class="mt-auto px-2 text-caption text-muted">بدون اینترنت هم کار می‌کند.</p>
       </aside>
     </>
   );

@@ -1,20 +1,34 @@
-// Who may use which step of a lesson (D-24, D-25).
-// Lesson 1 of every level is fully free; from lesson 2 on only «مرور لغات» is free,
-// every other step needs a subscription. Words themselves are always free (D-13).
+// Who may use which step of a lesson (D-24, D-25), and which step comes next.
 // Frontend-only for now: there is no backend yet, so nobody has a subscription.
 // When the API arrives, `hasSubscription()` and the per-lesson rule come from the server.
-import { getState } from './store.js';
+import { getState, stepDone } from './store.js';
 
-/** The steps of a lesson, in order. `href` builds the route for lesson (l, h). */
+/**
+ * The first test release has no locks at all: every lesson step is open to everyone and no
+ * «رایگان» / purchase hints are shown. Flip this to `true` to bring the subscription rules back
+ * (lesson 1 of every level free, from lesson 2 on only the words step; Buy page and menu entry).
+ */
+export const PAYWALL_ENABLED = false;
+
+/** Every lesson has exactly these four steps, in this order; each opens when the previous one is done. */
 export const STEPS = [
-  { k: 'words', n: 1, title: 'مرور لغات', href: (l, h) => `#/learn/${l}/${h}?tab=words` },
-  { k: 'lesson', n: 2, title: 'درس‌نامه', sub: 'گفتگو، گرامر و متن', href: (l, h) => `#/learn/${l}/${h}` },
-  { k: 'flashcards', n: 3, title: 'فلش‌کارت', href: (l, h) => `#/practice/session?deck=lesson&l=${l}&h=${h}` },
-  { k: 'reverse', n: 4, group: true, title: 'ترجمه‌ی معکوس', href: (l, h) => `#/learn/${l}/${h}/reverse` },
-  { k: 'verbs', n: 4, group: true, title: 'افعال', href: (l, h) => `#/learn/${l}/${h}/verbs` },
-  { k: 'dictation', n: 4, group: true, title: 'املا', href: (l, h) => `#/learn/${l}/${h}/dictation` },
-  { k: 'quiz', n: 5, title: 'آزمون', href: (l, h) => `#/learn/${l}/${h}/quiz` },
+  { k: 'words', n: 1, title: 'واژگان', href: (l, h) => `#/learn/${l}/${h}?tab=words` },
+  { k: 'dialogue', n: 2, title: 'گفتگو', href: (l, h) => `#/learn/${l}/${h}` },
+  { k: 'quiz', n: 3, title: 'آزمون', href: (l, h) => `#/learn/${l}/${h}/quiz` },
+  { k: 'dictation', n: 4, title: 'املا', href: (l, h) => `#/learn/${l}/${h}/dictation` },
 ];
+
+export { stepDone };
+export { markStep } from './store.js';
+
+/** The step before `k`, or null for the first one. */
+export const prevStep = (k) => STEPS[STEPS.findIndex((s) => s.k === k) - 1] || null;
+
+/** Is step `k` of lesson (l, h) open? The first step always is; the others need the previous one done. */
+export function stepOpen(l, h, k) {
+  const p = prevStep(k);
+  return !p || stepDone(l, h, p.k);
+}
 
 /** No backend yet → no subscriptions. Kept as one function so the API can replace it. */
 export function hasSubscription() {
@@ -22,7 +36,7 @@ export function hasSubscription() {
 }
 
 /** Is this step free for everyone in lesson (l, h)? */
-export const isFreeStep = (l, h, step) => h === 1 || step === 'words';
+export const isFreeStep = (l, h, step) => !PAYWALL_ENABLED || h === 1 || step === 'words';
 
-/** Can the current user open this step? */
-export const canUse = (l, h, step) => isFreeStep(l, h, step) || hasSubscription();
+/** Can the current user open this step (subscription-wise)? Always yes while the paywall is off. */
+export const canUse = (l, h, step) => !PAYWALL_ENABLED || isFreeStep(l, h, step) || hasSubscription();

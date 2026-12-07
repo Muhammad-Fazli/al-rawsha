@@ -29,6 +29,7 @@ const pages = {
   saved: () => import('./pages/Saved.jsx'),
   word: () => import('./pages/Word.jsx'),
   login: () => import('./pages/Login.jsx'),
+  phrases: () => import('./pages/Phrases.jsx'),
 };
 
 /** path → { page, tab, params, immersive } */
@@ -46,6 +47,7 @@ function match({ parts }) {
   if (a === 'words') return { page: 'words', tab: 'words' };
   if (a === 'verbs') return { page: 'verbs', tab: 'words' };
   if (a === 'search') return { page: 'search', tab: 'words' };
+  if (a === 'phrases') return { page: 'phrases', tab: 'words', params: { slug: b } };
   if (a === 'saved') return { page: 'saved', tab: 'words' };
   if (a === 'word' && b) return { page: 'word', tab: 'words', params: { id: b } };
   if (a === 'login') return { page: 'login', tab: 'profile', immersive: true };

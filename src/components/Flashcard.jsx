@@ -43,7 +43,6 @@ export function Flashcard({ item, flipped, onFlip, onSwipe }) {
           <div class="mt-5" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
             <SpeakButton text={item.a} size="lg" />
           </div>
-          <p class="absolute inset-x-0 bottom-5 text-caption text-muted">برای دیدن معنی بزن</p>
         </div>
         <div class={cx(face, 'flip-back')}>
           <p lang="ar" class="text-ar-lg font-bold">{item.a}</p>

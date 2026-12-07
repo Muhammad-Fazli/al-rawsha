@@ -1,4 +1,4 @@
-import { Bookmark, ChevronDown, ChevronLeft, CircleCheckBig, Layers, RotateCcw } from 'lucide-preact';
+import { Bookmark, ChevronLeft, CircleCheckBig, Layers, RotateCcw } from 'lucide-preact';
 import { ArchPattern } from '../components/Brand.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
@@ -18,37 +18,6 @@ function fromNow(ts) {
   const h = Math.round(m / 60);
   if (h < 24) return rtf.format(h, 'hour');
   return rtf.format(Math.round(h / 24), 'day');
-}
-
-/** "How does Leitner work?" — kept out of the way; the learner only needs "how many today". */
-function HowItWorks({ cards }) {
-  const counts = [1, 2, 3, 4, 5].map((b) => Object.values(cards).filter((c) => c.b === b).length);
-  const max = Math.max(1, ...counts);
-  return (
-    <details class={cx(CARD, 'group mt-6')}>
-      <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
-        <span class="flex-1">لایتنر چطور کار می‌کند؟</span>
-        <ChevronDown size={20} class="text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <div class="border-t border-line px-4 pt-3 pb-4">
-        <p class="text-body text-muted">
-          هر واژه‌ای که «بلدم» بزنی یک خانه جلو می‌رود و دیرتر برمی‌گردد (۱، ۳، ۷ و ۱۶ روز بعد). اگر بلد نبودی، به خانه‌ی اول برمی‌گردد. از خانه‌ی {faNum(LEARNED_BOX)} به بعد، واژه «یادگرفته» حساب می‌شود.
-        </p>
-        <div class="mt-4 grid grid-cols-5 items-end gap-2" role="list">
-          {counts.map((n, i) => (
-            <div key={i} role="listitem" class="flex flex-col items-center gap-1" aria-label={`خانه‌ی ${faNum(i + 1)}: ${faNum(n)} کلمه`}>
-              <span class="text-caption font-bold">{faNum(n)}</span>
-              <div class="flex h-16 w-full items-end bg-sunken rounded-sm">
-                {/* height is data-driven: the one allowed inline style */}
-                <div class={cx('w-full rounded-sm transition-[height] duration-300', i + 1 >= LEARNED_BOX ? 'bg-secondary' : 'bg-accent')} style={{ height: `${Math.max(4, (n / max) * 100)}%` }} />
-              </div>
-              <span class="text-label text-muted">خانه {faNum(i + 1)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </details>
-  );
 }
 
 function DeckRow({ to, icon: Icon, tone, title, sub }) {
@@ -160,7 +129,7 @@ export default function Practice() {
       )}
 
       <section class="mt-8" aria-labelledby="decks">
-        <SectionHeader id="decks" title="تمرین آزاد با فلش‌کارت" eyebrow="هر کارتی که تمرین کنی، خودش وارد لایتنر می‌شود" />
+        <SectionHeader id="decks" title="تمرین آزاد با فلش‌کارت" />
         <div class="space-y-3">
           <DeckRow to="#/practice/session?deck=saved" icon={Bookmark} tone="brand" title="کلمات من" sub={saved ? `${faNum(saved)} کلمه` : 'اول چند واژه به کلمات من اضافه کن'} />
           {[1, 2, 3].map((l) => (
@@ -176,8 +145,6 @@ export default function Practice() {
           <DeckRow to="#/learn" icon={RotateCcw} tone="neutral" title="فلش‌کارت یک درس خاص" sub="از پایین صفحه‌ی هر درس" />
         </div>
       </section>
-
-      <HowItWorks cards={cards} />
     </Page>
   );
 }

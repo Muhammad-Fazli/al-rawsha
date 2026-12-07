@@ -45,7 +45,6 @@ export default function Search({ query }) {
               </Chip>
             ))}
           </Scroller>
-          <p class="mt-6 text-muted">می‌توانی فارسی یا لبنانی بنویسی؛ اعراب و شکل‌های مختلف «ی/ك» مهم نیست. روی هر نتیجه بزن تا معنی، تلفظ و جمله‌ی نمونه‌اش را ببینی.</p>
         </section>
       )}
 

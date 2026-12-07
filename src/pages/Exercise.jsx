@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, Check, Ear, Play, RotateCcw, Sparkles, X } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { LockedState } from '../components/Locked.jsx';
+import { LockedState, StepGateState } from '../components/Locked.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { Button, CARD, cx, PRESS, ProgressBar } from '../components/ui.jsx';
-import { canUse } from '../lib/access.js';
+import { canUse, prevStep, stepOpen } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
 import { dictationItems, quizQuestions, reverseQuestions, sameText, verbQuestions } from '../lib/exercises.js';
 import { submitQuiz } from '../lib/progress.js';
-import { markActive, QUIZ_PASS, useStore } from '../lib/store.js';
+import { markActive, markStep, QUIZ_PASS, useStore } from '../lib/store.js';
 import { useSpeech } from '../lib/speech.js';
 import { faNum } from '../lib/text.js';
 
@@ -114,7 +114,6 @@ function DictationQuestion({ item, onDone }) {
         >
           <Play size={32} aria-hidden="true" />
         </button>
-        <p class="mt-3 text-caption text-muted">برای شنیدن دوباره بزن</p>
       </section>
 
       <label for="dict" class="mt-5 mb-2 block font-semibold">نوشتن</label>
@@ -224,6 +223,10 @@ function ExerciseScreen({ l, h, kind }) {
 
   const top = <TopBar back={back} title={TITLES[kind]} subtitle={lesson.t} />;
   if (!canUse(l, h, kind)) return <Page>{top}<LockedState back={`#${back}`} backLabel="بازگشت به گام‌های درس" /></Page>;
+  if (!stepOpen(l, h, kind)) {
+    const prev = prevStep(kind);
+    return <Page>{top}<StepGateState back={prev.href(l, h)} backLabel={`برو به «${prev.title}»`} /></Page>;
+  }
   if (state === 'error') return <Page>{top}<ErrorState onRetry={retry} /></Page>;
   if (!questions) return <Page>{top}<CardListSkeleton rows={2} /></Page>;
   if (!questions.length) {
@@ -242,7 +245,10 @@ function ExerciseScreen({ l, h, kind }) {
     setI(i + 1);
     if (i + 1 >= total) {
       if (kind === 'quiz') submitQuiz(l, h, picked, Math.round((c / total) * 100)).then((r) => setPoints(r.points));
-      else markActive();
+      else {
+        markActive();
+        if (kind === 'dictation') markStep(l, h, 'dictation');
+      }
     }
   };
   const again = () => {

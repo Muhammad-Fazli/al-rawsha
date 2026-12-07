@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Check, CloudOff, LogIn, PartyPopper, RotateCcw, Sparkles, Undo2, X } from 'lucide-preact';
+import { CalendarCheck, Check, CloudOff, LogIn, PartyPopper, RotateCcw, Sparkles, Undo2, X } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { Flashcard } from '../components/Flashcard.jsx';
 import { LockedState } from '../components/Locked.jsx';
@@ -10,7 +10,7 @@ import { useItems } from '../lib/data.js';
 import { buildDeck, deckTitle } from '../lib/decks.js';
 import { requireLogin } from '../lib/intent.js';
 import { finishRound, grade as gradeOnAccount, newRound } from '../lib/leitner.js';
-import { personalLocked, POINTS } from '../lib/store.js';
+import { nextDueAt, personalLocked, POINTS } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
 const GRADES = [
@@ -18,6 +18,13 @@ const GRADES = [
   { k: 'review', label: 'مرور دوباره', icon: Undo2, cls: 'border-line bg-surface text-accent' },
   { k: 'know', label: 'بلدم', icon: Check, cls: 'border-secondary bg-secondary text-canvas' },
 ];
+const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
+function fromNow(ts) {
+  const m = Math.round((ts - Date.now()) / 60000);
+  if (m < 60) return rtf.format(Math.max(1, m), 'minute');
+  const h = Math.round(m / 60);
+  return h < 24 ? rtf.format(h, 'hour') : rtf.format(Math.round(h / 24), 'day');
+}
 const EMPTY_TALLY = { know: 0, review: 0, hard: 0, learned: 0 };
 
 export default function Session({ query }) {
@@ -32,7 +39,8 @@ export default function Session({ query }) {
   const [verdict, setVerdict] = useState(null); // the server's answer for this round: { points, capped } | { pending }
   // A guest may play a free lesson's flashcards, but nothing is saved (D-33).
   const guest = personalLocked();
-  const back = query.deck === 'lesson' ? `/learn?l=${query.l}&open=${query.h}` : '/practice';
+  // Leitner review (deck=due) is opened straight from Home, so it returns there (item 1).
+  const back = query.deck === 'lesson' ? `/learn?l=${query.l}&open=${query.h}` : query.deck === 'due' ? '/' : '/practice';
 
   useEffect(() => {
     if (data) {
@@ -99,6 +107,20 @@ export default function Session({ query }) {
   if (state === 'error') return <Page><TopBar back={back} title={title} /><ErrorState onRetry={retry} /></Page>;
   if (!deck) return <Page><TopBar back={back} title={title} /><CardListSkeleton rows={1} /></Page>;
 
+  if (!deck.length && query.deck === 'due') {
+    const next = nextDueAt();
+    return (
+      <Page>
+        <TopBar back={back} title={title} />
+        <EmptyState
+          icon={CalendarCheck}
+          title="امروز مروری نداری."
+          text={next ? `مرور بعدی ${fromNow(next)}.` : 'از درس‌ها واژه به لایتنر اضافه کن تا اینجا برای مرور بیایند.'}
+          action={<Button as="a" href="#/" variant="secondary">بازگشت به خانه</Button>}
+        />
+      </Page>
+    );
+  }
   if (!deck.length) {
     return (
       <Page>
@@ -129,7 +151,6 @@ export default function Session({ query }) {
             <PartyPopper size={30} />
           </span>
           <h2 class="mt-4 text-h2 font-black">آفرین! این دور تمام شد.</h2>
-          {!guest && <p class="mt-1 text-muted">کارت‌هایی که بلد بودی دیرتر دوباره می‌آیند؛ بقیه زودتر.</p>}
           {earned > 0 && (
             <p class="mt-4 inline-flex h-9 items-center gap-1.5 bg-accent-soft px-4 font-black text-accent rounded-full animate-pop">
               <Sparkles size={16} aria-hidden="true" /> +{faNum(earned)} امتیاز
@@ -169,9 +190,6 @@ export default function Session({ query }) {
       ) : (
         <>
           <Flashcard key={`${deck[i].id}-${i}`} item={deck[i]} flipped={flipped} onFlip={() => setFlipped(!flipped)} onSwipe={(g) => (flipped ? grade(g) : setFlipped(true))} />
-          <p class="mt-3 text-center text-caption text-muted" aria-hidden="true">
-            زدن = دیدن معنی · کشیدن به راست = بلدم · به چپ = مرور دوباره
-          </p>
           <div class="mt-5 grid grid-cols-3 gap-2" aria-label="ارزیابی">
             {GRADES.map((g) => (
               <button

@@ -2,12 +2,15 @@ import { ChevronLeft, Lock } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { CARD, cx, LevelBadge, PRESS } from '../components/ui.jsx';
+import { PAYWALL_ENABLED } from '../lib/access.js';
 import { meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { faNum, GRAMMAR_CATS } from '../lib/text.js';
 
 // Only the first chapter (ضمایر) is open for everyone. The other chapters show a lock and lead to the purchase page.
 const OPEN = 0;
+// While the paywall is off (src/lib/access.js) every chapter is open.
+const isOpen = (c) => !PAYWALL_ENABLED || c === OPEN;
 
 const rowsOf = (cat) => {
   const rows = [];
@@ -23,8 +26,8 @@ const countOf = (c) => rowsOf(c).length;
 export default function Grammar({ query }) {
   if (query.c === undefined) return <GrammarIndex />;
   const cat = +query.c;
-  if (cat !== OPEN && GRAMMAR_CATS[cat]) return <Page><TopBar back="/grammar" title={GRAMMAR_CATS[cat]} /><Locked /></Page>;
-  return <Chapter cat={OPEN} />;
+  if (!isOpen(cat) && GRAMMAR_CATS[cat]) return <Page><TopBar back="/grammar" title={GRAMMAR_CATS[cat]} /><Locked /></Page>;
+  return <Chapter cat={GRAMMAR_CATS[cat] ? cat : OPEN} />;
 }
 
 function GrammarIndex() {
@@ -34,7 +37,7 @@ function GrammarIndex() {
       <TopBar back="/learn" title="گرامر" subtitle="قاعده ← مثال ← معنی، در بخش‌های کوتاه" />
       <ul class="mt-2 divide-y divide-line overflow-hidden border border-line bg-surface rounded-lg">
         {chapters.map((x) => {
-          const open = x.c === OPEN;
+          const open = isOpen(x.c);
           return (
             <li key={x.c}>
               <a href={open ? href('/grammar', { c: x.c }) : '#/buy'} class={cx('flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-sunken/60', PRESS)}>

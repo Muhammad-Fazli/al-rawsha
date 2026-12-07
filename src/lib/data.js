@@ -13,7 +13,9 @@ export const lessonOf = (l, h) => meta.levels[l - 1]?.lessons[h - 1];
 export const allLessons = meta.levels.flatMap((lv) => lv.lessons.map((ls) => ({ ...ls, l: lv.l })));
 
 /** Topic groupings (from the legacy app) — map a theme to its lessons. */
-export const TOPICS = topics.map((tp) => ({ ...tp, count: tp.L.reduce((a, [l, h]) => a + (lessonOf(l, h)?.count || 0), 0) }));
+/** Words + verbs of a lesson (expressions and sentences have their own section). */
+export const vocabCount = (ls) => (ls ? ls.counts.word + ls.counts.verb : 0);
+export const TOPICS = topics.map((tp) => ({ ...tp, count: tp.L.reduce((a, [l, h]) => a + vocabCount(lessonOf(l, h)), 0) }));
 
 /* ───────────── Lazy datasets ───────────── */
 

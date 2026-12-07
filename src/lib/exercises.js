@@ -12,7 +12,11 @@ export function shuffle(list) {
 }
 const sample = (list, n) => shuffle(list).slice(0, n);
 
-export const lessonItems = (items, l, h) => items.filter((d) => d.l === l && d.h === h);
+// Item 3: a lesson teaches at most 30 words (words + verbs). Idioms and sentences live elsewhere;
+// the words past the cap stay in the dictionary (واژه‌نامه) only.
+export const WORDS_PER_LESSON = 30;
+export const lessonItems = (items, l, h) =>
+  items.filter((d) => d.l === +l && d.h === +h && (d.s === 'word' || d.s === 'verb')).slice(0, WORDS_PER_LESSON);
 
 /** Three wrong answers for `field`: same kind from the lesson first, then the lesson, then the level. */
 function options(target, field, pool, fallback) {

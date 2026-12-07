@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { ArrowLeft, ChevronDown, CircleCheckBig, Eye, EyeOff, Flag, Layers, MessagesSquare, ScrollText, FileText } from 'lucide-preact';
+import { ArrowLeft, ChevronDown, CircleCheckBig, Flag, MessagesSquare, ScrollText, FileText } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { LessonCompleteSheet, LessonTrack } from '../components/LessonComplete.jsx';
-import { LockedState } from '../components/Locked.jsx';
-import { IncrementalList } from '../components/IncrementalList.jsx';
+import { LockedState, StepGateState } from '../components/Locked.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
-import { Badge, Button, CARD, Chip, cx, IconButton, Scroller } from '../components/ui.jsx';
-import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { canUse } from '../lib/access.js';
+import { Badge, Button, CARD, cx } from '../components/ui.jsx';
+import { WordPager } from '../components/WordPager.jsx';
+import { canUse, stepOpen } from '../lib/access.js';
 import { allLessons, lessonOf, loadLesson, meta, useAsync, useItems } from '../lib/data.js';
+import { lessonItems, WORDS_PER_LESSON } from '../lib/exercises.js';
 import { href, navigate } from '../lib/router.js';
 import { finishLesson as finishOnAccount, openLesson, unfinishLesson } from '../lib/progress.js';
-import { courseProgress, update, useStore } from '../lib/store.js';
-import { faNum, KIND, LEVELS, SEC_KIND } from '../lib/text.js';
+import { courseProgress, markStep, useStore } from '../lib/store.js';
+import { faNum, LEVELS, SEC_KIND } from '../lib/text.js';
 
 const SEC_ICON = { d: MessagesSquare, g: ScrollText, p: FileText };
 const SEC_TONE = { d: 'secondary', g: 'accent', p: 'brand' };
@@ -88,27 +88,20 @@ function SectionItem({ sec, i, open, onToggle, showFa }) {
 
 /* ───────────── Words tab ───────────── */
 
+/** One word per screen (item 6). Reaching the last word counts as «واژگان» done. */
 function LessonWords({ l, h }) {
   const { state, data, retry } = useItems();
-  const [kind, setKind] = useState('all');
-  const list = useMemo(() => (data ? data.filter((d) => d.l === l && d.h === h) : []), [data, l, h]);
-  const shown = kind === 'all' ? list : list.filter((d) => d.s === kind);
+  const list = useMemo(() => (data ? lessonItems(data, l, h) : []), [data, l, h]);
   if (state === 'error') return <ErrorState onRetry={retry} />;
-  if (state !== 'ready') return <CardListSkeleton />;
+  if (state !== 'ready') return <CardListSkeleton rows={1} />;
   if (!list.length) return <EmptyState title="این درس هنوز واژه‌ای ندارد." />;
-  const kinds = ['word', 'idiom', 'sentence', 'verb'].filter((k) => list.some((d) => d.s === k));
   return (
-    <>
-      <Scroller label="نوع" class="mb-3">
-        <Chip on={kind === 'all'} onClick={() => setKind('all')}>همه · {faNum(list.length)}</Chip>
-        {kinds.map((k) => (
-          <Chip key={k} on={kind === k} onClick={() => setKind(k)}>
-            {KIND[k].plural} · {faNum(list.filter((d) => d.s === k).length)}
-          </Chip>
-        ))}
-      </Scroller>
-      <IncrementalList items={shown} resetKey={kind} render={(d) => <VocabularyCard key={d.id} item={d} />} />
-    </>
+    <WordPager
+      key={`${l}-${h}`}
+      items={list}
+      onLast={() => markStep(l, h, 'words')}
+      onDone={() => navigate(`/learn/${l}/${h}`, undefined, { replace: true })}
+    />
   );
 }
 
@@ -136,12 +129,24 @@ export default function Lesson({ l, h, query }) {
     openLesson(l, h, startSec);
   }, [l, h]);
 
+  // A link from the Grammar / Reading pages (?s=) to a grammar note or passage shows just that section,
+  // outside the step order, since the lesson itself now holds only dialogues.
+  const refSec = query.s !== undefined ? lesson?.secs[+query.s] : null;
+  const standalone = tab === 'lesson' && !!refSec && refSec.k !== 'd';
+  // Opening the dialogue tab (when it is open to this learner) counts as «گفتگو» done.
+  const gated = tab === 'lesson' && !!lesson && !locked && !standalone && !stepOpen(l, h, 'dialogue');
+  useEffect(() => {
+    if (tab === 'lesson' && lesson && !locked && !gated && !standalone) markStep(l, h, 'dialogue');
+  }, [tab, l, h, locked, gated, standalone]);
+
   useEffect(() => {
     if (ready && query.s) setTimeout(() => document.getElementById(`s${query.s}`)?.scrollIntoView({ block: 'start' }), 50);
   }, [ready, l, h]);
 
   if (!lesson) return <EmptyState title="این درس پیدا نشد." action={<Button as="a" href="#/learn">بازگشت به درس‌ها</Button>} />;
 
+  // Only dialogues live in the lesson now; grammar and passages have their own pages. `i` stays the index in the full list.
+  const dialogues = ready ? data.secs.map((sec, i) => ({ sec, i })).filter(({ sec }) => sec.k === 'd') : [];
   const done = !!progress.done[`${l}-${h}`];
   const next = lessonOf(l, h + 1) ? [l, h + 1] : lessonOf(l + 1, 1) ? [l + 1, 1] : null;
   const showFa = prefs.showFa;
@@ -161,21 +166,14 @@ export default function Lesson({ l, h, query }) {
         back={`/learn?l=${l}&open=${h}`}
         title={lesson.t}
         subtitle={`${LEVELS[l].short} · ${LEVELS[l].name} · درس ${faNum(h)} از ${faNum(meta.levels[l - 1].lessons.length)}`}
-        actions={
-          tab === 'lesson' && !locked && (
-            <IconButton label={showFa ? 'پنهان کردن ترجمه' : 'نمایش ترجمه'} aria-pressed={showFa ? 'true' : 'false'} onClick={() => update('prefs', (p) => ({ showFa: !p.showFa }))}>
-              {showFa ? <Eye size={22} /> : <EyeOff size={22} />}
-            </IconButton>
-          )
-        }
       />
 
       <LessonTrack l={l} h={h} done={progress.done} />
 
       <div role="tablist" aria-label="بخش‌های درس" class="mb-4 grid grid-cols-2 gap-1 p-1 bg-sunken rounded-lg">
         {[
-          ['lesson', 'درس'],
-          ['words', `واژه‌ها · ${faNum(lesson.count)}`],
+          ['lesson', 'گفتگو'],
+          ['words', `واژه‌ها · ${faNum(Math.min(WORDS_PER_LESSON, lesson.counts.word + lesson.counts.verb))}`],
         ].map(([k, t]) => (
           <button
             key={k}
@@ -193,20 +191,28 @@ export default function Lesson({ l, h, query }) {
       {tab === 'words' ? (
         <LessonWords l={l} h={h} />
       ) : locked ? (
-        <LockedState title="درس‌نامه‌ی این درس با اشتراک باز می‌شود" back={`#/learn/${l}/${h}?tab=words`} backLabel="رفتن به مرور لغات (رایگان)" />
+        <LockedState title="گفتگوی این درس با اشتراک باز می‌شود" back={`#/learn/${l}/${h}?tab=words`} backLabel="رفتن به واژگان" />
+      ) : standalone ? (
+        <>
+          {state === 'error' && <ErrorState onRetry={retry} />}
+          {state !== 'error' && !ready && <CardListSkeleton rows={1} />}
+          {ready && <SectionItem sec={data.secs[+query.s]} i={+query.s} open onToggle={() => {}} showFa={showFa} />}
+        </>
+      ) : gated ? (
+        <StepGateState back={`#/learn/${l}/${h}?tab=words`} backLabel="برو به «واژگان»" />
       ) : (
         <>
-          <p class="mb-4 text-body-lg text-muted">{lesson.intro}</p>
-
           {state === 'error' && <ErrorState onRetry={retry} />}
           {state !== 'error' && !ready && <CardListSkeleton rows={3} />}
-          {ready && (
+          {ready && (dialogues.length ? (
             <div class="space-y-3">
-              {data.secs.map((sec, i) => (
+              {dialogues.map(({ sec, i }) => (
                 <SectionItem key={`${l}-${h}-${i}`} sec={sec} i={i} open={!!open[i]} onToggle={() => toggleSec(i)} showFa={showFa} />
               ))}
             </div>
-          )}
+          ) : (
+            <EmptyState icon={MessagesSquare} title="گفتگوی این درس به‌زودی اضافه می‌شود." />
+          ))}
 
           {/* End of lesson: one clear action, then the next step */}
           <section aria-labelledby="finish-h" class={cx(CARD, 'mt-6 p-5', done && 'border-secondary')}>
@@ -236,9 +242,6 @@ export default function Lesson({ l, h, query }) {
                 )}
               </>
             )}
-            <Button as="a" href={href('/practice/session', { deck: 'lesson', l, h })} variant="soft" class="mt-2 w-full">
-              <Layers size={18} aria-hidden="true" /> مرور واژه‌های این درس با فلش‌کارت
-            </Button>
             {done && (
               <button type="button" onClick={() => unfinishLesson(l, h)} class="mt-2 inline-flex h-9 w-full items-center justify-center text-caption font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
                 برداشتن علامت «تمام‌شده»

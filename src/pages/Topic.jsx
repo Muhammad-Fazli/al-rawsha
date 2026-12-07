@@ -13,7 +13,8 @@ export default function Topic({ i }) {
   const [kind, setKind] = useState('all');
   const { state, data, retry } = useItems();
 
-  const all = useMemo(() => (data && tp ? data.filter((d) => tp.L.some(([l, h]) => d.l === l && d.h === h)) : []), [data, i]);
+  // Expressions and sentences live in their own section (item 12); topics list words and verbs only.
+  const all = useMemo(() => (data && tp ? data.filter((d) => (d.s === 'word' || d.s === 'verb') && tp.L.some(([l, h]) => d.l === l && d.h === h)) : []), [data, i]);
   const list = all.filter((d) => (lesson < 0 || (d.l === tp.L[lesson][0] && d.h === tp.L[lesson][1])) && (kind === 'all' || d.s === kind));
 
   if (!tp) return <EmptyState title="این موضوع پیدا نشد." />;
@@ -32,7 +33,7 @@ export default function Topic({ i }) {
         </Scroller>
         <Scroller label="نوع">
           <Chip on={kind === 'all'} onClick={() => setKind('all')}>همه</Chip>
-          {Object.keys(KIND).map((k) => (
+          {['word', 'verb'].map((k) => (
             <Chip key={k} on={kind === k} onClick={() => setKind(k)}>{KIND[k].plural}</Chip>
           ))}
         </Scroller>

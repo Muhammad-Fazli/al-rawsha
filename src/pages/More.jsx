@@ -3,6 +3,7 @@ import { SITE } from '../lib/site.js';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
 import { CARD, cx, PRESS } from '../components/ui.jsx';
+import { PAYWALL_ENABLED } from '../lib/access.js';
 import { signOut } from '../lib/auth.js';
 import { useStore } from '../lib/store.js';
 
@@ -26,7 +27,7 @@ export default function More() {
     <Page>
       <TopBar title="سایر" />
       <div class={cx(CARD, 'mt-2 divide-y divide-line')}>
-        <Row icon={Crown} title="خرید اشتراک" to="#/buy" />
+        {PAYWALL_ENABLED && <Row icon={Crown} title="خرید اشتراک" to="#/buy" />}
         <Row icon={Settings} title="تنظیمات" to="#/settings" />
         <Row icon={ScrollText} title="قوانین و مقررات" to="#/settings/rules" />
         {SITE.channelUrl ? (

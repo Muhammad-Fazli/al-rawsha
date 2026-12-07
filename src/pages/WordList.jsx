@@ -5,11 +5,11 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { meta, TOPICS, useItems } from '../lib/data.js';
+import { meta, TOPICS, useItems, vocabCount } from '../lib/data.js';
 import { useRecentIds } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
 
-const levelCount = (l) => meta.levels[l - 1].lessons.reduce((a, x) => a + x.count, 0);
+const levelCount = (l) => meta.levels[l - 1].lessons.reduce((a, x) => a + vocabCount(x), 0);
 
 /** «همه» pages of the Words hub: the full list behind each row (or the full set of categories). */
 const CATEGORY_PAGES = {
@@ -25,7 +25,6 @@ const CATEGORY_PAGES = {
 
 const LISTS = {
   recent: { title: 'اخیراً دیده شده', empty: 'هنوز واژه‌ای باز نکرده‌ای.' },
-  idioms: { title: 'عبارت‌ها و اصطلاحات' },
 };
 
 export default function WordList({ kind }) {
@@ -38,8 +37,7 @@ export default function WordList({ kind }) {
   const list = useMemo(() => {
     if (!data) return [];
     if (kind === 'recent') return recent.map((id) => data.find((d) => d.id === id)).filter(Boolean);
-    if (kind === 'idioms') return data.filter((d) => d.s === 'idiom');
-    if (level) return data.filter((d) => d.l === level);
+    if (level) return data.filter((d) => d.l === level && (d.s === 'word' || d.s === 'verb'));
     return [];
   }, [data, kind, recent]);
 

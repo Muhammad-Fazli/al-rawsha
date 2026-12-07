@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { BookOpen, ChevronLeft, CircleCheckBig, ClipboardCheck, Ear, Languages, Layers, Lock, Repeat, Sparkles, X, Zap } from 'lucide-preact';
-import { LockedState } from './Locked.jsx';
+import { ChevronLeft, CircleCheckBig, ClipboardCheck, Ear, Languages, Layers, Lock, MessagesSquare, Sparkles, X } from 'lucide-preact';
+import { LockedState, StepGateState } from './Locked.jsx';
 import { cx, IconButton, LevelBadge, PRESS } from './ui.jsx';
-import { canUse, hasSubscription, isFreeStep, STEPS } from '../lib/access.js';
+import { canUse, hasSubscription, isFreeStep, PAYWALL_ENABLED, STEPS, stepDone, stepOpen } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
+import { lessonItems, WORDS_PER_LESSON } from '../lib/exercises.js';
 import { QUIZ_PASS, useCards, useStore } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
-// The lesson's path, step by step (D-25): words → lesson notes → flashcards → exercises → quiz.
+// The lesson's path, step by step (D-25): words → dialogue → quiz → dictation.
+// Steps are sequential: a step opens when the previous one is done.
 // Opens as a bottom sheet on phones and a centred dialog on wider screens.
 
-const ICONS = { words: Languages, lesson: BookOpen, flashcards: Layers, reverse: Repeat, verbs: Zap, dictation: Ear, quiz: ClipboardCheck };
+const ICONS = { words: Languages, dialogue: MessagesSquare, quiz: ClipboardCheck, dictation: Ear };
 
 /** The round marker on the path: step number, «رایگان», a lock, or a check when done. */
 function Node({ state, n }) {
@@ -41,7 +43,7 @@ function StepButton({ step, l, h, locked, onLocked, sub, compact }) {
   );
   if (locked) {
     return (
-      <button type="button" class={cls} onClick={onLocked} aria-label={`${step.title} — قفل، با اشتراک باز می‌شود`}>
+      <button type="button" class={cls} onClick={onLocked} aria-label={`${step.title} — قفل`}>
         {body}
       </button>
     );
@@ -55,7 +57,7 @@ export function LessonSteps({ l, h, onClose }) {
   const quiz = useStore('quiz');
   const cards = useCards();
   const { data } = useItems();
-  const [lockedView, setLockedView] = useState(false);
+  const [lockedView, setLockedView] = useState(false); // false | 'seq' | 'sub'
   const box = useRef(null);
 
   useEffect(() => {
@@ -70,29 +72,27 @@ export function LessonSteps({ l, h, onClose }) {
   }, []);
 
   const key = `${l}-${h}`;
-  const ids = data ? data.filter((d) => d.l === l && d.h === h).map((d) => d.id) : [];
+  const ids = data ? lessonItems(data, l, h).map((d) => d.id) : [];
   const inLeitner = ids.filter((id) => cards[id]).length;
   const best = quiz.best[key];
   const subbed = hasSubscription();
-  const hasVerbs = lesson.counts.verb > 0;
 
+  // 'sub' = needs a subscription (only while PAYWALL_ENABLED), 'seq' = previous step not done yet.
+  const lockOf = (k) => (!canUse(l, h, k) ? 'sub' : !stepOpen(l, h, k) ? 'seq' : null);
   const stateOf = (k, n) => {
-    if (!canUse(l, h, k)) return 'locked';
-    if ((k === 'lesson' && progress.done[key]) || (k === 'quiz' && best >= QUIZ_PASS)) return 'done';
-    return !subbed && h > 1 && isFreeStep(l, h, k) ? 'free' : 'num';
+    if (lockOf(k)) return 'locked';
+    if (stepDone(l, h, k)) return 'done';
+    return PAYWALL_ENABLED && !subbed && h > 1 && isFreeStep(l, h, k) ? 'free' : 'num';
   };
-  const showLocked = () => setLockedView(true);
-  const main = STEPS.filter((s) => !s.group);
-  const exercises = STEPS.filter((s) => s.group && (s.k !== 'verbs' || hasVerbs));
-  const exLocked = !canUse(l, h, 'reverse');
 
   const row = (step) => {
     const st = stateOf(step.k, step.n);
+    const why = lockOf(step.k);
     return (
       <li key={step.k} class="relative flex items-center gap-3">
         <Node state={st} n={step.n} />
         <div class="min-w-0 flex-1">
-          <StepButton step={step} l={l} h={h} locked={st === 'locked'} onLocked={showLocked} sub={step.k === 'words' ? `${faNum(lesson.count)} مورد` : step.sub} />
+          <StepButton step={step} l={l} h={h} locked={st === 'locked'} onLocked={() => setLockedView(why)} sub={step.k === 'words' ? `${faNum(Math.min(WORDS_PER_LESSON, lesson.counts.word + lesson.counts.verb))} واژه` : undefined} />
         </div>
       </li>
     );
@@ -133,26 +133,14 @@ export function LessonSteps({ l, h, onClose }) {
         </header>
 
         <div class="overflow-y-auto px-5 py-5">
-          {lockedView ? (
+          {lockedView === 'seq' ? (
+            <StepGateState back={() => setLockedView(false)} backLabel="بازگشت به گام‌ها" class="py-4" />
+          ) : lockedView ? (
             <LockedState title="این گام با اشتراک باز می‌شود" back={() => setLockedView(false)} backLabel="بازگشت به گام‌ها" class="py-4" />
           ) : (
             <ol class="relative space-y-3" aria-label="گام‌های درس">
               <span aria-hidden="true" class="absolute inset-y-6 start-5.5 w-px bg-line-strong" />
-              {row(main[0])}
-              {row(main[1])}
-              {row(main[2])}
-              <li class="relative flex items-start gap-3">
-                <Node state={exLocked ? 'locked' : 'num'} n={4} />
-                <div class="min-w-0 flex-1 border border-dashed border-line-strong p-3 rounded-xl">
-                  <p class="mb-2 text-caption font-bold text-muted">تمرین‌ها</p>
-                  <div class="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-                    {exercises.map((s) => (
-                      <StepButton key={s.k} compact step={s} l={l} h={h} locked={!canUse(l, h, s.k)} onLocked={showLocked} />
-                    ))}
-                  </div>
-                </div>
-              </li>
-              {row(main[3])}
+              {STEPS.map(row)}
             </ol>
           )}
         </div>

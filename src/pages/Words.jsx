@@ -4,12 +4,13 @@ import { topicIcon } from '../components/topicIcons.js';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { CategoryCard, Row, RowSkeleton, WordCard } from '../components/WordRows.jsx';
 import { CARD, cx, PRESS, TONE_SOFT } from '../components/ui.jsx';
-import { meta, TOPICS, useItems } from '../lib/data.js';
+import { meta, TOPICS, useItems, vocabCount } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { dueIds, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { useRecentIds } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
+import { PhraseCatGrid } from './Phrases.jsx';
 
 /** Two small cards under the header: «کلمات من» and «لایتنر». */
 function QuickCard({ to, icon: Icon, title, sub, tone }) {
@@ -39,7 +40,6 @@ export default function Words() {
 
   const recentItems = recent.map((id) => byId[id]).filter(Boolean).slice(0, PREVIEW);
   const TOP_TOPICS = TOPICS.map((tp, i) => ({ ...tp, i })).sort((x, y) => y.count - x.count).slice(0, 6);
-  const idioms = useMemo(() => (data ? data.filter((d) => d.s === 'idiom').slice(0, PREVIEW) : []), [data]);
 
   return (
     <Page>
@@ -64,7 +64,7 @@ export default function Words() {
 
       <Row id="r-levels" title="واژه‌آموزی سطحی" all="#/words/list/levels">
         {[1, 2, 3].map((l) => (
-          <CategoryCard key={l} to={`#/words/list/level-${l}`} title={`سطح ${LEVELS[l].name}`} sub={`${faNum(meta.levels[l - 1].lessons.reduce((a, x) => a + x.count, 0))} مورد`} />
+          <CategoryCard key={l} to={`#/words/list/level-${l}`} title={`سطح ${LEVELS[l].name}`} sub={`${faNum(meta.levels[l - 1].lessons.reduce((a, x) => a + vocabCount(x), 0))} واژه`} />
         ))}
       </Row>
 
@@ -74,9 +74,13 @@ export default function Words() {
         ))}
       </Row>
 
-      <Row id="r-idioms" title="عبارت‌ها و اصطلاحات" all="#/words/list/idioms">
-        {!ready ? <RowSkeleton /> : idioms.map((d) => <WordCard key={d.id} d={d} />)}
-      </Row>
+      {/* Expressions and sentences, by subject (item 12) — not part of lessons or word lists. */}
+      <section aria-labelledby="r-phrases" class="mt-8">
+        <div class="mb-3 flex items-baseline justify-between">
+          <h2 id="r-phrases" class="text-h3 font-black">عبارت‌ها و اصطلاحات</h2>
+        </div>
+        <PhraseCatGrid items={data} />
+      </section>
     </Page>
   );
 }

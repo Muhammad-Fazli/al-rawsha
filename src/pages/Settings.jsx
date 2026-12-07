@@ -102,7 +102,6 @@ export default function Settings() {
               </button>
             ))}
           </div>
-          <p class="mt-2 text-caption text-muted">با انتخاب هر صدا، یک نمونه پخش می‌شود.</p>
         </div>
       </section>
 

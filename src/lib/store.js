@@ -25,7 +25,8 @@ function write(key, value) {
 const defaults = {
   prefs: { theme: 'system', showFa: true, avatar: 'arch', voice: 'layla' }, // voice: device-only (not synced)
   // last opened lesson: { l, h, s (section index), at (timestamp) }
-  progress: { last: null, done: {}, visited: {} },
+  // steps: { 'l-h': { words: true, dialogue: true, dictation: true } } — lesson steps reached (the quiz lives in `quiz`).
+  progress: { last: null, done: {}, visited: {}, steps: {} },
   saved: { ids: {} },
   // Recently opened words, newest first (src/lib/recent.js); synced to the account.
   recent: { ids: [] },
@@ -126,6 +127,20 @@ export function uncompleteLesson(l, h) {
     delete done[`${l}-${h}`];
     return { done };
   });
+}
+
+/** Record that a lesson step (words | dialogue | dictation) was reached. Idempotent. */
+export function markStep(l, h, k) {
+  const key = `${l}-${h}`;
+  if (state.progress.steps?.[key]?.[k]) return;
+  update('progress', (p) => ({ steps: { ...p.steps, [key]: { ...p.steps?.[key], [k]: true } } }));
+}
+/** Has the learner finished this lesson step? (quiz = passed; dialogue also counts a finished lesson) */
+export function stepDone(l, h, k) {
+  const key = `${l}-${h}`;
+  if (k === 'quiz') return (state.quiz.best[key] ?? -1) >= QUIZ_PASS;
+  if (k === 'dialogue' && state.progress.done[key]) return true;
+  return !!state.progress.steps?.[key]?.[k];
 }
 
 /* My Words (favourites): see src/lib/mywords.js (login lock + server sync). */
