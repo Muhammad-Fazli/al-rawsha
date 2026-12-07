@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Bookmark, Layers } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
@@ -10,6 +10,7 @@ import { requireLogin } from '../lib/intent.js';
 import { myWordsLocked, useSavedIds } from '../lib/mywords.js';
 import { addCards } from '../lib/leitner.js';
 import { useCards } from '../lib/store.js';
+import { markSectionSeen } from '../lib/recent.js';
 import { faNum } from '../lib/text.js';
 
 /** «کلمات من»: the learner's favourites. Practising them is a separate, explicit step (Leitner). */
@@ -17,6 +18,7 @@ export default function Saved() {
   const ids = useSavedIds();
   const cards = useCards();
   const [filter, setFilter] = useState('all');
+  useEffect(() => markSectionSeen({ to: '#/saved', title: 'کلمات من', kind: 'other' }), []);
   const { state, data, retry } = useItems();
   // Newest first.
   const all = data ? data.filter((d) => ids[d.id]).sort((a, b) => ids[b.id] - ids[a.id]) : [];

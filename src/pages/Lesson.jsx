@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ArrowLeft, ChevronDown, CircleCheckBig, Flag, MessagesSquare, ScrollText, FileText } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { ChatDialogue } from '../components/ChatDialogue.jsx';
 import { LessonCompleteSheet, LessonTrack } from '../components/LessonComplete.jsx';
 import { LockedState, StepGateState } from '../components/Locked.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
@@ -9,40 +10,16 @@ import { Badge, Button, CARD, cx } from '../components/ui.jsx';
 import { WordPager } from '../components/WordPager.jsx';
 import { canUse, stepOpen } from '../lib/access.js';
 import { allLessons, lessonOf, loadLesson, meta, useAsync, useItems } from '../lib/data.js';
-import { lessonItems, WORDS_PER_LESSON } from '../lib/exercises.js';
+import { lessonItems, lessonWordCount } from '../lib/exercises.js';
 import { href, navigate } from '../lib/router.js';
 import { finishLesson as finishOnAccount, openLesson, unfinishLesson } from '../lib/progress.js';
 import { courseProgress, markStep, useStore } from '../lib/store.js';
-import { faNum, LEVELS, SEC_KIND } from '../lib/text.js';
+import { faNum, LEVELS, SEC_KIND, titleLang } from '../lib/text.js';
 
 const SEC_ICON = { d: MessagesSquare, g: ScrollText, p: FileText };
 const SEC_TONE = { d: 'secondary', g: 'accent', p: 'brand' };
 
 /* ───────────── Section bodies ───────────── */
-
-function Dialogue({ lines, showFa }) {
-  return (
-    <ol class="space-y-3">
-      {lines.map((ln, i) => {
-        const b = i % 2 === 1;
-        return (
-          <li key={i} class={cx('flex items-start gap-2', b && 'flex-row-reverse')}>
-            <span aria-hidden="true" class={cx('mt-2 grid size-8 shrink-0 place-items-center text-caption font-black rounded-full', b ? 'bg-accent-soft text-accent' : 'bg-secondary-soft text-secondary')}>
-              {b ? 'ب' : 'الف'}
-            </span>
-            <div class={cx('min-w-0 max-w-[85%] px-4 py-2.5 rounded-lg', b ? 'bg-accent-soft/60 rounded-se-sm' : 'bg-sunken rounded-ss-sm')}>
-              <div class="flex items-start gap-2">
-                <p lang="ar" class="flex-1 text-ar font-semibold">{ln.ar}</p>
-                <SpeakButton text={ln.ar} size="sm" class="-me-1 mt-0.5" />
-              </div>
-              {showFa && <p class="text-body text-muted">{ln.fa}</p>}
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 function Passage({ sec, showFa }) {
   return (
@@ -77,7 +54,7 @@ function SectionItem({ sec, i, open, onToggle, showFa }) {
       </h3>
       {open && (
         <div id={`sb${i}`} class="border-t border-line px-4 pt-4 pb-5 animate-fade-up">
-          {sec.k === 'd' && <Dialogue lines={sec.lines} showFa={showFa} />}
+          {sec.k === 'd' && <ChatDialogue key={`${sec.t}`} lines={sec.lines} cast={sec.cast} showFa={showFa} />}
           {sec.k === 'p' && <Passage sec={sec} showFa={showFa} />}
           {sec.k === 'g' && <Grammar html={sec.html} />}
         </div>
@@ -170,10 +147,11 @@ export default function Lesson({ l, h, query }) {
 
       <LessonTrack l={l} h={h} done={progress.done} />
 
+      {tab !== 'words' && (
       <div role="tablist" aria-label="بخش‌های درس" class="mb-4 grid grid-cols-2 gap-1 p-1 bg-sunken rounded-lg">
         {[
           ['lesson', 'گفتگو'],
-          ['words', `واژه‌ها · ${faNum(Math.min(WORDS_PER_LESSON, lesson.counts.word + lesson.counts.verb))}`],
+          ['words', `واژه‌ها · ${faNum(lessonWordCount(lesson))}`],
         ].map(([k, t]) => (
           <button
             key={k}
@@ -187,6 +165,7 @@ export default function Lesson({ l, h, query }) {
           </button>
         ))}
       </div>
+      )}
 
       {tab === 'words' ? (
         <LessonWords l={l} h={h} />
@@ -233,7 +212,7 @@ export default function Lesson({ l, h, query }) {
                 </h2>
                 {next && (
                   <>
-                    <p class="mt-1 text-body text-muted">بعدی: {lessonOf(next[0], next[1]).t}</p>
+                    <p class="mt-1 text-body text-muted">بعدی: <span lang={titleLang(lessonOf(next[0], next[1]).t)}>{lessonOf(next[0], next[1]).t}</span></p>
                     <Button as="a" href={href(`/learn/${next[0]}/${next[1]}`)} size="lg" class="mt-4 w-full">
                       درس بعدی
                       <ArrowLeft size={20} aria-hidden="true" />

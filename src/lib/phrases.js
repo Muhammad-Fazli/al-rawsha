@@ -2,7 +2,7 @@
 // The id → category map lives in src/data/phrase-cats.json (first pass sorted by meaning; editable later from the admin panel).
 import map from '../data/phrase-cats.json';
 
-/** Categories in display order. `icon` is a 3D picture in public/icons/phrases/ (Microsoft Fluent Emoji, MIT). */
+/** Categories in display order. */
 export const PHRASE_CATS = [
   { slug: 'greet', t: 'احوال‌پرسی و تعارف' },
   { slug: 'wish', t: 'دعا و آرزو' },
@@ -15,7 +15,7 @@ export const PHRASE_CATS = [
   { slug: 'time', t: 'زمان و آب‌وهوا' },
   { slug: 'slang', t: 'عامیانه و شوخی' },
   { slug: 'other', t: 'سایر' },
-].map((c) => ({ ...c, icon: `./icons/phrases/${c.slug}.png` }));
+];
 
 export const phraseCat = (slug) => PHRASE_CATS.find((c) => c.slug === slug);
 

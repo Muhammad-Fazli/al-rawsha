@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Sparkles } from 'lucide-preact';
 import { Button, cx, ProgressBar } from './ui.jsx';
 import { lessonOf, meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
-import { faNum, LEVELS } from '../lib/text.js';
+import { faNum, LEVELS, titleLang } from '../lib/text.js';
 
 /**
  * Where am I in the course? One light, segmented track for the current level
@@ -62,7 +62,7 @@ export function LessonCompleteSheet({ l, h, points, before, after, onClose }) {
           <Check size={34} strokeWidth={3} aria-hidden="true" />
         </span>
         <h2 id="done-title" class="mt-4 text-h2 font-black">درس تمام شد 🎉</h2>
-        <p class="mt-1 text-muted">{lessonOf(l, h).t}</p>
+        <p lang={titleLang(lessonOf(l, h).t)} class="mt-1 text-muted">{lessonOf(l, h).t}</p>
 
         {points > 0 ? (
           <p class="mt-4 inline-flex h-9 items-center gap-1.5 bg-accent-soft px-4 font-black text-accent rounded-full animate-pop">

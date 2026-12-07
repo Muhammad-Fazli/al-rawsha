@@ -9,7 +9,7 @@ import { PHOTOS } from '../lib/photos.js';
 import { href } from '../lib/router.js';
 import { courseProgress, dueIds, streak, useStore } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
-import { faNum, greetingAr, LEVELS } from '../lib/text.js';
+import { faNum, greetingAr, LEVELS, titleLang } from '../lib/text.js';
 
 // Layout: phones keep the compact, single-column home (unchanged).
 // From md (tablet) up the home becomes a photo-led page: a Raouché hero with the greeting inside,
@@ -117,7 +117,7 @@ function ContinueCard() {
         <p class="mt-3 text-caption font-semibold text-hero-muted md:mt-1">
           {LEVELS[nx.l].short} · {LEVELS[nx.l].name} — درس {faNum(nx.h)}
         </p>
-        <h2 id="continue-title" class="mt-1 text-h2 font-black">{lesson.t}</h2>
+        <h2 id="continue-title" lang={titleLang(lesson.t)} class="mt-1 text-h2 font-black">{lesson.t}</h2>
         <p class="mt-1 text-caption text-hero-muted">
           {faNum(lesson.secs.length)} بخش · حدود ۱۵ دقیقه
         </p>

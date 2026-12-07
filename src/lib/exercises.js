@@ -12,11 +12,17 @@ export function shuffle(list) {
 }
 const sample = (list, n) => shuffle(list).slice(0, n);
 
-// Item 3: a lesson teaches at most 30 words (words + verbs). Idioms and sentences live elsewhere;
-// the words past the cap stay in the dictionary (واژه‌نامه) only.
-export const WORDS_PER_LESSON = 30;
-export const lessonItems = (items, l, h) =>
-  items.filter((d) => d.l === +l && d.h === +h && (d.s === 'word' || d.s === 'verb')).slice(0, WORDS_PER_LESSON);
+// A lesson teaches at most 15 words. A rewritten lesson (level 1, see content/) marks its own
+// words with `c` (their order in the «واژه» step; short phrases included). Older lessons take
+// their first words + verbs; the rest of a lesson's items stay in the dictionary (واژه‌نامه) only.
+export const WORDS_PER_LESSON = 15;
+export function lessonItems(items, l, h) {
+  const mine = items.filter((d) => d.l === +l && d.h === +h);
+  const core = mine.filter((d) => d.c).sort((a, b) => a.c - b.c);
+  return (core.length ? core : mine.filter((d) => d.s === 'word' || d.s === 'verb')).slice(0, WORDS_PER_LESSON);
+}
+/** How many words the lesson's «واژه» step shows (from meta, before the items load). */
+export const lessonWordCount = (ls) => (ls.core ? Math.min(WORDS_PER_LESSON, ls.core) : Math.min(WORDS_PER_LESSON, ls.counts.word + ls.counts.verb));
 
 /** Three wrong answers for `field`: same kind from the lesson first, then the lesson, then the level. */
 function options(target, field, pool, fallback) {

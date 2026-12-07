@@ -1,3 +1,5 @@
+/** Lesson titles can be Lebanese (level 1): those get lang="ar" so they render in Tajrid. */
+export const titleLang = (t) => (/[ً-ْةيك]/.test(t) && !/[یکگچپژ]/.test(t) ? 'ar' : undefined);
 export const faNum = (n) => Number(n).toLocaleString('fa-IR');
 
 /** Normalise Arabic/Persian text for tolerant search (same rules as the legacy app + a few more). */

@@ -40,7 +40,6 @@ export default function Info({ kind }) {
                 </li>
               ))}
             </ul>
-            <p class="mt-2">آیکون درس‌ها: <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer" dir="ltr" class="underline underline-offset-2 hover:text-ink">Microsoft Fluent Emoji · MIT</a></p>
           </section>
         )}
       </article>

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Layers, CircleCheck, Volume2 } from 'lucide-preact';
+import { Bookmark, BookmarkCheck, ChevronLeft, Layers, CircleCheck, Volume2 } from 'lucide-preact';
 import { ArchPattern } from './Brand.jsx';
 import { SpeakButton } from './SpeakButton.jsx';
 import { addWordToLeitner, toggleMyWord } from './WordActions.jsx';
-import { Button, CARD, cx, PRESS } from './ui.jsx';
+import { CARD, cx, PRESS } from './ui.jsx';
 import { loadLevel, useAsync } from '../lib/data.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { useSpeech } from '../lib/speech.js';
 import { useCards } from '../lib/store.js';
-import { faNum, KIND, norm } from '../lib/text.js';
+import { faNum, norm } from '../lib/text.js';
+import { roleOf } from '../lib/roles.js';
 
 /* ───────────── Word hero: olive gradient whose bottom edge is a Lebanese triple arcade ─────────────
    The three action buttons stand inside the three arches (the middle one, taller, holds pronunciation).
@@ -52,10 +53,10 @@ export function WordHero({ item }) {
   const saved = !!useSavedIds()[item.id];
   const leit = !!useCards()[item.id];
   return (
-    <section class="relative -mx-4 overflow-hidden bg-linear-to-b from-[#6f8048] to-[#8e9c62] text-white lg:mx-0 lg:rounded-t-2xl">
+    <section class="relative -mx-4 overflow-hidden bg-linear-to-b from-[#788a50] to-[#93a169] text-white lg:mx-0 lg:rounded-t-2xl">
       <ArchPattern class="pointer-events-none absolute inset-0 size-full text-white opacity-[0.07]" />
       <div class="relative flex flex-col items-center px-6 pt-7 pb-24 text-center">
-        <span class="rounded-full bg-white/15 px-3 py-0.5 text-caption font-bold">{KIND[item.s]?.label}</span>
+        <span class="rounded-full bg-white/15 px-3 py-0.5 text-caption font-bold">{roleOf(item)}</span>
         <p lang="ar" dir="rtl" class="mt-3 text-[2.6rem] leading-tight font-bold break-words">{item.a}</p>
         <p class="mt-2 text-h3 font-bold text-white/95">{item.m}</p>
         {(item.pl || item.p) && <p class="mt-1 text-caption text-white/80">{item.pl || item.p}</p>}
@@ -149,21 +150,49 @@ export function WordBody({ item }) {
   );
 }
 
-/* ───────────── Pager: one word per screen (item 6) ───────────── */
+/* ───────────── Pager: one word per screen, moved by swiping (item 6) ─────────────
+   A horizontal scroll-snap track — no next/previous buttons. The slider on top follows the scroll and can jump. */
 
 export function WordPager({ items, onLast, onDone }) {
   const [i, setI] = useState(0);
   const n = items.length;
-  const item = items[Math.min(i, n - 1)];
-  const go = (to) => setI(Math.max(0, Math.min(n - 1, to)));
-  const touch = useRef(null);
+  const track = useRef(null);
+
+  const go = (to, smooth = true) => {
+    const el = track.current?.children[Math.max(0, Math.min(n - 1, to))];
+    el?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', inline: 'center', block: 'nearest' });
+  };
+
+  // Which slide is in view: works for RTL, where scrollLeft is negative.
+  const onScroll = () => {
+    const t = track.current;
+    if (!t) return;
+    const at = Math.round(Math.abs(t.scrollLeft) / t.clientWidth);
+    if (at !== i) setI(Math.max(0, Math.min(n - 1, at)));
+  };
 
   useEffect(() => {
     if (i === n - 1) onLast?.();
-    scrollTo({ top: 0, behavior: 'smooth' });
   }, [i, n]);
 
-  // RTL: the next word comes from the left, so ArrowLeft / a swipe to the right moves forward.
+  // When the width changes (window resize, phone rotation) the track keeps its old pixel offset and a card
+  // would stop half-way between two words: re-snap to the current word.
+  const cur = useRef(0);
+  cur.current = i;
+  useEffect(() => {
+    const t = track.current;
+    if (!t || typeof ResizeObserver === 'undefined') return;
+    let w = t.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (t.clientWidth === w) return;
+      w = t.clientWidth;
+      t.children[cur.current]?.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+    });
+    ro.observe(t);
+    return () => ro.disconnect();
+  }, []);
+
+  // RTL: the next word sits to the left.
   useEffect(() => {
     const on = (e) => {
       if (e.target.closest?.('input,textarea')) return;
@@ -174,57 +203,41 @@ export function WordPager({ items, onLast, onDone }) {
     return () => removeEventListener('keydown', on);
   });
 
-  const onTouchStart = (e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY });
-  const onTouchEnd = (e) => {
-    const s = touch.current;
-    touch.current = null;
-    if (!s) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? i + 1 : i - 1);
-  };
-
-  const last = i === n - 1;
   return (
-    <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      <div class="mb-3 flex items-center gap-3">
-        <span class="w-6 text-center text-caption font-bold text-muted">{faNum(1)}</span>
+    <div>
+      <div class="mb-3">
         <input
           type="range"
           dir="rtl"
           min="0"
           max={n - 1}
           value={i}
-          onInput={(e) => go(+e.currentTarget.value)}
+          onInput={(e) => go(+e.currentTarget.value, false)}
           aria-label="واژه‌ی شماره"
           aria-valuetext={`${faNum(i + 1)} از ${faNum(n)}`}
-          class="h-2 flex-1 cursor-pointer accent-secondary"
+          class="h-2 w-full cursor-pointer accent-secondary"
         />
-        <span class="w-6 text-center text-caption font-bold text-muted">{faNum(n)}</span>
-      </div>
-      <p class="mb-2 text-center text-caption font-semibold text-muted" aria-live="polite">
-        واژه‌ی {faNum(i + 1)} از {faNum(n)}
-      </p>
-
-      <div key={item.id} class="animate-fade-in">
-        <WordHero item={item} />
-        <WordBody item={item} />
       </div>
 
-      <nav aria-label="جابه‌جایی بین واژه‌ها" class="pb-safe sticky bottom-0 z-10 -mx-4 mt-6 grid grid-cols-2 gap-2 bg-canvas/90 px-4 py-3 backdrop-blur-md lg:mx-0 lg:px-0">
-        <Button variant="secondary" size="lg" disabled={i === 0} onClick={() => go(i - 1)}>
-          <ChevronRight size={20} aria-hidden="true" /> قبلی
-        </Button>
-        {last ? (
-          <Button size="lg" onClick={onDone}>
-            رفتن به گفتگو <ChevronLeft size={20} aria-hidden="true" />
-          </Button>
-        ) : (
-          <Button size="lg" onClick={() => go(i + 1)}>
-            بعدی <ChevronLeft size={20} aria-hidden="true" />
-          </Button>
-        )}
-      </nav>
+      <div
+        ref={track}
+        onScroll={onScroll}
+        class="no-scrollbar -mx-4 flex snap-x snap-mandatory items-start overflow-x-auto overscroll-x-contain lg:mx-0"
+        aria-roledescription="carousel"
+        aria-label="واژه‌های درس"
+      >
+        {items.map((item, k) => (
+          <section key={item.id} class="w-full shrink-0 snap-center snap-always px-4 lg:px-0" aria-label={`${faNum(k + 1)} از ${faNum(n)}`}>
+            <WordHero item={item} />
+            <WordBody item={item} />
+            {k === n - 1 && onDone && (
+              <a href="#" onClick={(e) => (e.preventDefault(), onDone())} class="mt-6 mb-2 flex items-center justify-center gap-1 font-bold text-brand">
+                رفتن به گفتگو <ChevronLeft size={18} aria-hidden="true" />
+              </a>
+            )}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

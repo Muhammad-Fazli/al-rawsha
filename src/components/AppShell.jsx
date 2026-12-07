@@ -1,6 +1,7 @@
 import { House, GraduationCap, Languages, Layers, User, Ellipsis, ArrowRight } from 'lucide-preact';
 import { cx, IconButton, PRESS } from './ui.jsx';
 import { Logo } from './Brand.jsx';
+import { titleLang } from '../lib/text.js';
 import { goBack } from '../lib/router.js';
 
 export const TABS = [
@@ -12,8 +13,8 @@ export const TABS = [
   { key: 'more', path: '/more', label: 'سایر', icon: Ellipsis },
 ];
 
-// Bottom bar, right to left (RTL): پروفایل، یادگیری، خانه (center)، واژه‌ها، سایر. «تمرین» is reached from the home quick-access box.
-const BOTTOM = ['profile', 'learn', 'home', 'words', 'more'].map((k) => TABS.find((t) => t.key === k));
+// Bottom bar, right to left (RTL): پروفایل، خانه، واژه‌ها، سایر. «یادگیری» and «تمرین» are reached from Home («درس‌نامه‌ها» / the quick-access box).
+const BOTTOM = ['profile', 'home', 'words', 'more'].map((k) => TABS.find((t) => t.key === k));
 
 /** Mobile: fixed bottom bar. Desktop (lg): side rail on the inline-start (right in RTL). */
 export function Navigation({ active, hideOnMobile }) {
@@ -26,9 +27,9 @@ export function Navigation({ active, hideOnMobile }) {
           hideOnMobile && 'hidden',
         )}
       >
-        <ul class="mx-auto grid h-nav max-w-lg grid-cols-5 px-1">
+        <ul class="mx-auto grid h-nav max-w-lg grid-cols-4 px-1">
           {BOTTOM.map((t) => {
-            const on = t.key === active || (t.key === 'words' && active === 'practice');
+            const on = t.key === active || (t.key === 'words' && active === 'practice') || (t.key === 'home' && active === 'learn');
             const Icon = t.icon;
             return (
               <li key={t.key} class="flex">
@@ -91,8 +92,8 @@ export function TopBar({ title, subtitle, back, actions }) {
           </IconButton>
         )}
         <div class={cx('min-w-0 flex-1', !back && 'ps-2 lg:ps-0')}>
-          <h1 class="truncate text-body-lg font-extrabold leading-tight">{title}</h1>
-          {subtitle && <p class="truncate text-caption text-muted">{subtitle}</p>}
+          <h1 lang={typeof title === 'string' ? titleLang(title) : undefined} class="truncate text-body-lg font-extrabold leading-tight">{title}</h1>
+          {subtitle && <p lang={typeof subtitle === 'string' ? titleLang(subtitle) : undefined} class="truncate text-caption text-muted">{subtitle}</p>}
         </div>
         {actions}
       </div>

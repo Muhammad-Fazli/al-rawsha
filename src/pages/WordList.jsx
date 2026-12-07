@@ -1,12 +1,11 @@
-import { useMemo } from 'preact/hooks';
-import { ChevronLeft } from 'lucide-preact';
-import { topicIcon } from '../components/topicIcons.js';
+import { useEffect, useMemo } from 'preact/hooks';
+import { CategoryCard } from '../components/WordRows.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { meta, TOPICS, useItems, vocabCount } from '../lib/data.js';
-import { useRecentIds } from '../lib/recent.js';
+import { markSectionSeen } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
 
 const levelCount = (l) => meta.levels[l - 1].lessons.reduce((a, x) => a + vocabCount(x), 0);
@@ -19,46 +18,37 @@ const CATEGORY_PAGES = {
   },
   topics: {
     title: 'واژه‌آموزی موضوعی',
-    rows: () => TOPICS.map((tp, i) => ({ to: `#/words/topic/${i}`, icon: topicIcon(tp.icon), title: tp.t, sub: `${faNum(tp.L.length)} درس · ${faNum(tp.count)} مورد` })),
+    rows: () => TOPICS.map((tp, i) => ({ to: `#/words/topic/${i}`, title: tp.t, sub: `${faNum(tp.L.length)} درس · ${faNum(tp.count)} مورد` })),
   },
 };
 
-const LISTS = {
-  recent: { title: 'اخیراً دیده شده', empty: 'هنوز واژه‌ای باز نکرده‌ای.' },
-};
+const LISTS = {};
 
 export default function WordList({ kind }) {
   const { state, data, retry } = useItems();
-  const recent = useRecentIds();
   const level = /^level-([123])$/.test(kind) ? +kind.slice(6) : 0;
   const cat = CATEGORY_PAGES[kind];
   const conf = level ? { title: `سطح ${LEVELS[level].name}` } : LISTS[kind];
 
+  useEffect(() => {
+    if (level) markSectionSeen({ to: `#/words/list/level-${level}`, title: `سطح ${LEVELS[level].name}`, kind: 'level' });
+  }, [level]);
+
   const list = useMemo(() => {
     if (!data) return [];
-    if (kind === 'recent') return recent.map((id) => data.find((d) => d.id === id)).filter(Boolean);
     if (level) return data.filter((d) => d.l === level && (d.s === 'word' || d.s === 'verb'));
     return [];
-  }, [data, kind, recent]);
+  }, [data, kind]);
 
   if (cat) {
     return (
       <Page>
         <TopBar back="/words" title={cat.title} />
-        <ul class="divide-y divide-line overflow-hidden border border-line bg-surface rounded-lg">
+        <div class="space-y-3">
           {cat.rows().map((r) => (
-            <li key={r.to}>
-              <a href={r.to} class="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-sunken/60">
-                {r.icon && <r.icon size={22} class="shrink-0 text-secondary" strokeWidth={1.8} aria-hidden="true" />}
-                <span class="min-w-0 flex-1">
-                  <span class="block font-bold">{r.title}</span>
-                  <span class="block text-caption text-muted">{r.sub}</span>
-                </span>
-                <ChevronLeft size={20} class="text-muted" aria-hidden="true" />
-              </a>
-            </li>
+            <CategoryCard key={r.to} to={r.to} title={r.title} sub={r.sub} />
           ))}
-        </ul>
+        </div>
       </Page>
     );
   }

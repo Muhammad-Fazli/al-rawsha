@@ -4,9 +4,9 @@ import { LockedState, StepGateState } from './Locked.jsx';
 import { cx, IconButton, LevelBadge, PRESS } from './ui.jsx';
 import { canUse, hasSubscription, isFreeStep, PAYWALL_ENABLED, STEPS, stepDone, stepOpen } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
-import { lessonItems, WORDS_PER_LESSON } from '../lib/exercises.js';
+import { lessonItems, lessonWordCount } from '../lib/exercises.js';
 import { QUIZ_PASS, useCards, useStore } from '../lib/store.js';
-import { faNum } from '../lib/text.js';
+import { faNum, titleLang } from '../lib/text.js';
 
 // The lesson's path, step by step (D-25): words → dialogue → quiz → dictation.
 // Steps are sequential: a step opens when the previous one is done.
@@ -92,7 +92,7 @@ export function LessonSteps({ l, h, onClose }) {
       <li key={step.k} class="relative flex items-center gap-3">
         <Node state={st} n={step.n} />
         <div class="min-w-0 flex-1">
-          <StepButton step={step} l={l} h={h} locked={st === 'locked'} onLocked={() => setLockedView(why)} sub={step.k === 'words' ? `${faNum(Math.min(WORDS_PER_LESSON, lesson.counts.word + lesson.counts.verb))} واژه` : undefined} />
+          <StepButton step={step} l={l} h={h} locked={st === 'locked'} onLocked={() => setLockedView(why)} sub={step.k === 'words' ? `${faNum(lessonWordCount(lesson))} واژه` : undefined} />
         </div>
       </li>
     );
@@ -108,7 +108,7 @@ export function LessonSteps({ l, h, onClose }) {
               <div class="flex items-center gap-2 text-caption font-semibold text-muted">
                 <LevelBadge l={l} /> درس {faNum(h)}
               </div>
-              <h2 id="steps-title" class="mt-1 text-h3 font-black">{lesson.t}</h2>
+              <h2 id="steps-title" lang={titleLang(lesson.t)} class="mt-1 text-h3 font-black">{lesson.t}</h2>
             </div>
             <IconButton label="بستن" onClick={onClose} class="-me-2 -mt-1">
               <X size={22} />

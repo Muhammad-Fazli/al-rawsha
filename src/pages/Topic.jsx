@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { Chip, Scroller } from '../components/ui.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { lessonOf, TOPICS, useItems } from '../lib/data.js';
-import { faNum, KIND, LEVELS } from '../lib/text.js';
+import { markSectionSeen } from '../lib/recent.js';
+import { faNum, KIND, LEVELS, titleLang } from '../lib/text.js';
 
 export default function Topic({ i }) {
   const tp = TOPICS[i];
@@ -14,8 +15,13 @@ export default function Topic({ i }) {
   const { state, data, retry } = useItems();
 
   // Expressions and sentences live in their own section (item 12); topics list words and verbs only.
-  const all = useMemo(() => (data && tp ? data.filter((d) => (d.s === 'word' || d.s === 'verb') && tp.L.some(([l, h]) => d.l === l && d.h === h)) : []), [data, i]);
+  // Items tagged `to` («2-9») wait for a later level's lesson; they stay out of today's topic.
+  const all = useMemo(() => (data && tp ? data.filter((d) => (d.s === 'word' || d.s === 'verb') && !d.to && tp.L.some(([l, h]) => d.l === l && d.h === h)) : []), [data, i]);
   const list = all.filter((d) => (lesson < 0 || (d.l === tp.L[lesson][0] && d.h === tp.L[lesson][1])) && (kind === 'all' || d.s === kind));
+
+  useEffect(() => {
+    if (tp) markSectionSeen({ to: `#/words/topic/${i}`, title: tp.t, kind: 'topic' });
+  }, [i]);
 
   if (!tp) return <EmptyState title="این موضوع پیدا نشد." />;
 
@@ -27,7 +33,7 @@ export default function Topic({ i }) {
           <Chip on={lesson < 0} onClick={() => setLesson(-1)}>همه‌ی درس‌ها</Chip>
           {tp.L.map(([l, h], j) => (
             <Chip key={j} on={lesson === j} onClick={() => setLesson(j)}>
-              {lessonOf(l, h).t} <span class="opacity-60">({LEVELS[l].name})</span>
+              <span lang={titleLang(lessonOf(l, h).t)}>{lessonOf(l, h).t}</span> <span class="opacity-60">({LEVELS[l].name})</span>
             </Chip>
           ))}
         </Scroller>

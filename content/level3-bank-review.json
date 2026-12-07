@@ -1,0 +1,7839 @@
+[
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "3011uyqjy2"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "301g3mta4"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "301j7pvq7"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "30154thwv"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "3017jri4l"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "3011lbluic"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "3011uhc0he"
+},
+{
+"act": "move",
+"h": 2,
+"why": "conditional (إذا) = lesson 2",
+"id": "301f1io62"
+},
+{
+"act": "keep",
+"id": "302epsjmz"
+},
+{
+"act": "keep",
+"id": "30213najgs"
+},
+{
+"act": "keep",
+"id": "3021xp39xq"
+},
+{
+"act": "keep",
+"id": "30214zy7dk"
+},
+{
+"act": "keep",
+"id": "302kf9i59"
+},
+{
+"act": "keep",
+"id": "3021xt1quw"
+},
+{
+"act": "keep",
+"id": "3021aekeuq"
+},
+{
+"act": "keep",
+"id": "302em3jgm"
+},
+{
+"act": "keep",
+"id": "302kyjl9y"
+},
+{
+"act": "keep",
+"id": "3021fmip42"
+},
+{
+"act": "keep",
+"id": "302a0tcv"
+},
+{
+"act": "keep",
+"id": "3022ldmmm"
+},
+{
+"id": "3021e1rmw7",
+"act": "delete",
+"why": "duplicate of 2028xivyi"
+},
+{
+"act": "keep",
+"id": "302lanag7"
+},
+{
+"act": "keep",
+"id": "30216avqd9"
+},
+{
+"id": "3021iwzpvu",
+"act": "delete",
+"why": "duplicate of 2021dfsb6z"
+},
+{
+"act": "delete",
+"why": "unclear junk entry, gloss not reliable",
+"id": "30214zzcj9"
+},
+{
+"act": "keep",
+"id": "302zvr1je"
+},
+{
+"act": "fix",
+"why": "Lebanese collective غيم",
+"a": "غيم",
+"m": "ابر",
+"id": "302kigiwo"
+},
+{
+"act": "keep",
+"id": "3021ttwvbf"
+},
+{
+"act": "keep",
+"id": "3021dm9y75"
+},
+{
+"act": "keep",
+"id": "3021ff32ct"
+},
+{
+"act": "keep",
+"id": "3022w8tjn"
+},
+{
+"act": "fix",
+"why": "gloss widened",
+"m": "بیرون رفتن / ظاهر شدن",
+"id": "302as68tr"
+},
+{
+"act": "keep",
+"id": "30219s89wk"
+},
+{
+"act": "keep",
+"id": "302gv05vx"
+},
+{
+"act": "keep",
+"id": "302u7oyk7"
+},
+{
+"act": "keep",
+"id": "3025pdddy"
+},
+{
+"act": "move",
+"h": 5,
+"why": "generic verb, not weather",
+"id": "302y7ss2b"
+},
+{
+"act": "fix",
+"why": "Lebanese تحمّل, not MSA احتمل",
+"a": "تحمّل",
+"id": "302q82zc2"
+},
+{
+"act": "delete",
+"why": "broken/unclear phrase, gloss invented",
+"id": "3021qz58ry"
+},
+{
+"act": "keep",
+"id": "30219ru4ee"
+},
+{
+"act": "keep",
+"id": "3021qfs830"
+},
+{
+"act": "fix",
+"why": "Persian غیبت means backbiting",
+"m": "دوری / دور بودن",
+"id": "303em036x"
+},
+{
+"act": "move",
+"h": 3,
+"why": "خضار means vegetables; green/greenery fits nature",
+"a": "خضرا",
+"m": "سبزه / سرسبزی",
+"id": "3031p1xi2u"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"id": "3031u6eavm"
+},
+{
+"act": "move",
+"h": 7,
+"why": "food, restaurant",
+"l": 2,
+"id": "3031t1vbog"
+},
+{
+"act": "keep",
+"id": "3037gd65n"
+},
+{
+"act": "move",
+"h": 1,
+"why": "story, memories",
+"id": "303qo2fmg"
+},
+{
+"act": "move",
+"h": 3,
+"why": "adjective high, nature/mountains",
+"id": "303h533e0"
+},
+{
+"act": "move",
+"h": 7,
+"why": "food",
+"l": 2,
+"id": "3031xj0wwk"
+},
+{
+"act": "keep",
+"id": "303hyyba"
+},
+{
+"act": "keep",
+"id": "303rwfifg"
+},
+{
+"act": "keep",
+"id": "303ygxyib"
+},
+{
+"act": "keep",
+"id": "3031kzksoi"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "303mlh35b"
+},
+{
+"act": "delete",
+"why": "duplicate of طلع in lesson 3",
+"id": "3031rlnyrg"
+},
+{
+"act": "move",
+"h": 3,
+"why": "climbing, nature",
+"id": "303lvitnx"
+},
+{
+"act": "move",
+"h": 7,
+"why": "meals, restaurant",
+"l": 2,
+"id": "3034bprnl"
+},
+{
+"act": "move",
+"h": 6,
+"why": "transport",
+"l": 2,
+"id": "3031k1ri2s"
+},
+{
+"act": "move",
+"h": 8,
+"why": "feelings",
+"id": "3031sgkoxd"
+},
+{
+"act": "keep",
+"id": "3036tunt0"
+},
+{
+"act": "keep",
+"id": "3031075z0t"
+},
+{
+"act": "keep",
+"id": "3031rw736f"
+},
+{
+"act": "keep",
+"id": "304onofzh"
+},
+{
+"act": "move",
+"h": 10,
+"why": "farewell, matches خبّر; gloss colloquial",
+"m": "بهت خبر می‌دم",
+"id": "3041jyozqf"
+},
+{
+"act": "keep",
+"id": "304sk5mtw"
+},
+{
+"act": "keep",
+"id": "30410z7mv"
+},
+{
+"act": "keep",
+"id": "3041faptca"
+},
+{
+"act": "keep",
+"id": "304szi67h"
+},
+{
+"act": "fix",
+"why": "natural Lebanese",
+"a": "فيلم كوميدي",
+"m": "فیلم کمدی",
+"id": "304c8hh7n"
+},
+{
+"act": "delete",
+"why": "silent (film) not worth teaching",
+"id": "3043cgwxk"
+},
+{
+"act": "move",
+"h": 8,
+"why": "feelings",
+"id": "3041btx1"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Lebanese عصبية; feelings",
+"a": "عصبية",
+"m": "عصبانیت",
+"id": "304l9vf18"
+},
+{
+"act": "fix",
+"why": "MSA phrase shortened to Lebanese خارق",
+"a": "خارق",
+"m": "فوق‌العاده / خارق‌العاده",
+"id": "3041rq3l1r"
+},
+{
+"act": "move",
+"h": 8,
+"why": "living room, flat",
+"l": 2,
+"id": "30419l9kh7"
+},
+{
+"act": "fix",
+"why": "1pl verb, gloss mismatch",
+"m": "شام بخوریم",
+"id": "304mazsq6"
+},
+{
+"act": "keep",
+"id": "30415jkxhe"
+},
+{
+"act": "move",
+"h": 10,
+"why": "shopping",
+"l": 2,
+"id": "304i68kuj"
+},
+{
+"act": "keep",
+"id": "304kt3izm"
+},
+{
+"act": "keep",
+"id": "3041vp90g5"
+},
+{
+"act": "keep",
+"id": "304vj3nja"
+},
+{
+"act": "keep",
+"id": "30415vaunb"
+},
+{
+"act": "keep",
+"id": "3041t4ib2h"
+},
+{
+"act": "delete",
+"why": "not worth teaching, no lesson fit",
+"id": "3041f09l03"
+},
+{
+"act": "fix",
+"why": "Lebanese ماتش; mطش is a typo",
+"a": "ماتش",
+"m": "بازی / مسابقه",
+"id": "305thxh3c"
+},
+{
+"act": "keep",
+"id": "305g17ch"
+},
+{
+"act": "keep",
+"id": "305mmwtfk"
+},
+{
+"act": "keep",
+"id": "30517dmo5n"
+},
+{
+"act": "keep",
+"id": "305yfnhad"
+},
+{
+"act": "fix",
+"why": "gloss unclear",
+"m": "گل زدن (توپ را وارد کردن)",
+"id": "305bm4j2f"
+},
+{
+"act": "keep",
+"id": "3058sr4jp"
+},
+{
+"act": "delete",
+"why": "unclear form, gloss does not match",
+"id": "3059kn6sx"
+},
+{
+"act": "keep",
+"id": "3051f5lvbs"
+},
+{
+"act": "keep",
+"id": "30511s1vp4"
+},
+{
+"act": "delete",
+"why": "unclear form/gloss, not recognisable Lebanese",
+"id": "3051alyg8z"
+},
+{
+"act": "keep",
+"id": "30518iie2p"
+},
+{
+"act": "delete",
+"why": "unclear form, not recognisable",
+"id": "305qisyzj"
+},
+{
+"act": "fix",
+"why": "Lebanese صفرا for yellow card",
+"a": "بطاقة صفرا",
+"id": "3051hhtxe3"
+},
+{
+"act": "keep",
+"id": "305919uk"
+},
+{
+"act": "keep",
+"id": "3051vbju8"
+},
+{
+"act": "keep",
+"id": "305w2hai0"
+},
+{
+"act": "keep",
+"id": "3051p1ixd6"
+},
+{
+"act": "keep",
+"id": "305u8eqdb"
+},
+{
+"act": "keep",
+"id": "305i3yb0z"
+},
+{
+"act": "keep",
+"id": "3051iw9gb0"
+},
+{
+"act": "fix",
+"why": "Beirut هلّق, اسّا is not Beirut",
+"a": "هلّق",
+"id": "305y77sgm"
+},
+{
+"act": "keep",
+"id": "3061wx15kb"
+},
+{
+"act": "delete",
+"why": "unclear phrase, near-duplicate of مضمون عالوزارة",
+"id": "3061ei7fx0"
+},
+{
+"act": "fix",
+"why": "gloss precision",
+"m": "تحت پوشش وزارت بهداشته",
+"id": "306uwiebu"
+},
+{
+"act": "keep",
+"id": "3061lshrf4"
+},
+{
+"act": "keep",
+"id": "306j0nj46"
+},
+{
+"act": "fix",
+"why": "fragment completed",
+"a": "بدك تدفع",
+"m": "می‌خوای پرداخت کنی",
+"id": "30675yokk"
+},
+{
+"act": "fix",
+"why": "تحويل = referral",
+"m": "برگه ارجاع بیاری",
+"id": "306jiozdv"
+},
+{
+"act": "keep",
+"id": "3061gesk2t"
+},
+{
+"act": "keep",
+"id": "3061qylwv2"
+},
+{
+"act": "keep",
+"id": "3061evniti"
+},
+{
+"act": "keep",
+"id": "306yri0o2"
+},
+{
+"act": "keep",
+"id": "3071mog6vm"
+},
+{
+"act": "keep",
+"id": "30715fwmhq"
+},
+{
+"act": "keep",
+"id": "3077h6tm3"
+},
+{
+"act": "keep",
+"id": "307u0c4yb"
+},
+{
+"act": "keep",
+"id": "30714snutn"
+},
+{
+"act": "keep",
+"id": "307o6894"
+},
+{
+"act": "move",
+"h": 7,
+"why": "discourse marker",
+"id": "307ynsccl"
+},
+{
+"act": "keep",
+"id": "307v8az0v"
+},
+{
+"act": "keep",
+"id": "3071kqnga2"
+},
+{
+"act": "keep",
+"id": "307essj2x"
+},
+{
+"act": "fix",
+"why": "MSA تعادل",
+"a": "بتساوي",
+"m": "برابره با",
+"id": "307bz49qi"
+},
+{
+"act": "keep",
+"id": "3071qwuvuq"
+},
+{
+"act": "fix",
+"why": "natural Persian",
+"m": "تصفیه می‌کنه",
+"id": "307125ky1p"
+},
+{
+"act": "keep",
+"id": "3071eeopc2"
+},
+{
+"act": "keep",
+"id": "307bts70m"
+},
+{
+"act": "keep",
+"id": "30714dven8"
+},
+{
+"act": "keep",
+"id": "307uh8xu4"
+},
+{
+"act": "keep",
+"id": "307ks2v6v"
+},
+{
+"act": "move",
+"h": 4,
+"why": "exam cheating; university",
+"m": "تقلب (تو امتحان)",
+"id": "30712y2asf"
+},
+{
+"act": "delete",
+"why": "too rare",
+"id": "30712poii0"
+},
+{
+"act": "keep",
+"id": "307te10tl"
+},
+{
+"act": "keep",
+"id": "30817x2k05"
+},
+{
+"act": "keep",
+"id": "3081qph8dl"
+},
+{
+"act": "fix",
+"why": "Lebanese معامل",
+"a": "معامل",
+"m": "کارخانه‌ها",
+"id": "3081ydcdli"
+},
+{
+"act": "keep",
+"id": "30810vng74"
+},
+{
+"act": "keep",
+"id": "30834o2ir"
+},
+{
+"act": "move",
+"h": 7,
+"why": "food",
+"l": 2,
+"id": "308ot8j03"
+},
+{
+"act": "keep",
+"id": "30813wdmw5"
+},
+{
+"act": "fix",
+"why": "Lebanese شطّ/شطوط (unsure, MSA شواطئ also heard)",
+"a": "شطوط",
+"m": "سواحل",
+"id": "3081hmzyrw"
+},
+{
+"act": "fix",
+"why": "Lebanese وسخ",
+"a": "وسخة",
+"m": "کثیف",
+"id": "308oyibzl"
+},
+{
+"act": "keep",
+"id": "3086s0dbp"
+},
+{
+"act": "keep",
+"id": "308fopz83"
+},
+{
+"act": "keep",
+"id": "3081s58vjb"
+},
+{
+"act": "keep",
+"id": "308ehmyeo"
+},
+{
+"act": "keep",
+"id": "3081guzeh6"
+},
+{
+"act": "keep",
+"id": "3081fyiran"
+},
+{
+"act": "keep",
+"id": "3081o2ktbh"
+},
+{
+"act": "keep",
+"id": "308166z4q3"
+},
+{
+"act": "keep",
+"id": "3082m89mo"
+},
+{
+"act": "keep",
+"id": "3081csk86m"
+},
+{
+"act": "keep",
+"id": "308224ws9"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "دور انداختن",
+"id": "30863r4c4"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "ریختن / دور ریختن",
+"id": "308dnnpp8"
+},
+{
+"act": "keep",
+"id": "30818ve7vo"
+},
+{
+"act": "keep",
+"id": "308cmt9ef"
+},
+{
+"act": "keep",
+"id": "30811v0qtq"
+},
+{
+"act": "keep",
+"id": "309vymg5n"
+},
+{
+"act": "keep",
+"id": "309y9jovp"
+},
+{
+"act": "keep",
+"id": "3091xjra6n"
+},
+{
+"act": "fix",
+"why": "Lebanese يدوّر",
+"a": "يدوّر",
+"id": "3098yat32"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fame, social media",
+"id": "3093jwikk"
+},
+{
+"act": "fix",
+"why": "Lebanese-usable أسلوب",
+"a": "أسلوب حياة",
+"id": "3091l0qggu"
+},
+{
+"act": "keep",
+"id": "3091youbpw"
+},
+{
+"act": "keep",
+"id": "3091yk5j1"
+},
+{
+"id": "3091iaoyq4",
+"act": "delete",
+"why": "duplicate of 110tzyrqq"
+},
+{
+"act": "keep",
+"id": "30914kocss"
+},
+{
+"act": "keep",
+"id": "309lafv85"
+},
+{
+"act": "keep",
+"id": "309hurpn4"
+},
+{
+"act": "keep",
+"id": "3097r92yv"
+},
+{
+"act": "keep",
+"id": "30910y7ee2"
+},
+{
+"act": "keep",
+"id": "3094i17eg"
+},
+{
+"act": "keep",
+"id": "309g2dche"
+},
+{
+"act": "fix",
+"why": "Lebanese ما عاد; معش is Egyptian",
+"a": "ما عاد يتحمّلو",
+"m": "دیگه تحمل نمی‌کنن",
+"id": "309vov62c"
+},
+{
+"act": "fix",
+"why": "MSA أنسب",
+"a": "الأحسن",
+"m": "بهترین",
+"id": "309fy1o1a"
+},
+{
+"act": "keep",
+"id": "3091f3b1ma"
+},
+{
+"act": "keep",
+"id": "3091k0e8jo"
+},
+{
+"act": "keep",
+"id": "309ncio03"
+},
+{
+"act": "keep",
+"id": "309143cvzm"
+},
+{
+"act": "keep",
+"id": "309neau1v"
+},
+{
+"act": "move",
+"h": 4,
+"why": "knowledge/education, university",
+"id": "309612n2n"
+},
+{
+"act": "keep",
+"id": "3101hlb9mg"
+},
+{
+"act": "delete",
+"why": "MSA, rare",
+"id": "310inpabg"
+},
+{
+"act": "delete",
+"why": "MSA literary",
+"id": "3101balgv7"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101g9oklp"
+},
+{
+"act": "keep",
+"id": "3103ziijp"
+},
+{
+"act": "keep",
+"id": "310166nwjn"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3107k4x7f"
+},
+{
+"act": "fix",
+"why": "spelling",
+"a": "رأسمالية",
+"id": "310kaljxl"
+},
+{
+"act": "fix",
+"why": "spelling of plural verb",
+"a": "بيعانوا",
+"id": "3101ywwq7b"
+},
+{
+"act": "move",
+"h": 6,
+"why": "traffic jam: day trip/transport",
+"l": 2,
+"id": "31016a4dbz"
+},
+{
+"act": "keep",
+"id": "310dzbakh"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310b38th9"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "303fkpq5v"
+},
+{
+"act": "move",
+"h": 7,
+"why": "discourse marker",
+"id": "30312a4i3u"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3031dj8jxs"
+},
+{
+"act": "move",
+"h": 6,
+"why": "voice messages",
+"id": "3052qooq3"
+},
+{
+"act": "delete",
+"why": "liturgical MSA",
+"id": "303jl8itn"
+},
+{
+"act": "delete",
+"why": "fragment",
+"id": "303n7cozc"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3031j42t96"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "305dy81l4"
+},
+{
+"act": "keep",
+"id": "3031uf4995"
+},
+{
+"act": "fix",
+"why": "hamza",
+"a": "الإمام",
+"id": "303tm4yok"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"id": "305u8y5"
+},
+{
+"act": "keep",
+"id": "3031q21604"
+},
+{
+"act": "delete",
+"why": "dup of والله",
+"id": "3031wbfkem"
+},
+{
+"act": "move",
+"h": 3,
+"why": "flowers/nature",
+"m": "گل، گل سرخ",
+"id": "3052atvn1"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "30517zeqgc"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3051pj46pf"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "3051f05l6r"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3051ph3ncw"
+},
+{
+"act": "move",
+"h": 10,
+"why": "war/emigration context",
+"id": "3101r5sf7v"
+},
+{
+"act": "move",
+"h": 7,
+"why": "film halves",
+"m": "نیمه",
+"id": "3051htslz2"
+},
+{
+"id": "305y481dk",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310npbfgt"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "303u43pf9"
+},
+{
+"act": "fix",
+"why": "spelling",
+"a": "إنشالله",
+"id": "3031l9kpw4"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "303q9cita"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "305f696yr"
+},
+{
+"id": "30526ir03",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"id": "3051hr4mik",
+"act": "keep",
+"m": "تو عمرم، تو زندگیم",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 4,
+"why": "praise for grades",
+"id": "3031idkmae"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "305ou8izh"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3051r3y73p"
+},
+{
+"act": "delete",
+"why": "dup",
+"id": "303qsnyir"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101pzhcki"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101gctnhe"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "303hlstv4"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3031jo3wgz"
+},
+{
+"id": "30515erbcm",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 1,
+"why": "belongs elsewhere",
+"id": "3051a3eor6"
+},
+{
+"act": "delete",
+"why": "dup",
+"id": "3051iic0xj"
+},
+{
+"id": "3051617qiv",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "misspelled dup",
+"id": "3031qvxcn0"
+},
+{
+"id": "3051wjojzx",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "name/rare",
+"id": "30512eas6u"
+},
+{
+"act": "move",
+"h": 7,
+"why": "said at meals",
+"l": 2,
+"m": "نوش جان",
+"id": "3031tu778c"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101tx5241"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101uop1ja"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "3051iacomd"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3051msale9"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"m": "خوش اومدی (جواب اهلا، به مؤنث)",
+"id": "3031dac13d"
+},
+{
+"act": "move",
+"h": 9,
+"why": "hair/body",
+"l": 2,
+"m": "مو، موی سر",
+"id": "3051r56dm0"
+},
+{
+"act": "delete",
+"why": "trivial",
+"id": "3051ah2x3p"
+},
+{
+"act": "keep",
+"id": "303pu4z7e"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "30317rvgil"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "305eq33p7"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"a": "خير إنشالله",
+"m": "ان‌شاءالله که خیره",
+"id": "3031jjwup9"
+},
+{
+"act": "delete",
+"why": "fragment",
+"id": "3038du8mh"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3031lpthpl"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "ينعاد عليكن",
+"m": "سال دیگه هم انشاءالله (تبریک عید)",
+"id": "303wt3gnu"
+},
+{
+"id": "303wdhnzu",
+"act": "move",
+"h": 9,
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "trivial",
+"id": "3052k3igt"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"m": "سید (لقب)، آقا",
+"id": "303y49c8w"
+},
+{
+"act": "keep",
+"id": "303ve1znu"
+},
+{
+"act": "move",
+"h": 2,
+"why": "belongs elsewhere",
+"id": "301193uo8q"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "30313srtmj"
+},
+{
+"id": "305epwzus",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"m": "حرکت، کار",
+"id": "30519uga5w"
+},
+{
+"act": "move",
+"h": 7,
+"why": "discourse marker",
+"a": "ع الأساس",
+"m": "در اصل، قرار بود",
+"id": "305mj26nk"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "30314nnsjc"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "305b01tgr"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310g4vdyr"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310t1thd9"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "303n13ng2"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"id": "3011173auu"
+},
+{
+"id": "30541z32m",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"id": "3101hwcdb8"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"m": "صبح بخیر (جواب صباح الخير)",
+"id": "3031n87u02"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "سمالله عليكي",
+"m": "خدا نکنه، نظر نخوره (دلداری)",
+"id": "3031tajy6q"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"id": "3011i0hwvs"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "الله يرحمه",
+"id": "303p3tt60"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101xau1g1"
+},
+{
+"act": "keep",
+"id": "3031iez3pg"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3051i58axa"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"a": "يطوّل عمرك",
+"m": "عمرت دراز باشه",
+"id": "30318adzi3"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "305zy0cbp"
+},
+{
+"id": "3011zlk58",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3011vlqn4j"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3031pqr29y"
+},
+{
+"act": "delete",
+"why": "dup",
+"id": "303341c76"
+},
+{
+"act": "keep",
+"id": "3031r58knb"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101nmtgon"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "303n85ney"
+},
+{
+"id": "30117641gc",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "30511fovaf"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3051iebgft"
+},
+{
+"act": "keep",
+"id": "3031d8u6ep"
+},
+{
+"act": "keep",
+"id": "303o7zk8k"
+},
+{
+"act": "move",
+"h": 2,
+"why": "belongs elsewhere",
+"a": "تاريخية",
+"m": "تاریخی",
+"id": "305oh7sr"
+},
+{
+"id": "3031vio88s",
+"act": "move",
+"h": 9,
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"m": "قربونت برم (دشمنت بمیره)",
+"id": "30118rilaj"
+},
+{
+"act": "delete",
+"why": "MSA fragment",
+"id": "3031qeu245"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "عظّم الله أجركم",
+"m": "خدا اجرتون بده (تسلیت)",
+"id": "303l6ul3b"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101np3pra"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310glnn5x"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "30325lx83"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "301j9hwb7"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3051dkaq5n"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"m": "زمینه، حوزه",
+"id": "305v1cjw8"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3101orxkx2"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101yoethc"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "30372wtjg"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "3101k4qnes"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"id": "3054s1c0e"
+},
+{
+"act": "move",
+"h": 7,
+"why": "merged with singular",
+"a": "يسعد اوقاتك",
+"m": "اوقاتت خوش",
+"id": "303xb00p7"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "يسلمو ايديكي",
+"m": "دستت درد نکنه",
+"id": "303188f4s1"
+},
+{
+"act": "keep",
+"id": "3101v9fhvg"
+},
+{
+"act": "keep",
+"why": "fix",
+"m": "به مناسبت",
+"id": "3033x3z9p"
+},
+{
+"id": "3011p4bmfz",
+"act": "move",
+"h": 7,
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310cizigm"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3031610ptv"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"a": "الحمدلله ع السلامة",
+"m": "خدا رو شکر که سالمی",
+"id": "3031djikau"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3011w3vxsc"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"id": "301bubkld"
+},
+{
+"act": "move",
+"h": 1,
+"why": "belongs elsewhere",
+"a": "ساعات",
+"m": "گاهی وقتا",
+"id": "3011hjn65g"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310x4s3gx"
+},
+{
+"act": "delete",
+"why": "rare",
+"id": "310bhrxej"
+},
+{
+"id": "3031rg2p67",
+"act": "delete",
+"why": "duplicate of 303xb00p7"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3037lj703"
+},
+{
+"id": "3011ocp2un",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 7,
+"why": "MSA كيف حالكم",
+"a": "كيفكن",
+"m": "حالتون چطوره؟",
+"id": "303v6u6i1"
+},
+{
+"act": "delete",
+"why": "dup",
+"id": "303q8e0oh"
+},
+{
+"act": "delete",
+"why": "junk",
+"id": "30311x1sv"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "305y1fcia"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310gxqvwk"
+},
+{
+"id": "31012rob8z",
+"act": "delete",
+"why": "duplicate of 3101r5sf7v"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "3051wjzg2q"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "301txfr8j"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3031j0xso6"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"id": "30114lig6e"
+},
+{
+"id": "3011mwfi4o",
+"act": "move",
+"h": 10,
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 2,
+"why": "belongs elsewhere",
+"a": "تقليدية",
+"id": "30311lfuis"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"m": "اجرتون با خدا (جواب تسلیت/تشکر)",
+"id": "3031ui9mhe"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "305qo2r7s"
+},
+{
+"act": "delete",
+"why": "trivial",
+"id": "303bqxs4m"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "301ileaea"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "305aeve4j"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"m": "رد شدم",
+"id": "3011e3gdcv"
+},
+{
+"act": "fix",
+"why": "fix",
+"a": "إجو",
+"m": "اومدن",
+"id": "3011vbsxvh"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"id": "3107bbjx1"
+},
+{
+"act": "move",
+"h": 4,
+"why": "wrong person",
+"a": "منبلش",
+"m": "شروع می‌کنیم",
+"id": "3011efppm"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3051fjrime"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"m": "دارم منتظرت می‌مونم",
+"id": "3011kka8cz"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "305p9lfy"
+},
+{
+"act": "keep",
+"id": "30110qhakw"
+},
+{
+"act": "move",
+"h": 2,
+"why": "belongs elsewhere",
+"m": "مقام، زیارتگاه",
+"id": "303hregz6"
+},
+{
+"id": "3051v6najk",
+"act": "keep",
+"why": "teacher override"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"l": 2,
+"a": "البحر المتوسط",
+"m": "دریای مدیترانه",
+"id": "305e1zsb4"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"m": "می‌بینید (شما)",
+"id": "301gyri6d"
+},
+{
+"act": "keep",
+"id": "303m2v0gv"
+},
+{
+"act": "keep",
+"why": "fix",
+"a": "العزا",
+"id": "303wy587e"
+},
+{
+"id": "3011bb0vrz",
+"act": "delete",
+"why": "duplicate of 3019b1p5q"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "301191p73d"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "30114n7nbp"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "30117dtuob"
+},
+{
+"act": "delete",
+"why": "vague",
+"id": "3011vzlv7m"
+},
+{
+"act": "delete",
+"why": "not worth teaching / duplicate / political",
+"id": "310ldyqrm"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "تعو",
+"id": "301lamwkx"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"l": 2,
+"m": "ملوخیه (غذای سبزی)",
+"id": "3011m31yfz"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "301hxw2t4"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "305ng1fa6"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3051nq5831"
+},
+{
+"act": "fix",
+"why": "fix",
+"m": "دوست دارن",
+"id": "3043rn0w6"
+},
+{
+"act": "delete",
+"why": "wrong gloss",
+"id": "310gh1blc"
+},
+{
+"act": "move",
+"h": 2,
+"why": "belongs elsewhere",
+"id": "3011pphmon"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "301154jp3"
+},
+{
+"id": "3011wn9gdj",
+"act": "move",
+"a": "وصلوا",
+"m": "رسیدند",
+"h": 10,
+"why": "spelling; arrival fits travel"
+},
+{
+"id": "301cdf8ls",
+"act": "move",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "304x5icln",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "303nmtij5",
+"act": "move",
+"a": "العوض بسلامتك",
+"m": "خدا جاشو پر کنه، سلامت باشی (تسلیت)",
+"h": 9,
+"why": "gloss wrong; condolence"
+},
+{
+"id": "310kf66gu",
+"act": "keep"
+},
+{
+"id": "304vqr7e3",
+"act": "move",
+"h": 8,
+"why": "relationships"
+},
+{
+"id": "3011mnvdfk",
+"act": "fix",
+"m": "می‌گذره (روزگار)",
+"why": "gloss"
+},
+{
+"id": "303e7bt39",
+"act": "move",
+"m": "صبح یاس‌ها بخیر",
+"h": 6,
+"why": "gloss; post-style greeting"
+},
+{
+"id": "3031ybr3wz",
+"act": "fix",
+"a": "اهلا فيكن",
+"m": "خوش اومدید",
+"why": "MSA to Lebanese"
+},
+{
+"id": "3011j1j5a9",
+"act": "move",
+"h": 4,
+"why": "learning"
+},
+{
+"id": "3101lpdqga",
+"act": "move",
+"l": 2,
+"h": 4,
+"why": "police, bureaucracy"
+},
+{
+"id": "304zcqu5f",
+"act": "delete",
+"why": "MSA adjective"
+},
+{
+"id": "301e4bkpi",
+"act": "move",
+"l": 2,
+"h": 3,
+"why": "walking on Corniche"
+},
+{
+"id": "3011nd44fh",
+"act": "delete",
+"why": "gloss mismatch, country name"
+},
+{
+"id": "3011n041xp",
+"act": "move",
+"m": "ساعات کار، شیفت",
+"h": 5,
+"why": "gloss wrong"
+},
+{
+"id": "3011681otc",
+"act": "delete",
+"why": "gloss mismatch"
+},
+{
+"id": "3101la1u47",
+"act": "delete",
+"why": "rare, slang sniper"
+},
+{
+"id": "304nnwhii",
+"act": "move",
+"m": "تو چشمات (قسم/عشق)",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "3041m3eec",
+"act": "move",
+"m": "گل‌آلود، بدخلق",
+"h": 8,
+"why": "mood"
+},
+{
+"id": "303fky3mi",
+"act": "move",
+"h": 9,
+"why": "occasions"
+},
+{
+"id": "3011ncw5wt",
+"act": "move",
+"h": 7,
+"why": "evenings out"
+},
+{
+"id": "3011y785ox",
+"act": "keep"
+},
+{
+"id": "30153c6w3",
+"act": "keep"
+},
+{
+"id": "3041yn7vq8",
+"act": "move",
+"m": "به جونت قسم",
+"h": 8,
+"why": "gloss"
+},
+{
+"id": "30411hb5sd",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "30415ndx06",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "30310xjtzx",
+"act": "fix",
+"m": "نور از شماست (جواب نورتي)",
+"why": "clumsy gloss"
+},
+{
+"id": "301gqz9w3",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "301vgi7nm",
+"act": "delete",
+"why": "gloss wrong (beehive)"
+},
+{
+"id": "3011t7prs2",
+"act": "keep"
+},
+{
+"id": "301hvefkh",
+"act": "move",
+"h": 8,
+"why": "habits"
+},
+{
+"id": "3011c2ovh9",
+"act": "move",
+"a": "منستعمل",
+"h": 6,
+"why": "Lebanese present"
+},
+{
+"id": "30317t3gmi",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "30113nma1u",
+"act": "fix",
+"m": "نصیحت",
+"why": "gloss wrong"
+},
+{
+"id": "3101ys7gjy",
+"act": "move",
+"m": "تو این دنیا",
+"h": 10,
+"why": "gloss wrong"
+},
+{
+"id": "3043l5nmk",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "304xg23vd",
+"act": "move",
+"a": "بيحس",
+"m": "حس می‌کنه",
+"h": 8,
+"why": "Lebanese b- form"
+},
+{
+"id": "30417fqlny",
+"act": "move",
+"m": "ای بدبخت",
+"h": 8,
+"why": "slang insult"
+},
+{
+"id": "305xesa1n",
+"act": "move",
+"h": 1,
+"why": "generations, memories"
+},
+{
+"id": "301ct0dh7",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "301xvg2u8",
+"act": "move",
+"h": 4,
+"a": "منكفّي",
+"m": "ادامه می‌دیم",
+"why": "teacher override"
+},
+{
+"id": "301a9pfha",
+"act": "keep"
+},
+{
+"id": "3011qrrmv1",
+"act": "move",
+"a": "بيدق",
+"m": "می‌زنه (قلب)",
+"h": 8,
+"why": "gloss"
+},
+{
+"id": "301wc5hwr",
+"act": "move",
+"a": "ما تنسي",
+"m": "فراموش نکن (مؤنث)",
+"h": 10,
+"why": "gloss wrong"
+},
+{
+"id": "30194gfca",
+"act": "delete",
+"why": "gloss wrong"
+},
+{
+"id": "3011yw7wn7",
+"act": "move",
+"h": 8,
+"why": "behaviour"
+},
+{
+"id": "301kdqhvp",
+"act": "keep"
+},
+{
+"id": "30417vmanm",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "3031xnjjfy",
+"act": "move",
+"h": 9,
+"why": "occasions"
+},
+{
+"id": "3041vet3zd",
+"act": "delete",
+"why": "duplicate of 205lhqceg"
+},
+{
+"id": "30418nmzl8",
+"act": "move",
+"h": 8,
+"why": "disgust"
+},
+{
+"id": "3031r6jlom",
+"act": "move",
+"h": 9,
+"why": "religion/magic"
+},
+{
+"id": "3031jmdhfn",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "301110liro",
+"act": "delete",
+"why": "unclear idiom, not Lebanese"
+},
+{
+"id": "3041nx4ei1",
+"act": "move",
+"h": 8,
+"why": "relationships"
+},
+{
+"id": "3041rzj5dr",
+"act": "move",
+"h": 8,
+"why": "trust"
+},
+{
+"id": "30310jz5eb",
+"act": "move",
+"h": 9,
+"why": "condolence"
+},
+{
+"id": "30119uoewk",
+"act": "move",
+"m": "می‌بینید (جمع)",
+"h": 10,
+"why": "gloss person wrong"
+},
+{
+"id": "3011tei78h",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "30411vvw1s",
+"act": "delete",
+"why": "vulgar/curse, odd"
+},
+{
+"id": "3011hnjcxa",
+"act": "keep"
+},
+{
+"id": "3011rrcz8o",
+"act": "move",
+"m": "جوابت رو دادم",
+"h": 6,
+"why": "gloss; messaging"
+},
+{
+"id": "30119fwlma",
+"act": "keep"
+},
+{
+"id": "301dba5h0",
+"act": "keep"
+},
+{
+"id": "301xepw30",
+"act": "keep"
+},
+{
+"id": "301fe063k",
+"act": "keep"
+},
+{
+"id": "304pzw6iy",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "303psh888",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "3041uadog0",
+"act": "move",
+"a": "بتجنني",
+"h": 8,
+"why": "Lebanese b- form"
+},
+{
+"id": "305x3jr72",
+"act": "move",
+"h": 1,
+"why": "old neighbourhood"
+},
+{
+"id": "305140kqcf",
+"act": "move",
+"l": 2,
+"h": 4,
+"why": "papers/permits"
+},
+{
+"id": "30361np3o",
+"act": "move",
+"h": 9,
+"why": "pilgrimage"
+},
+{
+"id": "3016j94hp",
+"act": "fix",
+"m": "شروع کردند",
+"why": "gloss"
+},
+{
+"id": "304euc9c2",
+"act": "move",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "3041i1pimr",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "3046qo8js",
+"act": "move",
+"h": 8,
+"why": "endearments"
+},
+{
+"id": "304u0ensx",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "305p5b9tc",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "3011kq0c2e",
+"act": "move",
+"a": "بيفوتوا",
+"m": "وارد می‌شن",
+"h": 8,
+"why": "Lebanese b- form"
+},
+{
+"id": "3041kldwwn",
+"act": "move",
+"h": 10,
+"why": "wish"
+},
+{
+"id": "30312oh831",
+"act": "move",
+"h": 9,
+"why": "teacher override"
+},
+{
+"id": "30423sp05",
+"act": "fix",
+"a": "محشر",
+"m": "عالیه، محشره",
+"why": "gloss not translated"
+},
+{
+"id": "3042ed6ze",
+"act": "move",
+"h": 8,
+"why": "relationships"
+},
+{
+"id": "3011xc6oxk",
+"act": "keep"
+},
+{
+"id": "3041t26rf3",
+"act": "delete",
+"why": "vulgar insult"
+},
+{
+"id": "304sh8xds",
+"act": "delete",
+"why": "gloss mismatch"
+},
+{
+"id": "30110ehw6d",
+"act": "delete",
+"why": "gloss mismatch, Egyptian"
+},
+{
+"id": "310xbw5hp",
+"act": "delete",
+"why": "proper name"
+},
+{
+"id": "301s8bb6b",
+"act": "move",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "301qwabhx",
+"act": "fix",
+"a": "وفينا",
+"m": "و می‌تونیم",
+"why": "harakat removed"
+},
+{
+"id": "3011ol57fm",
+"act": "keep"
+},
+{
+"id": "3013vlpdp",
+"act": "fix",
+"m": "می‌دی (تو مذکر / اون مؤنث)",
+"why": "gloss"
+},
+{
+"id": "304vgasmz",
+"act": "move",
+"h": 8,
+"why": "relationships"
+},
+{
+"id": "304blf4me",
+"act": "move",
+"m": "قدرتت، زورت",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "303a173cz",
+"act": "move",
+"a": "مبارك عالجميع",
+"h": 9,
+"why": "occasions"
+},
+{
+"id": "301zzf4xd",
+"act": "fix",
+"a": "وين راحوا",
+"m": "کجا رفتن؟",
+"why": "spelling"
+},
+{
+"id": "30139sny0",
+"act": "fix",
+"a": "انتبهوا",
+"why": "spelling"
+},
+{
+"id": "304juft1g",
+"act": "move",
+"a": "عبالو",
+"m": "دلش می‌خواد، فکر می‌کنه",
+"h": 8,
+"why": "gloss wrong"
+},
+{
+"id": "301urqxt4",
+"act": "keep"
+},
+{
+"id": "3043cpf8u",
+"act": "delete",
+"why": "near-duplicate of تنبسط"
+},
+{
+"id": "302h44y5f",
+"act": "move",
+"a": "شرفتونا",
+"m": "مشرف کردید",
+"h": 10,
+"why": "welcome phrase"
+},
+{
+"id": "304zjbih",
+"act": "move",
+"a": "الله يسعد ايامكن",
+"m": "خدا روزهاتون رو شاد کنه",
+"h": 9,
+"why": "gloss wrong; MSA"
+},
+{
+"id": "3031pp98ri",
+"act": "move",
+"a": "البقية بحياتك",
+"m": "عمر شما باقی (تسلیت)",
+"h": 9,
+"why": "condolence"
+},
+{
+"id": "30553rdvu",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "302gvpadp",
+"act": "move",
+"h": 10,
+"why": "wishes"
+},
+{
+"id": "3031m4scze",
+"act": "move",
+"h": 9,
+"why": "prayer"
+},
+{
+"id": "301jmijd6",
+"act": "move",
+"h": 9,
+"why": "funeral"
+},
+{
+"id": "3051s4a7ql",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "30419hub7e",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "301icntfn",
+"act": "keep"
+},
+{
+"id": "3011jyziub",
+"act": "keep"
+},
+{
+"id": "3058yajxc",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "3041h1wrzv",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "301ipex7n",
+"act": "fix",
+"m": "دیدیش؟ (به زن می‌گی)",
+"why": "gloss"
+},
+{
+"id": "3031sq2ty3",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "301q2a69",
+"act": "keep"
+},
+{
+"id": "3021o3y2zx",
+"act": "move",
+"m": "به سلامتی (برگشتنت مبارک)",
+"h": 10,
+"why": "return from travel"
+},
+{
+"id": "30114wzb6o",
+"act": "keep"
+},
+{
+"id": "303bfrair",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "303169az69",
+"act": "move",
+"m": "دعوتید (جمع)",
+"h": 9,
+"why": "gloss"
+},
+{
+"id": "3041reatj3",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "3021j58mv4",
+"act": "move",
+"l": 2,
+"h": 7,
+"why": "restaurant"
+},
+{
+"id": "3011164jkw",
+"act": "fix",
+"a": "خدي",
+"why": "Lebanese imperative"
+},
+{
+"id": "303pnz639",
+"act": "delete",
+"why": "MSA, duplicate of ادعيلنا"
+},
+{
+"id": "302mz0nm3",
+"act": "move",
+"a": "تسلمي",
+"m": "سلامت باشی (به زن)",
+"h": 10,
+"why": "Lebanese form"
+},
+{
+"id": "3049yfz95",
+"act": "move",
+"m": "دعوا",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "3031xwm3em",
+"act": "delete",
+"why": "duplicate of فسيح"
+},
+{
+"id": "3031rwkdsl",
+"act": "move",
+"a": "بيصلي",
+"h": 9,
+"why": "Lebanese b- form"
+},
+{
+"id": "30517tgo3x",
+"act": "move",
+"a": "اهلين وسهلين",
+"m": "خوش اومدی",
+"h": 10,
+"why": "gloss wrong"
+},
+{
+"id": "302mvgcwi",
+"act": "move",
+"a": "ما تنسوا",
+"m": "فراموش نکنید",
+"h": 10,
+"why": "gloss wrong"
+},
+{
+"id": "302cauz0z",
+"act": "move",
+"m": "تو بقاع",
+"h": 2,
+"why": "gloss wrong; Baalbek area"
+},
+{
+"id": "3021uykdiv",
+"act": "move",
+"a": "احوالكن",
+"m": "حال و احوالتون",
+"h": 10,
+"why": "gloss=self, Persian form"
+},
+{
+"id": "304c5dct3",
+"act": "move",
+"m": "به جون شما",
+"h": 8,
+"why": "gloss"
+},
+{
+"id": "3011ve7fvi",
+"act": "delete",
+"why": "duplicate of منكفي"
+},
+{
+"id": "305x2pseg",
+"act": "move",
+"a": "الشرح",
+"h": 4,
+"why": "harakat; lectures"
+},
+{
+"id": "304m7i8n2",
+"act": "move",
+"h": 8,
+"why": "personality"
+},
+{
+"id": "3041rcgqbp",
+"act": "delete",
+"why": "gloss mismatch"
+},
+{
+"id": "3019eecez",
+"act": "fix",
+"a": "ما بصير",
+"why": "spacing"
+},
+{
+"id": "301u20va3",
+"act": "keep"
+},
+{
+"id": "3011828lya",
+"act": "move",
+"a": "عزمتينا",
+"m": "دعوتمون کردی (مؤنث)",
+"h": 7,
+"why": "spelling"
+},
+{
+"id": "302kenwv2",
+"act": "move",
+"h": 10,
+"why": "thanks"
+},
+{
+"id": "30216akt5n",
+"act": "move",
+"h": 10,
+"why": "farewell"
+},
+{
+"id": "3041uws2gj",
+"act": "move",
+"h": 7,
+"a": "انبسطنا",
+"m": "خوش گذشت بهمون",
+"why": "teacher override"
+},
+{
+"id": "30112eneu8",
+"act": "move",
+"h": 8,
+"m": "آدمایی مثل اون این روزا کم پیدا می‌شن",
+"why": "teacher override"
+},
+{
+"id": "3011nsi4hj",
+"act": "move",
+"m": "دعوتش کردم",
+"h": 7,
+"why": "invitation"
+},
+{
+"id": "3011abkwnu",
+"act": "fix",
+"a": "قلتلو",
+"m": "بهش گفتم",
+"why": "harakat/gloss"
+},
+{
+"id": "3011h7bz6m",
+"act": "keep"
+},
+{
+"id": "305squ7tr",
+"act": "move",
+"h": 4,
+"why": "learning"
+},
+{
+"id": "305xijamn",
+"act": "move",
+"h": 8,
+"why": "arguments"
+},
+{
+"id": "3021kyd3x9",
+"act": "move",
+"a": "تتهنى",
+"m": "نوش جان",
+"l": 2,
+"h": 7,
+"why": "restaurant"
+},
+{
+"id": "3031jyorsf",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "3012sl6mt",
+"act": "move",
+"h": 5,
+"why": "work"
+},
+{
+"id": "3023wghng",
+"act": "move",
+"m": "نورانی‌مون کردی (خوش اومدی)",
+"h": 10,
+"why": "gloss"
+},
+{
+"id": "301q4tcw9",
+"act": "fix",
+"m": "می‌رسن",
+"why": "gloss"
+},
+{
+"id": "3041dhqlnm",
+"act": "move",
+"h": 10,
+"why": "memories"
+},
+{
+"id": "301uacfgg",
+"act": "keep"
+},
+{
+"id": "30414kgj47",
+"act": "delete",
+"why": "Persian not Lebanese"
+},
+{
+"id": "301ywb45g",
+"act": "move",
+"h": 9,
+"why": "mourning"
+},
+{
+"id": "302aib9h4",
+"act": "move",
+"h": 1,
+"why": "childhood"
+},
+{
+"id": "301lukmeh",
+"act": "fix",
+"a": "متذكرين",
+"m": "یادتونه؟",
+"why": "harakat"
+},
+{
+"id": "3041cu8ach",
+"act": "delete",
+"why": "near-duplicate of بتجنن"
+},
+{
+"id": "302pd9oma",
+"act": "move",
+"a": "بلطفك",
+"m": "با لطفت",
+"h": 8,
+"why": "harakat"
+},
+{
+"id": "3041ozp9fc",
+"act": "delete",
+"why": "near-duplicate of تنبسط"
+},
+{
+"id": "304gdyf49",
+"act": "move",
+"h": 8,
+"why": "relationships"
+},
+{
+"id": "3101bht1kb",
+"act": "fix",
+"a": "الدولة",
+"why": "spelling"
+},
+{
+"id": "304dp8r1k",
+"act": "move",
+"h": 8,
+"why": "feelings"
+},
+{
+"id": "303r0dra",
+"act": "delete",
+"why": "MSA adjective"
+},
+{
+"id": "3031usvh69",
+"act": "move",
+"m": "تو مجلس عزا",
+"h": 9,
+"why": "condolence"
+},
+{
+"id": "304khufx4",
+"act": "fix",
+"m": "خوش گذشت بهت؟ (مؤنث)",
+"why": "gloss"
+},
+{
+"id": "3041yjtfld",
+"act": "fix",
+"m": "به قربون چشماتون",
+"why": "gloss"
+},
+{
+"id": "3031dw89f1",
+"act": "move",
+"h": 9,
+"why": "religion"
+},
+{
+"id": "305f1wri1",
+"act": "move",
+"a": "ميكانيك",
+"h": 5,
+"why": "Lebanese spelling; work"
+},
+{
+"id": "304edsjuw",
+"act": "move",
+"a": "بذمتي",
+"m": "به شرفم، به خدا",
+"h": 8,
+"why": "spelling"
+},
+{
+"id": "3044pcgc7",
+"act": "move",
+"a": "يا عيب",
+"h": 8,
+"why": "spelling"
+},
+{
+"id": "305tkdgwi",
+"act": "delete",
+"why": "country name"
+},
+{
+"id": "30416ek72m",
+"act": "move",
+"a": "ما بحبها",
+"m": "دوستش ندارم (اون مؤنث)",
+"h": 8,
+"why": "spelling"
+},
+{
+"id": "30111wipz7",
+"act": "keep"
+},
+{
+"id": "3011bs4jzm",
+"act": "fix",
+"a": "ضبّينا",
+"m": "جمع کردیم",
+"why": "gloss"
+},
+{
+"id": "3101n3gq1w",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "3041eg2rul",
+"act": "move",
+"h": 8,
+"why": "endearment"
+},
+{
+"id": "3011yq2phx",
+"act": "keep"
+},
+{
+"id": "30142ch1d",
+"act": "keep"
+},
+{
+"id": "3021r1eogc",
+"act": "delete",
+"why": "gloss mismatch"
+},
+{
+"id": "3041nbgpu4",
+"act": "delete",
+"why": "poetic MSA"
+},
+{
+"id": "3021f0zfub",
+"act": "delete",
+"why": "Persian word, not Lebanese"
+},
+{
+"id": "30514dok2l",
+"act": "delete",
+"why": "insult example, low value"
+},
+{
+"act": "move",
+"h": 5,
+"why": "fits elsewhere",
+"id": "3051oumic"
+},
+{
+"act": "keep",
+"id": "30118551pu"
+},
+{
+"act": "delete",
+"why": "fragment with MSA-style conjunction, not worth teaching",
+"id": "301iuidc2"
+},
+{
+"act": "keep",
+"id": "3013fr544"
+},
+{
+"act": "keep",
+"id": "301higjc"
+},
+{
+"act": "move",
+"h": 9,
+"why": "fits elsewhere",
+"id": "3031mhd6es"
+},
+{
+"act": "move",
+"h": 9,
+"why": "visit/hospitality",
+"id": "302mz5510"
+},
+{
+"act": "move",
+"h": 5,
+"why": "trust/honesty, work",
+"id": "30510glzut"
+},
+{
+"act": "fix",
+"why": "gloss wrong (means they had fun)",
+"m": "خوش گذروندن، حال کردن (جمع)",
+"id": "30111ilmkl"
+},
+{
+"act": "keep",
+"id": "301h1z1r7"
+},
+{
+"act": "move",
+"h": 8,
+"why": "feelings; guilt",
+"id": "30459ytii"
+},
+{
+"act": "keep",
+"id": "3014i3sde"
+},
+{
+"act": "delete",
+"why": "trivial plural of fish, no fit",
+"id": "305wv4suh"
+},
+{
+"act": "keep",
+"id": "301lodwdt"
+},
+{
+"act": "fix",
+"why": "gloss wrong; example is evil eye",
+"m": "چشم خورد (چشم زده شد)",
+"id": "30116ph4h8"
+},
+{
+"act": "delete",
+"why": "gloss does not match example; unclear",
+"id": "301t3gbtw"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Lebanese spelling",
+"a": "هستيريا",
+"m": "هیستری",
+"id": "304y39ap0"
+},
+{
+"act": "delete",
+"why": "MSA; Lebanese is صنايعي",
+"id": "305xk5g0s"
+},
+{
+"act": "move",
+"h": 9,
+"why": "drop و prefix",
+"a": "تقاليد",
+"m": "سنت‌ها",
+"id": "303mwfh7a"
+},
+{
+"act": "delete",
+"why": "news MSA",
+"id": "301nj5qsj"
+},
+{
+"act": "delete",
+"why": "not a recognised Lebanese form",
+"id": "3041nf2co4"
+},
+{
+"act": "fix",
+"why": "clarify person",
+"m": "دارم می‌بینمت (گوینده زن)",
+"id": "3011kydz3x"
+},
+{
+"act": "fix",
+"why": "person wrong",
+"m": "برام پیدا کردی؟ / برام پیدا کردم",
+"id": "301459mcv"
+},
+{
+"act": "move",
+"h": 6,
+"why": "person noun",
+"l": 2,
+"m": "مکانیک",
+"id": "3051iz7rx9"
+},
+{
+"act": "delete",
+"why": "MSA; Lebanese ليستة/لايحة",
+"id": "305pb3ysq"
+},
+{
+"act": "move",
+"h": 5,
+"why": "work department",
+"id": "3051wjwtwx"
+},
+{
+"act": "move",
+"h": 10,
+"why": "stall; shopping",
+"l": 2,
+"a": "بسطة",
+"m": "دکه (دست‌فروشی)",
+"id": "3051p0jrtk"
+},
+{
+"act": "delete",
+"why": "wrong word; Lebanese is جرادة",
+"id": "30516zzvlb"
+},
+{
+"act": "fix",
+"why": "no harakat",
+"a": "اتّاوب",
+"id": "3012j47qz"
+},
+{
+"act": "delete",
+"why": "literary",
+"id": "3011hyxxc"
+},
+{
+"act": "move",
+"h": 4,
+"why": "university",
+"m": "ثبت‌نام کنم",
+"id": "301xdzmdm"
+},
+{
+"act": "fix",
+"why": "natural Lebanese form",
+"a": "اتّفقنا",
+"m": "توافق کردیم، قرار گذاشتیم",
+"id": "3012xujlk"
+},
+{
+"act": "fix",
+"why": "gloss wrong",
+"m": "تکلف کردن، به زحمت افتادن",
+"id": "301fvop1p"
+},
+{
+"act": "keep",
+"id": "301taagxd"
+},
+{
+"act": "move",
+"h": 5,
+"why": "spelling; work",
+"a": "اجتماع",
+"id": "305uypyir"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Lebanese imperative",
+"a": "حبّني",
+"id": "3041qiqirc"
+},
+{
+"act": "move",
+"h": 8,
+"why": "messy gloss",
+"a": "أحرجني",
+"m": "منو خجالت‌زده کرد",
+"id": "3011vs1kms"
+},
+{
+"act": "delete",
+"why": "MSA passive, rare",
+"id": "30115u32we"
+},
+{
+"act": "keep",
+"id": "301jgopwu"
+},
+{
+"act": "delete",
+"why": "gloss does not match",
+"id": "3017wk30"
+},
+{
+"act": "move",
+"h": 3,
+"why": "sea",
+"l": 2,
+"id": "3055c7xle"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3101yy6shh"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Lebanese form",
+"a": "رايق",
+"m": "آروم، سر حال",
+"id": "3041be857d"
+},
+{
+"act": "fix",
+"why": "plural imperative",
+"m": "ببندیدش",
+"id": "30118fhei7"
+},
+{
+"act": "keep",
+"id": "301546cg3"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "305shy4jm"
+},
+{
+"act": "delete",
+"why": "news, not worth teaching",
+"id": "31076rss0"
+},
+{
+"act": "delete",
+"why": "not natural",
+"id": "301enru72"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3051flidor"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Lebanese form",
+"a": "استحيت",
+"m": "خجالت کشیدم",
+"id": "304eaivvi"
+},
+{
+"act": "delete",
+"why": "near-duplicate of استعمل",
+"id": "3017xrxfs"
+},
+{
+"act": "move",
+"h": 5,
+"why": "fits elsewhere",
+"id": "305wbiw8c"
+},
+{
+"act": "delete",
+"why": "junk",
+"id": "301118jwn2"
+},
+{
+"act": "keep",
+"id": "301addnqo"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"id": "30411j3srz"
+},
+{
+"act": "move",
+"h": 10,
+"why": "plural gloss",
+"m": "دلمون براتون تنگ شده",
+"id": "3041lkcjzy"
+},
+{
+"act": "delete",
+"why": "news MSA",
+"id": "3101kbs2ri"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"id": "3011e03b2m"
+},
+{
+"act": "move",
+"h": 2,
+"why": "too basic",
+"l": 2,
+"a": "اسمي",
+"m": "اسمم ... است",
+"id": "3028430ze"
+},
+{
+"act": "move",
+"h": 6,
+"why": "traffic",
+"l": 2,
+"m": "چراغ راهنما، اشاره",
+"id": "305z9lx50"
+},
+{
+"act": "move",
+"h": 5,
+"why": "gloss tense; work",
+"m": "کار کنم",
+"id": "301rs9b2s"
+},
+{
+"act": "keep",
+"id": "3011uvmwhm"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"id": "3051ej6cs1"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "301v70wef"
+},
+{
+"act": "keep",
+"id": "3011esvuq9"
+},
+{
+"act": "delete",
+"why": "MSA, rare",
+"id": "30119yjrsg"
+},
+{
+"act": "delete",
+"why": "duplicate of بعتبر",
+"id": "301hmtgrg"
+},
+{
+"id": "30115lltlq",
+"act": "delete",
+"why": "duplicate of 10811ccuyz"
+},
+{
+"act": "delete",
+"why": "news MSA",
+"id": "310me1d0r"
+},
+{
+"act": "fix",
+"why": "example is 3fs",
+"m": "افتاد (مؤنث)",
+"id": "3014cwwuy"
+},
+{
+"act": "move",
+"h": 5,
+"why": "fits elsewhere",
+"a": "اقتراح",
+"id": "3051c004c0"
+},
+{
+"act": "move",
+"h": 4,
+"why": "Lebanese",
+"a": "اقرا",
+"m": "بخون",
+"id": "3011dtn4gz"
+},
+{
+"act": "move",
+"h": 7,
+"why": "basic verb",
+"l": 2,
+"a": "اكل",
+"id": "301fw4shh"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"a": "الابتدائي",
+"id": "305160ts4t"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"id": "305y0wb91"
+},
+{
+"act": "move",
+"h": 8,
+"why": "gloss",
+"m": "مزاحمت، اذیت و آزار",
+"id": "3042z037l"
+},
+{
+"act": "delete",
+"why": "MSA adjective",
+"id": "3101vuyp1b"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"id": "3101akg0u0"
+},
+{
+"act": "delete",
+"why": "MSA; Lebanese جبران",
+"id": "3016hpkb4"
+},
+{
+"act": "fix",
+"why": "Lebanese",
+"a": "تلاقى",
+"m": "همدیگه رو دیدن، ملاقات کردن",
+"id": "3011t9xiry"
+},
+{
+"act": "move",
+"h": 9,
+"why": "fits elsewhere",
+"id": "3031jn948b"
+},
+{
+"act": "move",
+"h": 4,
+"why": "fits elsewhere",
+"a": "الثانوي",
+"id": "3051n2sdoz"
+},
+{
+"act": "move",
+"h": 9,
+"why": "fits elsewhere",
+"m": "جسد (متوفی)",
+"id": "3101ebz04y"
+},
+{
+"act": "delete",
+"why": "news",
+"id": "3101dm9dej"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"m": "تصادف، حادثه",
+"id": "3051i5glfs"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"m": "وضعیت، حال",
+"id": "305ul1otu"
+},
+{
+"id": "3051luvfe4",
+"act": "delete",
+"why": "duplicate of 2091yzlyln"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"m": "وحشت، ترس شدید",
+"id": "3043ci5vt"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"a": "السما",
+"id": "30519d2bx5"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"id": "310n5bj9h"
+},
+{
+"act": "delete",
+"why": "news",
+"id": "310bp77is"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"id": "304rdorzk"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "31014ug855"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"m": "چین",
+"id": "305fpxxlr"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"m": "سر و صدا",
+"id": "305f0unt2"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"id": "305srs35b"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"id": "305ogvvte"
+},
+{
+"act": "move",
+"h": 2,
+"why": "fits elsewhere",
+"id": "305q1tjga"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"m": "ترافیک، شلوغی",
+"id": "305vwxfzg"
+},
+{
+"act": "move",
+"h": 2,
+"why": "fits elsewhere",
+"id": "30593sb40"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"a": "الفراشة",
+"id": "305r2abk7"
+},
+{
+"act": "move",
+"h": 1,
+"why": "gloss wrong; football",
+"l": 2,
+"a": "الفريق",
+"m": "تیم",
+"id": "3101wu8dqb"
+},
+{
+"act": "delete",
+"why": "news",
+"id": "310zxitf9"
+},
+{
+"act": "move",
+"h": 7,
+"why": "fits elsewhere",
+"a": "الكافيه",
+"id": "3058lx0ic"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"a": "المانيا",
+"id": "305scbd4r"
+},
+{
+"act": "delete",
+"why": "philosophical MSA",
+"id": "305kl6dxm"
+},
+{
+"act": "move",
+"h": 7,
+"why": "fits elsewhere",
+"a": "مخرج",
+"m": "کارگردان",
+"id": "305yarebt"
+},
+{
+"act": "move",
+"h": 4,
+"why": "fits elsewhere",
+"l": 2,
+"a": "المخفر",
+"id": "310rwlee6"
+},
+{
+"act": "move",
+"h": 6,
+"why": "gloss wrong",
+"l": 2,
+"a": "مشوار",
+"m": "کار بیرون، رفت‌وآمد، سر زدن به جایی",
+"id": "3051lsyowj"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"a": "المعلمة",
+"id": "305ntyzsa"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "30512745ay"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "310k7r7al"
+},
+{
+"act": "move",
+"h": 4,
+"why": "fits elsewhere",
+"l": 2,
+"m": "کارت شناسایی",
+"id": "30516au9f7"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"id": "3051vzofrs"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"id": "301ssbcr"
+},
+{
+"act": "fix",
+"why": "messy gloss",
+"m": "بگیر (چیزی رو)",
+"id": "3011ykbpjz"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"id": "304tln6zu"
+},
+{
+"act": "delete",
+"why": "rare",
+"id": "3017ag51q"
+},
+{
+"act": "delete",
+"why": "rare country",
+"id": "3051bmbvyr"
+},
+{
+"act": "move",
+"h": 9,
+"why": "fits elsewhere",
+"id": "3031thqeas"
+},
+{
+"act": "keep",
+"id": "3011hn570g"
+},
+{
+"act": "keep",
+"id": "301j6z1j5"
+},
+{
+"act": "fix",
+"why": "gloss",
+"a": "انهزّ",
+"m": "تکان خوردن",
+"id": "301gz9yrn"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"id": "30511fut8s"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"id": "30512p06d1"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"a": "اوروبا",
+"id": "30519pr4h"
+},
+{
+"act": "keep",
+"id": "310n28tph"
+},
+{
+"act": "fix",
+"why": "gloss mismatch; example is yes",
+"a": "إي",
+"m": "آره",
+"id": "3011fn9z5q"
+},
+{
+"act": "delete",
+"why": "Egyptian/junk",
+"id": "3011yry8qu"
+},
+{
+"act": "fix",
+"why": "spelling",
+"a": "بالأخير",
+"m": "آخرش، بالاخره",
+"id": "301x3vh0c"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"a": "بالدنيا",
+"m": "تو دنیا",
+"id": "305b0g00j"
+},
+{
+"act": "keep",
+"id": "3011bm4lcq"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"m": "در غربت",
+"id": "3047wxzr7"
+},
+{
+"act": "keep",
+"id": "301v4j2d2"
+},
+{
+"act": "move",
+"h": 4,
+"why": "fits elsewhere",
+"id": "305e8vmtb"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"id": "305mrimh8"
+},
+{
+"act": "move",
+"h": 4,
+"why": "university",
+"m": "با موفقیت، موفق باشی",
+"id": "302ernx8n"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"a": "بنزين",
+"id": "305j6yqb8"
+},
+{
+"act": "move",
+"h": 7,
+"why": "spelling",
+"l": 2,
+"a": "بأنواعها",
+"m": "از هر نوعش",
+"id": "301123byv7"
+},
+{
+"act": "keep",
+"id": "3016c65x1"
+},
+{
+"act": "move",
+"h": 8,
+"why": "MSA for Lebanese apology",
+"a": "اعذرني",
+"m": "ببخشید",
+"id": "302rp3jxu"
+},
+{
+"act": "fix",
+"why": "Lebanese conj",
+"a": "بيبلّشو",
+"m": "شروع می‌کنن",
+"id": "301bznvqc"
+},
+{
+"act": "keep",
+"id": "3011mjxey3"
+},
+{
+"act": "fix",
+"why": "gloss clumsy",
+"m": "در معرض (انتقاد) قرار می‌گیره",
+"id": "3011nzhlcq"
+},
+{
+"act": "fix",
+"why": "missing suffix",
+"a": "بتخيّلها",
+"m": "تصور می‌کنم (اون رو)",
+"id": "30110spwlz"
+},
+{
+"act": "move",
+"h": 10,
+"why": "fits elsewhere",
+"id": "305m6b3tz"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "باعث می‌شه، سبب می‌شه",
+"id": "3013jmzq4"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"m": "خوشحال می‌کنه",
+"id": "30495jpkf"
+},
+{
+"act": "delete",
+"why": "MSA ابتسم",
+"id": "301oe0ygr"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "شبیه ... است",
+"id": "3011hc016l"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "باور می‌کنی؟ (به مذکر)",
+"id": "3011vvxt1b"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"m": "ناراحت می‌شی",
+"id": "3047kwmh7"
+},
+{
+"act": "move",
+"h": 5,
+"why": "fits elsewhere",
+"m": "خسته می‌شم",
+"id": "304y47w06"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "عوض می‌کنه، تغییر می‌ده",
+"id": "301agqjog"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"id": "3015q6tta"
+},
+{
+"act": "keep",
+"id": "3011y32kud"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"a": "بحبّش",
+"m": "دوست ندارم",
+"id": "3041l9c40s"
+},
+{
+"act": "move",
+"h": 3,
+"why": "fits elsewhere",
+"m": "شن، سنگ‌ریزه",
+"id": "30511ipjx9"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3017ohei9"
+},
+{
+"act": "move",
+"h": 9,
+"why": "inhaler",
+"l": 2,
+"m": "اسپری (استنشاقی)",
+"id": "305s7dcg6"
+},
+{
+"act": "delete",
+"why": "gloss mismatch with example",
+"id": "301136m80h"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"m": "با خاطرات",
+"id": "3041gfbu3a"
+},
+{
+"act": "delete",
+"why": "junk, Persian example",
+"id": "3011mbfv7t"
+},
+{
+"act": "fix",
+"why": "person",
+"m": "اضافه کنم؟",
+"id": "301z5p6uh"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"l": 2,
+"a": "بسكليت",
+"id": "305rbkuaq"
+},
+{
+"act": "move",
+"h": 1,
+"why": "fits elsewhere",
+"a": "بسينة",
+"id": "30521gmv2"
+},
+{
+"act": "fix",
+"why": "gloss mismatch",
+"a": "بصدق",
+"m": "از ته دل، صادقانه",
+"id": "30119y6yy9"
+},
+{
+"act": "move",
+"h": 7,
+"why": "fits elsewhere",
+"id": "301p34pay"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "دیگه ... نمی‌کنه، ترک کرد",
+"id": "301179m8w9"
+},
+{
+"act": "fix",
+"why": "no harakat",
+"a": "بعتبر",
+"m": "فکر می‌کنم، حساب می‌کنم",
+"id": "3011mxqg7u"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "هنوزم اون، هنوز اون",
+"id": "30111nweef"
+},
+{
+"act": "fix",
+"why": "Lebanese word",
+"a": "ببغا",
+"m": "طوطی",
+"id": "30510ua38s"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"id": "304exsuw2"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "اشتباهی فکرش می‌کنن",
+"id": "301hzhcqh"
+},
+{
+"act": "move",
+"h": 8,
+"why": "fits elsewhere",
+"m": "تو دلش",
+"id": "3011mvxoik"
+},
+{
+"act": "move",
+"h": 7,
+"why": "fits elsewhere",
+"m": "دیگه، پس (کلمه‌ی گفتاری)",
+"id": "30114n49bn"
+},
+{
+"act": "keep",
+"id": "3011g5jzmc"
+},
+{
+"act": "delete",
+"why": "news",
+"id": "3051vwqri2"
+},
+{
+"act": "delete",
+"why": "MSA",
+"id": "3011xc3uoa"
+},
+{
+"act": "delete",
+"why": "duplicate (plural) of بوجي",
+"id": "305en7i2w"
+},
+{
+"act": "move",
+"h": 6,
+"why": "fits elsewhere",
+"l": 2,
+"a": "بوجي",
+"m": "شمع (ماشین)",
+"id": "3054axfwr"
+},
+{
+"act": "delete",
+"why": "ambiguous",
+"id": "3011h2nqu9"
+},
+{
+"act": "keep",
+"id": "301fej76n"
+},
+{
+"act": "fix",
+"why": "gloss",
+"m": "قل می‌خوره",
+"id": "3011hp7vc6"
+},
+{
+"act": "fix",
+"why": "spelling of gloss",
+"m": "آسون می‌شه",
+"id": "3012l0k64"
+},
+{
+"act": "move",
+"h": 9,
+"why": "illness",
+"l": 2,
+"m": "بهم می‌رسه، دچارش می‌شم (مثلاً درد)",
+"id": "301p97rcr"
+},
+{
+"id": "30117yj5fd",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "می‌سوزونه"
+},
+{
+"id": "3046637jf",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "اذیتم می‌کنن، کلافه‌م می‌کنن"
+},
+{
+"id": "304yksh8h",
+"act": "move",
+"h": 8,
+"why": "wrong gloss (intransitive)",
+"m": "ناراحت می‌شه"
+},
+{
+"id": "3051nzgzav",
+"act": "delete",
+"why": "gloss wrong, technical"
+},
+{
+"id": "301kb7p2g",
+"act": "move",
+"h": 5,
+"why": "fits another lesson"
+},
+{
+"id": "3016ldbr7",
+"act": "move",
+"h": 8,
+"why": "fits another lesson"
+},
+{
+"id": "30117arpyb",
+"act": "move",
+"h": 10,
+"why": "gloss wrong; travel",
+"m": "راه می‌افته، حرکت می‌کنه"
+},
+{
+"id": "3054arqqn",
+"act": "delete",
+"why": "car dashboard, not worth"
+},
+{
+"id": "30110zmhxy",
+"act": "move",
+"h": 5,
+"why": "spelling/gloss",
+"a": "أكّد",
+"m": "تأکید کرد"
+},
+{
+"id": "301137e0jg",
+"act": "delete",
+"why": "literary MSA"
+},
+{
+"id": "3101lzw5ax",
+"act": "move",
+"h": 8,
+"why": "gloss",
+"m": "تظاهر می‌کنی، وانمود می‌کنی"
+},
+{
+"id": "3011pbj4qb",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "دخالت می‌کنی، فضولی می‌کنی"
+},
+{
+"id": "3041ll3jlq",
+"act": "move",
+"h": 8,
+"why": "fits another lesson"
+},
+{
+"id": "3051g88ews",
+"act": "delete",
+"why": "heavy machinery"
+},
+{
+"id": "304mz72yb",
+"act": "delete",
+"why": "unclear form"
+},
+{
+"id": "305begf4n",
+"act": "delete",
+"why": "unclear"
+},
+{
+"id": "3011fz2wbi",
+"act": "move",
+"h": 8,
+"why": "spelling",
+"a": "تعا"
+},
+{
+"id": "3021svrmv2",
+"act": "move",
+"h": 9,
+"why": "fits another lesson",
+"a": "تعيشو"
+},
+{
+"id": "305itsu4d",
+"act": "move",
+"h": 10,
+"why": "airport ticket"
+},
+{
+"id": "301pdxrzp",
+"act": "delete",
+"why": "MSA; Lebanese is لاقى"
+},
+{
+"id": "3011k9ik1r",
+"act": "move",
+"h": 8,
+"why": "gloss garbled",
+"a": "بتلهيني",
+"m": "سرگرمم می‌کنی، حواسمو پرت می‌کنی"
+},
+{
+"id": "3011h68s47",
+"act": "move",
+"h": 7,
+"why": "phrase",
+"a": "تمضية وقت",
+"m": "وقت گذروندن"
+},
+{
+"id": "301sr5uyj",
+"act": "move",
+"h": 5,
+"why": "fits another lesson",
+"m": "فرو می‌پاشه، از هم می‌پاشه"
+},
+{
+"id": "3011mxleov",
+"act": "delete",
+"why": "news register"
+},
+{
+"id": "3011exbbvp",
+"act": "move",
+"h": 8,
+"why": "gloss",
+"m": "بهم قول بدی"
+},
+{
+"id": "3052iaw87",
+"act": "delete",
+"why": "duplicate of تكت"
+},
+{
+"id": "3031cz68rn",
+"act": "move",
+"h": 10,
+"why": "spelling",
+"a": "ثقافة"
+},
+{
+"id": "30111oxc8",
+"act": "move",
+"h": 7,
+"why": "Lebanese adjective",
+"a": "جوعان",
+"m": "گرسنه",
+"l": 2
+},
+{
+"id": "304k15tyy",
+"act": "move",
+"h": 8,
+"why": "fits another lesson"
+},
+{
+"id": "3011parnqn",
+"act": "delete",
+"why": "rare, tense gloss wrong"
+},
+{
+"id": "3101in9kwr",
+"act": "delete",
+"why": "military/news"
+},
+{
+"id": "3051fr1nn8",
+"act": "delete",
+"why": "car part"
+},
+{
+"id": "305nsjr9q",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"a": "جواز سفر",
+"m": "پاسپورت"
+},
+{
+"id": "304uos7zz",
+"act": "move",
+"h": 7,
+"why": "gloss",
+"m": "گرسنه‌مون کردین",
+"l": 2
+},
+{
+"id": "3011ipwb1g",
+"act": "move",
+"h": 5,
+"why": "gloss",
+"m": "برام بیارین"
+},
+{
+"id": "3018rtbq2",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "301i0b9ah",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "حتى",
+"m": "تا، برای اینکه"
+},
+{
+"id": "30111etxor",
+"act": "move",
+"h": 5,
+"why": "MSA -> Lebanese",
+"a": "حوالي",
+"m": "حدود، تقریبا"
+},
+{
+"id": "3011rmcmf0",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "301nn6m1a",
+"act": "move",
+"h": 5,
+"why": "unsure Lebanese sense; gloss",
+"m": "ارزشمند، می‌ارزه"
+},
+{
+"id": "301hp7kma",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "3051ums5hh",
+"act": "move",
+"h": 10,
+"why": "Lebanese form",
+"a": "شنطة",
+"m": "چمدان، کیف"
+},
+{
+"id": "30110v7dnh",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "حكى",
+"m": "صحبت کرد، حرف زد"
+},
+{
+"id": "301gft2cm",
+"act": "delete",
+"why": "unclear"
+},
+{
+"id": "305161z33t",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "ربّة بيت",
+"l": 2
+},
+{
+"id": "3054ezvwp",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "حقه، فریب"
+},
+{
+"id": "305n85oyd",
+"act": "move",
+"h": 6,
+"why": "fits another lesson",
+"a": "خريطة",
+"l": 2
+},
+{
+"id": "3011o7b143",
+"act": "delete",
+"why": "junk"
+},
+{
+"id": "305t18jtj",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "301119zriv",
+"act": "move",
+"h": 9,
+"why": "fits another lesson"
+},
+{
+"id": "3051bz3i5a",
+"act": "move",
+"h": 3,
+"why": "fits another lesson"
+},
+{
+"id": "30119dtt1g",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "دشّرو",
+"m": "ولش کنین، بی‌خیالش"
+},
+{
+"id": "3012ghr6u",
+"act": "keep",
+"a": "دفش",
+"m": "هل داد",
+"why": "teacher override"
+},
+{
+"id": "3011ptxga2",
+"act": "delete",
+"why": "duplicate of 110qivvrm"
+},
+{
+"id": "3051eelbu8",
+"act": "move",
+"h": 4,
+"why": "fits another lesson"
+},
+{
+"id": "305164ycb4",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "30193k3rp",
+"act": "delete",
+"why": "junk slang"
+},
+{
+"id": "301l4mm9z",
+"act": "move",
+"h": 7,
+"why": "Lebanese form",
+"a": "دوق",
+"m": "بچش، امتحان کن",
+"l": 2
+},
+{
+"id": "310d3yiwn",
+"act": "delete",
+"why": "military rank"
+},
+{
+"id": "3041ad3z7d",
+"act": "move",
+"h": 8,
+"why": "gloss",
+"m": "سرحال، آروم و راحت"
+},
+{
+"id": "303b5ehlz",
+"act": "move",
+"h": 9,
+"why": "fits another lesson",
+"a": "رادود",
+"m": "مداح، نوحه‌خوان"
+},
+{
+"id": "3054b3a8b",
+"act": "delete",
+"why": "car part"
+},
+{
+"id": "305dvkgmp",
+"act": "move",
+"h": 1,
+"why": "fits another lesson"
+},
+{
+"id": "30314sc7q4",
+"act": "move",
+"h": 2,
+"why": "gloss",
+"a": "زيارة",
+"m": "زیارت؛ دیدار"
+},
+{
+"id": "30112sjld0",
+"act": "move",
+"h": 4,
+"why": "fits another lesson",
+"a": "سأل",
+"m": "پرسید"
+},
+{
+"id": "305eqc600",
+"act": "delete",
+"why": "gloss wrong"
+},
+{
+"id": "3011negkj1",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "3051i39n84",
+"act": "delete",
+"why": "machinery"
+},
+{
+"id": "3011ut2q12",
+"act": "delete",
+"why": "junk"
+},
+{
+"id": "303b1l5t8",
+"act": "fix",
+"why": "fix",
+"m": "سحری"
+},
+{
+"id": "305r6hxjc",
+"act": "move",
+"h": 6,
+"why": "gloss",
+"m": "تاکسی مشترک (سرویس)",
+"l": 2
+},
+{
+"id": "3057zxlbg",
+"act": "move",
+"h": 6,
+"why": "fits another lesson",
+"a": "سفرة",
+"m": "سفر، گشت",
+"l": 2
+},
+{
+"id": "3051n0vi1l",
+"act": "move",
+"h": 3,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "305jycw6o",
+"act": "move",
+"h": 5,
+"why": "fits another lesson"
+},
+{
+"id": "30585rp5",
+"act": "delete",
+"why": "near-dup of سكرتير"
+},
+{
+"id": "30211i2xl3",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"a": "سلامتكن",
+"m": "سلامتی شما"
+},
+{
+"id": "3051jkk5g1",
+"act": "move",
+"h": 8,
+"why": "gloss wrong",
+"m": "لوله‌کش",
+"l": 2
+},
+{
+"id": "3011n93jwv",
+"act": "move",
+"h": 1,
+"why": "fits another lesson",
+"m": "اسممو گذاشتن"
+},
+{
+"id": "305c3n7at",
+"act": "move",
+"h": 10,
+"why": "fits another lesson"
+},
+{
+"id": "301rbn80a",
+"act": "move",
+"h": 7,
+"why": "gloss wrong",
+"a": "سوّى",
+"m": "درست کرد، ساخت",
+"l": 2
+},
+{
+"id": "3051hzgxp8",
+"act": "move",
+"h": 3,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "304cpjgi5",
+"act": "delete",
+"why": "dup of شتقتلكن form"
+},
+{
+"id": "30415bn9ks",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"a": "شتقتلكن"
+},
+{
+"id": "301p9x24x",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "شخصيا",
+"m": "شخصا، من شخصا"
+},
+{
+"id": "305aofmqz",
+"act": "move",
+"h": 3,
+"why": "spelling",
+"a": "شختورة",
+"m": "قایق",
+"l": 2
+},
+{
+"id": "3101tf0ten",
+"act": "delete",
+"why": "junk gloss, political"
+},
+{
+"id": "301w0sj51",
+"act": "keep",
+"m": "تیکه تیکه کردم، خرد کردم",
+"why": "teacher override"
+},
+{
+"id": "30112p27qc",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "3051o4fki4",
+"act": "delete",
+"why": "car part"
+},
+{
+"id": "3101wrsk86",
+"act": "delete",
+"why": "war"
+},
+{
+"id": "301b4fn12",
+"act": "move",
+"h": 4,
+"why": "fits another lesson",
+"a": "صحّح"
+},
+{
+"id": "31093fgc8",
+"act": "delete",
+"why": "war"
+},
+{
+"id": "30514ccauc",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "صيانة",
+"m": "تعمیر و نگهداری",
+"l": 2
+},
+{
+"id": "301fckkks",
+"act": "move",
+"h": 5,
+"why": "fits another lesson"
+},
+{
+"id": "3018759hb",
+"act": "delete",
+"why": "paradigm duplicate"
+},
+{
+"id": "303t13prq",
+"act": "move",
+"h": 9,
+"why": "fits another lesson",
+"a": "ضيافة",
+"m": "پذیرایی، مهمان‌نوازی"
+},
+{
+"id": "305o4lir7",
+"act": "move",
+"h": 10,
+"why": "Lebanese form",
+"a": "طيارة",
+"m": "هواپیما"
+},
+{
+"id": "305w1qudx",
+"act": "delete",
+"why": "unclear form"
+},
+{
+"id": "305aq1k49",
+"act": "delete",
+"why": "unclear form"
+},
+{
+"id": "301uprfvc",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "نادیده گرفتن، بی‌خیال شدن"
+},
+{
+"id": "301txu0nd",
+"act": "move",
+"h": 1,
+"why": "gloss garbled",
+"a": "عاش",
+"m": "زندگی کرد"
+},
+{
+"id": "301qnt6h2",
+"act": "delete",
+"why": "fragment"
+},
+{
+"id": "3011a0mid",
+"act": "move",
+"h": 9,
+"why": "fits another lesson",
+"m": "تسلیت گفتن"
+},
+{
+"id": "301ex9ce5",
+"act": "move",
+"h": 6,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "3101ne3s3k",
+"act": "delete",
+"why": "military rank"
+},
+{
+"id": "3031lmd58h",
+"act": "move",
+"h": 9,
+"why": "fits another lesson",
+"a": "عيد الأضحى"
+},
+{
+"id": "30118gez7h",
+"act": "move",
+"h": 5,
+"why": "MSA -> Lebanese",
+"a": "أغلبية",
+"m": "اکثریت"
+},
+{
+"id": "3011lbup2i",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "غير العادة",
+"m": "غیرمعمول، متفاوت"
+},
+{
+"id": "3018tdu5m",
+"act": "delete",
+"why": "MSA fragment"
+},
+{
+"id": "3051i1ph74",
+"act": "delete",
+"why": "vulgar root"
+},
+{
+"id": "304nga6fk",
+"act": "move",
+"h": 8,
+"why": "fits another lesson"
+},
+{
+"id": "3011t9a1lz",
+"act": "move",
+"h": 7,
+"why": "gloss wrong",
+"m": "واقعا، در واقع"
+},
+{
+"id": "301xz506r",
+"act": "delete",
+"why": "dup of فعلا"
+},
+{
+"id": "301suyfxz",
+"act": "move",
+"h": 7,
+"why": "fits another lesson"
+},
+{
+"id": "3011c453xv",
+"act": "move",
+"h": 7,
+"why": "fits another lesson"
+},
+{
+"id": "305167m2yb",
+"act": "delete",
+"why": "car part"
+},
+{
+"id": "305gex6h8",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"a": "فيزا",
+"m": "ویزا"
+},
+{
+"id": "3051xe14ab",
+"act": "move",
+"h": 10,
+"why": "gloss wrong",
+"a": "مصوّر",
+"m": "عکاس",
+"l": 2
+},
+{
+"id": "301br3iz6",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "301ndkq6s",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "فيه",
+"m": "در اون؛ داره"
+},
+{
+"id": "3013rjqs3",
+"act": "move",
+"h": 1,
+"why": "fits another lesson",
+"a": "قالولنا",
+"m": "بهمون گفتن"
+},
+{
+"id": "301chh91u",
+"act": "move",
+"h": 1,
+"why": "fits another lesson",
+"a": "قالولي",
+"m": "بهم گفتن"
+},
+{
+"id": "30167z2np",
+"act": "move",
+"h": 4,
+"why": "Lebanese",
+"a": "قرا",
+"m": "خوند"
+},
+{
+"id": "305ovrflh",
+"act": "move",
+"h": 4,
+"why": "Lebanese noun",
+"a": "قراية",
+"m": "خوندن"
+},
+{
+"id": "301l0067f",
+"act": "delete",
+"why": "fragment"
+},
+{
+"id": "3011ht7gmq",
+"act": "delete",
+"why": "slang unclear"
+},
+{
+"id": "305uj8xg5",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "كذبة",
+"m": "دروغ"
+},
+{
+"id": "303ykk74r",
+"act": "move",
+"h": 9,
+"why": "fits another lesson"
+},
+{
+"id": "305qlffh2",
+"act": "move",
+"h": 8,
+"why": "house trades",
+"m": "برق‌کار",
+"l": 2
+},
+{
+"id": "305bh0lzd",
+"act": "move",
+"h": 3,
+"why": "fits another lesson",
+"m": "کورنیش، تفرجگاه ساحلی",
+"l": 2
+},
+{
+"id": "3051tm1q8s",
+"act": "delete",
+"why": "niche"
+},
+{
+"id": "301a31cd5",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "301ignfor",
+"act": "move",
+"h": 10,
+"why": "gloss wrong",
+"a": "لابق",
+"m": "بهش میاد",
+"l": 2
+},
+{
+"id": "3011kur0xq",
+"act": "move",
+"h": 8,
+"a": "ما تروح",
+"m": "نرو",
+"why": "teacher override"
+},
+{
+"id": "31010b0umc",
+"act": "move",
+"h": 10,
+"why": "fits another lesson"
+},
+{
+"id": "3011ktl6td",
+"act": "move",
+"h": 7,
+"why": "MSA",
+"a": "لسّا",
+"m": "هنوز"
+},
+{
+"id": "3011m158rd",
+"act": "move",
+"h": 5,
+"why": "Lebanese form",
+"a": "لاقى",
+"m": "پیدا کرد"
+},
+{
+"id": "301824ll7",
+"act": "move",
+"h": 7,
+"why": "Lebanese",
+"a": "لأنو",
+"m": "چون"
+},
+{
+"id": "301a7r98w",
+"act": "delete",
+"why": "dup of لأنو"
+},
+{
+"id": "3011vjw1iu",
+"act": "delete",
+"why": "garbled"
+},
+{
+"id": "301bt09cs",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"m": "پیش اونا"
+},
+{
+"id": "305ebd9jy",
+"act": "move",
+"h": 10,
+"why": "fits another lesson"
+},
+{
+"id": "3011wq4to9",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "گرفتنش، گیرش انداختن"
+},
+{
+"id": "301e96421",
+"act": "move",
+"h": 2,
+"why": "fits another lesson"
+},
+{
+"id": "301axnk9c",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "301g8wt8i",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "ما بتعرف",
+"m": "نمی‌دونی"
+},
+{
+"id": "301lqzvk4",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "ما خلّيت",
+"m": "نذاشتم، باقی نذاشتم"
+},
+{
+"id": "305t3woqc",
+"act": "move",
+"h": 5,
+"why": "fits another lesson",
+"a": "مبرمج",
+"m": "برنامه‌نویس"
+},
+{
+"id": "302a2wnup",
+"act": "move",
+"h": 10,
+"why": "gloss",
+"m": "دستت درد نکنه، سلامت باشی"
+},
+{
+"id": "3041cnn7pk",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "ازش بدم میاد، متنفرم"
+},
+{
+"id": "3013186xc",
+"act": "delete",
+"why": "MSA"
+},
+{
+"id": "3051vah89e",
+"act": "move",
+"h": 4,
+"why": "fits another lesson"
+},
+{
+"id": "3041trwgd3",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "سردرگمیم"
+},
+{
+"id": "305e0q78j",
+"act": "move",
+"h": 8,
+"why": "gloss wrong",
+"a": "مساحة",
+"m": "مساحت، فضا",
+"l": 2
+},
+{
+"id": "305i73g4j",
+"act": "move",
+"h": 4,
+"why": "fits another lesson"
+},
+{
+"id": "3101olr29r",
+"act": "delete",
+"why": "drone/war"
+},
+{
+"id": "3041kuanw8",
+"act": "move",
+"h": 8,
+"why": "fits another lesson"
+},
+{
+"id": "3101mh1a6i",
+"act": "delete",
+"why": "gallows"
+},
+{
+"id": "3051x5chiu",
+"act": "move",
+"h": 6,
+"why": "unsure spelling",
+"m": "چهارراه",
+"l": 2
+},
+{
+"id": "3041svjdkw",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "گیج و منگ، خواب‌آلود"
+},
+{
+"id": "3021cczq3t",
+"act": "delete",
+"why": "unclear"
+},
+{
+"id": "305tknumy",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"l": 2
+},
+{
+"id": "305kssn7v",
+"act": "move",
+"h": 6,
+"why": "fits another lesson",
+"a": "ميكانيكي",
+"m": "مکانیک",
+"l": 2
+},
+{
+"id": "30512t1pws",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "ملحّن",
+"m": "آهنگ‌ساز"
+},
+{
+"id": "301okt2aa",
+"act": "move",
+"h": 9,
+"why": "gloss wrong",
+"a": "منّا",
+"m": "از ما"
+},
+{
+"id": "305oquosp",
+"act": "move",
+"h": 6,
+"why": "fits another lesson",
+"a": "منتزه",
+"m": "پارک تفریحی",
+"l": 2
+},
+{
+"id": "3041gj1u2c",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"m": "عصبانیت می‌کنه"
+},
+{
+"id": "31017qarib",
+"act": "move",
+"h": 5,
+"why": "fits another lesson",
+"a": "مواطن",
+"m": "شهروند"
+},
+{
+"id": "305yix3s1",
+"act": "move",
+"l": 2,
+"h": 7,
+"a": "غرسون",
+"m": "گارسون (می‌شنوی، از فرانسوی)",
+"why": "teacher override"
+},
+{
+"id": "3051eru5ef",
+"act": "delete",
+"why": "rare"
+},
+{
+"id": "3011v1b246",
+"act": "move",
+"h": 6,
+"why": "gloss",
+"m": "پایین رفتم، پیاده شدم",
+"l": 2
+},
+{
+"id": "3051o0h93h",
+"act": "move",
+"h": 10,
+"why": "fits another lesson",
+"m": "سفر کنیم، بریم سفر"
+},
+{
+"id": "3011u27dwi",
+"act": "delete",
+"why": "gloss wrong, junk"
+},
+{
+"id": "3051d6oyyu",
+"act": "delete",
+"why": "literary"
+},
+{
+"id": "3041ptl424",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "نفسية",
+"m": "روحی، روانی"
+},
+{
+"id": "3011wouffz",
+"act": "move",
+"h": 4,
+"why": "fits another lesson"
+},
+{
+"id": "3051hthugh",
+"act": "move",
+"h": 4,
+"why": "fits another lesson"
+},
+{
+"id": "3053c1ntg",
+"act": "delete",
+"why": "not worth"
+},
+{
+"id": "301dl119h",
+"act": "move",
+"h": 10,
+"why": "gloss wrong",
+"a": "وصلنا",
+"m": "رسیدیم"
+},
+{
+"id": "3019b1p5q",
+"act": "move",
+"h": 7,
+"why": "MSA -> Lebanese",
+"a": "بيبيّن",
+"m": "به نظر میرسه"
+},
+{
+"id": "3011fdig94",
+"act": "move",
+"h": 3,
+"why": "fits another lesson",
+"a": "بيتوقّع",
+"m": "پیش‌بینی می‌کنه"
+},
+{
+"id": "301eqyhzi",
+"act": "move",
+"h": 3,
+"why": "Lebanese spelling",
+"a": "يزحلق",
+"m": "سر خوردن"
+},
+{
+"id": "301rnztvy",
+"act": "move",
+"h": 7,
+"why": "fits another lesson",
+"a": "بيشوفو",
+"m": "می‌بینن"
+},
+{
+"id": "30117fhje3",
+"act": "delete",
+"why": "dup of بيعتبر"
+},
+{
+"id": "30112a1zss",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "بيعتذر",
+"m": "عذرخواهی می‌کنه"
+},
+{
+"id": "3012m03op",
+"act": "move",
+"h": 8,
+"why": "fits another lesson",
+"a": "بيفكرو",
+"m": "فکر می‌کنن"
+},
+{
+"act": "fix",
+"why": "MSA يقفز -> Lebanese ينطّ",
+"a": "ينطّ",
+"id": "301nrsd7u"
+},
+{
+"act": "keep",
+"id": "3011c2jlhw"
+},
+{
+"act": "fix",
+"why": "MSA أتى -> جاب",
+"a": "جاب",
+"id": "301el8b29"
+},
+{
+"act": "fix",
+"why": "verb form spelling",
+"a": "إحكوا بهدوء",
+"id": "3011144pd0"
+},
+{
+"act": "move",
+"h": 5,
+"why": "ambition fits job lesson; Persian cleanup",
+"m": "جاه‌طلبی، هدف بلند",
+"id": "304svhwyb"
+},
+{
+"act": "fix",
+"why": "natural Persian",
+"m": "دستات رو ببر بالا",
+"id": "3015m4cdk"
+},
+{
+"act": "delete",
+"why": "war phrase, not job lesson",
+"id": "310132dr9d"
+},
+{
+"act": "keep",
+"id": "301oly0eg"
+},
+{
+"act": "fix",
+"why": "Arabic letter in Persian",
+"m": "زیرساخت",
+"id": "31017jm2gz"
+},
+{
+"act": "move",
+"h": 4,
+"why": "school subject; colloquial Persian",
+"m": "ریاضی آسونه",
+"id": "30515qvk16"
+},
+{
+"act": "delete",
+"why": "meaningless gloss/entry",
+"id": "3051larsvk"
+},
+{
+"id": "30314pgc6f",
+"act": "delete",
+"why": "duplicate of 3031lmd58h"
+},
+{
+"act": "delete",
+"why": "MSA military title",
+"id": "310hnkd80"
+},
+{
+"act": "keep",
+"id": "301mwwilo"
+},
+{
+"act": "move",
+"h": 8,
+"why": "MSA أحببتك -> حبّيتك; relationship",
+"a": "أنا حبّيتك",
+"id": "3041h8k7so"
+},
+{
+"id": "3041g579i1",
+"act": "move",
+"h": 8,
+"a": "بحبّك",
+"m": "دوستت دارم",
+"why": "teacher override"
+},
+{
+"act": "delete",
+"why": "trivial, not level 3",
+"id": "302xdwpl4"
+},
+{
+"act": "fix",
+"why": "spelling",
+"a": "أنا بتذكّر",
+"id": "301hrgbq4"
+},
+{
+"act": "keep",
+"id": "301dcvh62"
+},
+{
+"act": "move",
+"h": 8,
+"why": "remove harakat; relationship",
+"a": "أنا بحبّك",
+"id": "30416m7m7g"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "أنا بخاف",
+"id": "304h56vay"
+},
+{
+"act": "keep",
+"id": "3011fzg09l"
+},
+{
+"act": "move",
+"h": 8,
+"why": "feelings; remove harakat; Persian letters",
+"a": "أنا بدّيك",
+"m": "تو رو می‌خوام",
+"id": "30414nixgf"
+},
+{
+"act": "fix",
+"why": "remove harakat",
+"a": "أنا بشرب",
+"id": "3017vrav9"
+},
+{
+"act": "keep",
+"id": "30114k10d1"
+},
+{
+"act": "fix",
+"why": "Arabic ك in Persian",
+"m": "من باز کردم",
+"id": "3011mfjnrz"
+},
+{
+"act": "keep",
+"id": "3015uy9b7"
+},
+{
+"act": "fix",
+"why": "word split",
+"a": "إنبطح ع بطنك",
+"id": "3011cx581s"
+},
+{
+"act": "delete",
+"why": "not job lesson, rare",
+"id": "310fd30l2"
+},
+{
+"act": "keep",
+"id": "30163u8v9"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "إنت بتخاف",
+"id": "3041p5tp5h"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"a": "إنت بتسوق",
+"id": "3051k2g2ob"
+},
+{
+"act": "keep",
+"id": "301rpdh46"
+},
+{
+"act": "move",
+"h": 8,
+"why": "masculine/feminine mismatch; arguments",
+"a": "إنت تغيّرت",
+"id": "3011iej2rf"
+},
+{
+"act": "keep",
+"id": "3041l3v8mr"
+},
+{
+"act": "keep",
+"id": "3011m1ms6x"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "304cfq6nd"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "305l4wwyn"
+},
+{
+"act": "keep",
+"id": "30111t85dm"
+},
+{
+"act": "fix",
+"why": "natural Persian",
+"m": "شما می‌آید؟",
+"id": "301kgokvb"
+},
+{
+"act": "move",
+"h": 8,
+"why": "past tense gloss",
+"m": "شما ترسیدید",
+"id": "3041bsp9ru"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "3051hsw4vs"
+},
+{
+"act": "move",
+"h": 6,
+"why": "trip; remove harakat",
+"l": 2,
+"a": "إنتو ضايعين؟",
+"id": "30514l9tjw"
+},
+{
+"act": "keep",
+"id": "3011y7jvbx"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "304qexo6l"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "305y9bf5v"
+},
+{
+"act": "fix",
+"why": "Arabic ك in Persian",
+"m": "تو شروع کن",
+"id": "301kneo1v"
+},
+{
+"act": "keep",
+"id": "301wdhopq"
+},
+{
+"act": "move",
+"h": 8,
+"why": "past tense gloss",
+"m": "تو ترسیدی",
+"id": "3047jgp26"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "3051qucn30"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "304f9ebzw"
+},
+{
+"act": "keep",
+"id": "3011v7a1h3"
+},
+{
+"act": "move",
+"h": 10,
+"why": "انطيني is Iraqi; airport",
+"a": "عطيني جوازك",
+"id": "305k4g5tm"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3026glr8h"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"a": "باص، فان",
+"m": "اتوبوس، ون",
+"id": "305ja8ydk"
+},
+{
+"act": "delete",
+"why": "duplicate of بالإضافة ل; MSA",
+"id": "30112ecw7h"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3011akmihq"
+},
+{
+"act": "keep",
+"id": "3046u4wa3"
+},
+{
+"act": "keep",
+"id": "301gbdkwh"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "بس ما تزعل",
+"id": "304lbwc9b"
+},
+{
+"act": "move",
+"h": 5,
+"why": "belongs elsewhere",
+"id": "305j719wq"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3011wvc18d"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "303vde5kd"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"id": "3011vr46ep"
+},
+{
+"act": "move",
+"h": 10,
+"why": "MSA -> Lebanese",
+"a": "بتحب إيران؟",
+"m": "ایران رو دوست داری؟",
+"id": "3053f3dqd"
+},
+{
+"act": "delete",
+"why": "MSA, rare",
+"id": "301m2b93d"
+},
+{
+"act": "delete",
+"why": "military rank",
+"id": "310yovngj"
+},
+{
+"act": "move",
+"h": 6,
+"why": "verb form; natural Persian",
+"l": 2,
+"a": "خلصت التذاكر؟",
+"m": "بلیط‌ها تموم شدن؟",
+"id": "3051qen6xx"
+},
+{
+"act": "fix",
+"why": "fix",
+"m": "همین‌جا بمون",
+"id": "30110ettno"
+},
+{
+"act": "move",
+"h": 10,
+"why": "future plan",
+"a": "رح إتعلّم",
+"m": "یاد می‌گیرم",
+"id": "3051bjszi"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "رح علّمك",
+"id": "3051ixdsc3"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3012cuiz"
+},
+{
+"act": "move",
+"h": 4,
+"why": "exams; natural Persian",
+"m": "ازم می‌پرسن",
+"id": "301yn8nhl"
+},
+{
+"act": "move",
+"h": 3,
+"why": "plants/environment",
+"id": "30575q6py"
+},
+{
+"act": "move",
+"h": 8,
+"why": "Arabic letter in Persian",
+"m": "شادی، خوشحالی",
+"id": "3041xn7fli"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"a": "شكراً جزيلاً",
+"id": "302ljc7j7"
+},
+{
+"act": "move",
+"h": 7,
+"why": "remove harakat",
+"a": "شو أخبارك؟",
+"m": "چه خبر؟",
+"id": "30217sbgno"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "شو أخباركن؟",
+"m": "چه خبر؟",
+"id": "3021qmm00r"
+},
+{
+"act": "move",
+"h": 8,
+"why": "gloss wrong",
+"m": "چه گندی زدی",
+"id": "304euq4u7"
+},
+{
+"act": "move",
+"h": 3,
+"why": "sirens; spelling",
+"a": "صفّارات الإنذار",
+"id": "310t9138q"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"id": "3051ta0df6"
+},
+{
+"act": "move",
+"h": 6,
+"why": "belongs elsewhere",
+"l": 2,
+"m": "از سفر خوشم اومد",
+"id": "3055fma6j"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3016r1gkn"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"id": "3051rg40p2"
+},
+{
+"act": "delete",
+"why": "gloss wrong, political",
+"id": "301tj78u"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3011akpobp"
+},
+{
+"act": "move",
+"h": 6,
+"why": "spelling; Lebanese قبطان",
+"l": 2,
+"a": "قبطان السفينة",
+"m": "ناخدا",
+"id": "305vubwyi"
+},
+{
+"act": "move",
+"h": 7,
+"why": "incomplete verb form",
+"l": 2,
+"a": "ما أكلت",
+"m": "نخوردم",
+"id": "3011moky0i"
+},
+{
+"act": "fix",
+"why": "clumsy Persian",
+"m": "حواسم نبود",
+"id": "301zhenbg"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "304t348wz"
+},
+{
+"act": "keep",
+"id": "301mjuxh7"
+},
+{
+"act": "keep",
+"id": "301375og6"
+},
+{
+"act": "delete",
+"why": "malformed entry",
+"id": "301ww7fhy"
+},
+{
+"act": "move",
+"h": 8,
+"why": "spacing; Persian letters",
+"a": "ما تحبّي كتير",
+"m": "زیاد دل نبند",
+"id": "304x2ui0d"
+},
+{
+"act": "move",
+"h": 8,
+"why": "spacing",
+"a": "ما تعطي كتير",
+"m": "زیادی دست‌ودلباز نباش",
+"id": "304h6iwg0"
+},
+{
+"act": "fix",
+"why": "remove harakat",
+"a": "مْحضّرين حالنا",
+"id": "3011srgw59"
+},
+{
+"act": "move",
+"h": 8,
+"why": "gloss person",
+"m": "خوب نیست",
+"id": "3029xik14"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "إنبسط ب",
+"m": "لذت بردن از",
+"id": "304flu6pj"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "إي، أيوا",
+"m": "بله، آره",
+"id": "3028xegz1"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"m": "تا حدی، نسبتاً",
+"id": "301r4a4ep"
+},
+{
+"act": "move",
+"h": 9,
+"why": "هيدي with plural",
+"a": "هالاحتفالات",
+"m": "این جشن‌ها",
+"id": "3031fp5lyu"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"id": "3051w4u27e"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"a": "هيدي معلّمتي",
+"m": "این خانم معلم منه",
+"id": "3051wn7ubd"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"id": "305cu6fas"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "عاجبك هون؟",
+"m": "اینجا خوشت میاد؟",
+"id": "3051pwe5vc"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"a": "مواد",
+"id": "305y919wo"
+},
+{
+"act": "delete",
+"why": "Persian word, not Arabic",
+"id": "303oo2bn9"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "301voakq1"
+},
+{
+"act": "delete",
+"why": "vulgar curse",
+"id": "3011a9br06"
+},
+{
+"act": "delete",
+"why": "unclear meaning",
+"id": "3011jlm7fn"
+},
+{
+"act": "delete",
+"why": "vulgar slang",
+"id": "3011i804i5"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"m": "دیوونه‌مون کردین",
+"id": "3011ix6n5b"
+},
+{
+"act": "move",
+"h": 8,
+"why": "gloss wrong",
+"m": "تو رو خدا، خواهش می‌کنم",
+"id": "3014lo11m"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3036x0sef"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "اشتقتلك",
+"id": "3011iz3gbv"
+},
+{
+"act": "delete",
+"why": "vulgar curse, duplicate",
+"id": "3011v8mikx"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"a": "ولا يهمّك",
+"id": "303dm8r0c"
+},
+{
+"act": "move",
+"h": 9,
+"why": "Persian wording",
+"m": "خدا نگهتون داره",
+"id": "3035vxcsw"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"a": "إتطلّع لقدّام",
+"id": "301nfqjea"
+},
+{
+"act": "move",
+"h": 9,
+"why": "remove harakat; Persian equivalent",
+"a": "البقية بحياتك",
+"m": "سرتون سلامت باشه",
+"id": "3031lb6bax"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "البقية بحياتكن",
+"m": "سرتون سلامت باشه",
+"id": "30318ou3gg"
+},
+{
+"act": "delete",
+"why": "unclear gloss",
+"id": "301158ulm6"
+},
+{
+"act": "move",
+"h": 9,
+"why": "remove harakat; gloss",
+"a": "العمر إلك",
+"m": "عمر شما باقی باشه",
+"id": "303zy3hp4"
+},
+{
+"act": "move",
+"h": 9,
+"why": "plural gloss",
+"a": "العمر إلكن",
+"m": "عمر شما باقی باشه",
+"id": "303x2ig9d"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "العوض بسلامتك",
+"m": "جاش سبز، تو سلامت باشی",
+"id": "30319ft72y"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "العوض بسلامتكن",
+"m": "جاش سبز، شما سلامت باشید",
+"id": "3034677xt"
+},
+{
+"act": "keep",
+"id": "3011mfbtd4"
+},
+{
+"act": "keep",
+"id": "3011ondy71"
+},
+{
+"act": "keep",
+"id": "3011t2t2ly"
+},
+{
+"act": "keep",
+"id": "3011uyaodk"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"l": 2,
+"a": "تقوموا بالسلامة",
+"m": "امیدوارم زودتر خوب بشید",
+"id": "301b8l2u4"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"l": 2,
+"m": "امیدوارم زودتر خوب بشی",
+"id": "301tm3vkf"
+},
+{
+"act": "fix",
+"why": "fix",
+"a": "توصلوا بالسلامة",
+"m": "به سلامت برسید",
+"id": "303v6e107"
+},
+{
+"act": "fix",
+"why": "fix",
+"m": "به سلامت برسی",
+"id": "303mz4r90"
+},
+{
+"act": "fix",
+"why": "spelling; gloss",
+"a": "زمطوا",
+"m": "جیم بشید",
+"id": "3011sk5lf"
+},
+{
+"act": "fix",
+"why": "fix",
+"a": "زموط",
+"m": "جیم شو",
+"id": "301iqqhk9"
+},
+{
+"act": "keep",
+"id": "30118ddwwv"
+},
+{
+"act": "move",
+"h": 2,
+"why": "phone call; unsure of طبشتي",
+"l": 2,
+"a": "سكّرتي الخط",
+"m": "تلفن رو قطع کردی",
+"id": "301diezzk"
+},
+{
+"act": "delete",
+"why": "vulgar",
+"id": "301195b1dw"
+},
+{
+"act": "delete",
+"why": "crude",
+"id": "301g6egcc"
+},
+{
+"act": "delete",
+"why": "vulgar curse",
+"id": "301r65c0c"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "301o1qip4"
+},
+{
+"act": "fix",
+"why": "remove harakat",
+"a": "لهيك أيام",
+"id": "3011cyf07u"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "301eiuemp"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"m": "لایقت نیست",
+"id": "301g2kpb"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "30114qidxs"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "301pegvok"
+},
+{
+"act": "move",
+"h": 9,
+"why": "gloss",
+"a": "و أوقاتك",
+"m": "تو هم اوقات خوشی داشته باشی",
+"id": "30372nud2"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "و أوقاتكن",
+"m": "شما هم اوقات خوشی داشته باشید",
+"id": "3031yoe3m7"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "303ucfusq"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "يخليلك ياها",
+"id": "3036nj5qj"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "303tebxox"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3031lklrpl"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "303b3trvj"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "يسلم عمرك",
+"id": "30310wyv9x"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "يسلم عمركن",
+"id": "303k02auk"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "3031oln9et"
+},
+{
+"act": "move",
+"h": 7,
+"why": "belongs elsewhere",
+"l": 2,
+"id": "3031moysa7"
+},
+{
+"act": "keep",
+"id": "3011km6o90"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"id": "3061ltzfk1"
+},
+{
+"id": "303z8srir",
+"act": "delete",
+"why": "duplicate of 3031djikau"
+},
+{
+"act": "move",
+"h": 9,
+"why": "gloss wrong",
+"m": "خدا دلت رو آروم کنه",
+"id": "30315m4i02"
+},
+{
+"act": "fix",
+"why": "Persian letters",
+"m": "خدا عمرت رو طولانی کنه",
+"id": "3032tstzc"
+},
+{
+"act": "keep",
+"id": "30315j0bis"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3011i4rd52"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"id": "301gbzpfc"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "بحبّك قد البحر",
+"m": "به اندازه دریا دوستت دارم",
+"id": "3011z2tkn"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "بحبّك قد الدنيا",
+"id": "3011moa5wo"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "بحبّك قد السما",
+"id": "301kiy51i"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"m": "منو تو منگنه گذاشت",
+"id": "301zfs7x0"
+},
+{
+"act": "delete",
+"why": "Iraqi شلون, politics",
+"id": "3061gtxli9"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"a": "عم بحلفلك بالله",
+"m": "دارم برات به خدا قسم می‌خورم",
+"id": "3061o07knb"
+},
+{
+"act": "move",
+"h": 7,
+"why": "gloss",
+"m": "از خنده روده‌بر شدم",
+"id": "3011v9sti9"
+},
+{
+"act": "move",
+"h": 8,
+"why": "gloss",
+"m": "نشونمون بده چقدر زوری",
+"id": "3018qtrj4"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "قوموا على سحوركن",
+"id": "306bp3nwo"
+},
+{
+"act": "move",
+"h": 4,
+"why": "belongs elsewhere",
+"id": "3011oybnhe"
+},
+{
+"act": "move",
+"h": 10,
+"why": "belongs elsewhere",
+"m": "خدا حفظت کنه و کمکت کنه",
+"id": "3032f9knt"
+},
+{
+"act": "fix",
+"why": "fix",
+"m": "من حرف الکی نمی‌زنم",
+"id": "3011dytxgf"
+},
+{
+"act": "move",
+"h": 9,
+"why": "belongs elsewhere",
+"a": "تكبري وتصيري تيتا",
+"id": "3036zkzzc"
+},
+{
+"act": "move",
+"h": 3,
+"why": "belongs elsewhere",
+"a": "تموز بتغلي المي بالكوز",
+"id": "301db07nd"
+},
+{
+"act": "move",
+"h": 8,
+"why": "spelling; Persian",
+"a": "ما تنشر غسيلك قدّام الناس",
+"m": "جلوی مردم آبروریزی نکن",
+"id": "301sgcpja"
+},
+{
+"act": "move",
+"h": 9,
+"why": "MSA-ish",
+"a": "إن شاء الله دعوتك مستجابة",
+"m": "ان شاء الله دعات مستجاب بشه",
+"id": "3031j7d92b"
+},
+{
+"act": "move",
+"h": 4,
+"why": "هوية means ID; gloss",
+"l": 2,
+"a": "شو جنسيتك؟",
+"m": "ملیتت چیه؟",
+"id": "3061n9m6d5"
+},
+{
+"act": "delete",
+"why": "garbled",
+"id": "30115blomm"
+},
+{
+"act": "keep",
+"id": "301bi372n"
+},
+{
+"act": "move",
+"h": 8,
+"why": "belongs elsewhere",
+"id": "3011qvvv9v"
+},
+{
+"id": "3091erpv48",
+"act": "fix",
+"why": "Persian gloss clumsy",
+"m": "خوبه! یه روز همدیگه رو می‌بینیم؟"
+},
+{
+"id": "309aod9bw",
+"act": "keep"
+},
+{
+"id": "309hel6nk",
+"act": "fix",
+"why": "gender/person mismatch",
+"a": "منيحة، شكراً. وإنت شو عامل؟"
+},
+{
+"id": "3091yuama1",
+"act": "move",
+"why": "family; remove harakat",
+"a": "هيدا خيّي، إسمه سامي",
+"h": 1
+},
+{
+"id": "3091nd7x0",
+"act": "move",
+"why": "family",
+"h": 1
+},
+{
+"id": "3091ndi2wf",
+"act": "move",
+"why": "family",
+"h": 1
+},
+{
+"id": "306vae24o",
+"act": "delete",
+"why": "threat/violence, not worth teaching"
+},
+{
+"id": "30619pkj3w",
+"act": "delete",
+"why": "political slogan, not fitting"
+},
+{
+"id": "309ey0dv3",
+"act": "delete",
+"why": "basic intro, level 1 content; stray ZW char"
+},
+{
+"id": "30917aszr8",
+"act": "delete",
+"why": "near-duplicate small-talk reply"
+},
+{
+"id": "3091l64pol",
+"act": "move",
+"why": "student sentence fits university",
+"h": 4
+},
+{
+"id": "3091fr6n4",
+"act": "delete",
+"why": "basic age intro, too elementary"
+},
+{
+"id": "3093jqchq",
+"act": "delete",
+"why": "basic intro, too elementary"
+},
+{
+"id": "309ch7t07",
+"act": "keep"
+},
+{
+"id": "3091aw5ahi",
+"act": "keep"
+},
+{
+"id": "30913i58fq",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "309l3az18",
+"act": "delete",
+"why": "ع العافية is not a greeting reply here; incoherent"
+},
+{
+"id": "3091qn1w1m",
+"act": "delete",
+"why": "basic intro, too elementary"
+},
+{
+"id": "3091r5dut7",
+"act": "move",
+"why": "أيوا is not Lebanese; restaurant",
+"a": "إيه، بدي شوية كبّة وفتوش",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091pbmdny",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "3011uc6try",
+"act": "move",
+"why": "spelling آذار, Persian literal; weather proverb",
+"a": "خبّي فحماتك الكبار لعمّك آذار",
+"m": "زغال‌های درشتت رو برای عمو مارس (آذار) نگه دار؛ آخر زمستون هم سرده",
+"h": 3
+},
+{
+"id": "3091jdydpr",
+"act": "fix",
+"why": "لهلّق awkward",
+"a": "رحت ع نيويورك شي مرّة؟"
+},
+{
+"id": "3091m415o3",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "301176q4u2",
+"act": "move",
+"why": "explanatory tail removed; unsure how widespread",
+"a": "ضاقت عينو",
+"m": "چشمش تنگ شده؛ حسودی‌اش گل کرده",
+"h": 8
+},
+{
+"id": "3031v9zucd",
+"act": "keep"
+},
+{
+"id": "309cpm3zg",
+"act": "keep"
+},
+{
+"id": "3091snjwzg",
+"act": "move",
+"why": "لكن is MSA; evening out",
+"a": "بس شو رأيك هيدا الخميس؟",
+"h": 7
+},
+{
+"id": "3011bgxgcl",
+"act": "move",
+"why": "idiom of mental exhaustion",
+"h": 8
+},
+{
+"id": "3091k9ibpj",
+"act": "keep"
+},
+{
+"id": "3091ue5yph",
+"act": "fix",
+"why": "ليه -> ليش",
+"a": "مبلا رحت، ليش عم تسأل؟"
+},
+{
+"id": "3091gri81a",
+"act": "delete",
+"why": "basic intro, too elementary"
+},
+{
+"id": "301eltf3s",
+"act": "move",
+"h": 8,
+"a": "مش حامل همّ الدنيا أبداً",
+"m": "اصلاً غم دنیا رو نمی‌خوره",
+"why": "teacher override"
+},
+{
+"id": "309ft6usd",
+"act": "fix",
+"why": "هل ايام -> هالأيام",
+"a": "مش مبيّنة وينك هالأيام؟"
+},
+{
+"id": "301r646sq",
+"act": "move",
+"why": "proverb garbled; Persian literal; unsure of exact wording",
+"a": "مطرة نيسان بتحيّي قلب الإنسان",
+"m": "باران فروردین/آوریل دل آدم رو زنده می‌کنه",
+"h": 3
+},
+{
+"id": "3091ramf9r",
+"act": "keep"
+},
+{
+"id": "3091um0g3p",
+"act": "keep"
+},
+{
+"id": "3091ctyz4q",
+"act": "fix",
+"why": "spacing",
+"a": "وأنا كمان، يلا باي"
+},
+{
+"id": "309ab9t5r",
+"act": "keep"
+},
+{
+"id": "309xq9tfz",
+"act": "move",
+"why": "fits university/teacher",
+"h": 4
+},
+{
+"id": "303aoig2m",
+"act": "fix",
+"why": "natural form",
+"a": "يا ريت تشرّفنا شي يوم"
+},
+{
+"id": "309rzmngv",
+"act": "move",
+"why": "restaurant food",
+"l": 2,
+"h": 7
+},
+{
+"id": "309baq2dt",
+"act": "move",
+"why": "أفضل/يعتمد MSA; travel",
+"a": "أحسن فندق بلبنان بيتوقّف على ذوقك",
+"h": 2
+},
+{
+"id": "30910limb5",
+"act": "keep"
+},
+{
+"id": "3091wray39",
+"act": "move",
+"why": "wedding/engagement",
+"a": "الجمعة الجاي خطبة خيّي، بدّك تجي؟",
+"m": "جمعه‌ی آینده نامزدی برادرمه، میای؟",
+"l": 2,
+"h": 10
+},
+{
+"id": "3011b69ne8",
+"act": "move",
+"why": "spelling; work attitude",
+"a": "أنا من ناحيتي ما رح قصّر",
+"m": "من از طرف خودم کوتاهی نمی‌کنم",
+"h": 5
+},
+{
+"id": "309kbc2kt",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "309gl9572",
+"act": "move",
+"why": "nervous before exam/lecture",
+"h": 4
+},
+{
+"id": "309gbuq4v",
+"act": "keep"
+},
+{
+"id": "30914b0egl",
+"act": "move",
+"why": "restaurant",
+"l": 2,
+"h": 7
+},
+{
+"id": "3097ofz65",
+"act": "move",
+"why": "family",
+"h": 1
+},
+{
+"id": "3091s4z9bs",
+"act": "fix",
+"why": "remove harakat",
+"a": "شكراً لهالمعلومات. في فرق باللهجة بلبنان؟"
+},
+{
+"id": "309m3ra5q",
+"act": "move",
+"why": "Persian grammar; trips",
+"m": "بهترین شهرهایی که می‌تونم تو لبنان ببینم کدومشونن؟",
+"h": 2
+},
+{
+"id": "3091e9bk06",
+"act": "move",
+"why": "football/school sports",
+"l": 2,
+"h": 1
+},
+{
+"id": "3091dkwf4n",
+"act": "delete",
+"why": "basic age intro, too elementary"
+},
+{
+"id": "3091osjpm5",
+"act": "keep"
+},
+{
+"id": "3091wvxdvh",
+"act": "move",
+"why": "family; harakat",
+"a": "عندي أختين وخيّ، وإنت؟",
+"h": 1
+},
+{
+"id": "3091cq3rhi",
+"act": "move",
+"why": "football",
+"l": 2,
+"h": 1
+},
+{
+"id": "3091wb9vco",
+"act": "move",
+"why": "gender agreement; work",
+"a": "مشغولة شوي بالشغل. إنتِ شو عاملة؟",
+"h": 5
+},
+{
+"id": "30918upucq",
+"act": "fix",
+"why": "مزال not Lebanese",
+"a": "منيحة، لسا مكمّلين مع الوضع الصعب"
+},
+{
+"id": "306f8zs51",
+"act": "delete",
+"why": "violent/political, not worth teaching"
+},
+{
+"id": "306mnzr9h",
+"act": "move",
+"why": "MSA يكذب بأننا نمتلك",
+"a": "هوي عم يكذب وبيقول إنو عنّا كل شي",
+"m": "داره دروغ می‌گه که همه چی داریم",
+"h": 8
+},
+{
+"id": "3091pzujjf",
+"act": "fix",
+"why": "agreement/verb form",
+"a": "وإجو عندكن كتير كلمات فرنسية"
+},
+{
+"id": "309acl3ku",
+"act": "fix",
+"why": "spacing",
+"a": "وعليكم السلام، الحمدلله منيح وإنتي كيفك؟"
+},
+{
+"id": "3096iwgsn",
+"act": "keep"
+},
+{
+"id": "30916sfzgi",
+"act": "delete",
+"why": "basic intro, too elementary"
+},
+{
+"id": "30119xrv9p",
+"act": "delete",
+"why": "MSA-ish near-duplicate of 3011bgxgcl"
+},
+{
+"id": "309box0z3",
+"act": "delete",
+"why": "garbled; برمجة misused"
+},
+{
+"id": "309gidnop",
+"act": "keep"
+},
+{
+"id": "3091qv13cm",
+"act": "move",
+"why": "evening out",
+"h": 7
+},
+{
+"id": "309kppm89",
+"act": "keep"
+},
+{
+"id": "309g5edur",
+"act": "move",
+"why": "بعمل -> صير",
+"a": "بدّي صير معلّمة، إنت شو قرّرت تصير؟",
+"m": "می‌خوام معلم بشم؛ تو تصمیم گرفتی چی‌کاره بشی؟",
+"h": 4
+},
+{
+"id": "309lp4quf",
+"act": "move",
+"why": "football",
+"l": 2,
+"h": 1
+},
+{
+"id": "3091kugyqe",
+"act": "keep"
+},
+{
+"id": "309cp44yd",
+"act": "move",
+"why": "after graduating",
+"h": 4
+},
+{
+"id": "3091nbkiz9",
+"act": "move",
+"why": "evening out",
+"h": 7
+},
+{
+"id": "309149dh9f",
+"act": "keep"
+},
+{
+"id": "3011phqhp3",
+"act": "move",
+"why": "feelings",
+"a": "قد السما والبحر وموجاتو بحبك",
+"h": 8
+},
+{
+"id": "309cp3mns",
+"act": "move",
+"why": "missing عندك; family",
+"a": "كتير حلو إنّو عندك أربع بنات. قدّيش عمرن؟",
+"h": 1
+},
+{
+"id": "3091kmdq9k",
+"act": "keep"
+},
+{
+"id": "3091r9dxye",
+"act": "move",
+"why": "house",
+"l": 2,
+"h": 8
+},
+{
+"id": "3091jxlo0h",
+"act": "move",
+"why": "agreement; food",
+"a": "ما بحب البطاطا كتير، بس الزيتون بحبّو",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091qljkur",
+"act": "move",
+"why": "بلاك unclear",
+"a": "ماشي، حاول تظبّط الحفلة، لا تطلع مش حلوة",
+"m": "باشه، سعی کن مهمونی رو ردیف کنی، که مبادا خراب بشه",
+"h": 7
+},
+{
+"id": "309y4h3wi",
+"act": "keep"
+},
+{
+"id": "309xq52wy",
+"act": "move",
+"why": "Persian gloss garbled; clothes",
+"a": "منيح اللي قلتلي، خلّيني ألبس بإجري أحسن",
+"m": "خوب شد بهم گفتی، بذار بهتره چیزی پام کنم",
+"l": 2,
+"h": 10
+},
+{
+"id": "309g1s9kq",
+"act": "move",
+"why": "spelling; school",
+"a": "ناديا! الأستاذ اليوم بدّو يشوف الوظايف، ها",
+"h": 4
+},
+{
+"id": "309x89kv6",
+"act": "move",
+"why": "spelling/class",
+"a": "والله مُنى عيني، بس عندي صف موسيقى",
+"h": 4
+},
+{
+"id": "3091c8zgv1",
+"act": "move",
+"why": "summer heat",
+"h": 3
+},
+{
+"id": "3091mpg8ap",
+"act": "move",
+"why": "café",
+"a": "يلا، خلّينا نروح ع القهوة الليلة",
+"h": 7
+},
+{
+"id": "3091e0kfr9",
+"act": "move",
+"why": "مو not Lebanese; harakat; hobbies",
+"a": "أغنّي؟ لا، صوتي مش حلو أبداً، بس بحب أرقص كتير",
+"l": 2,
+"h": 1
+},
+{
+"id": "3061q8k40x",
+"act": "delete",
+"why": "garbled, wrong gloss"
+},
+{
+"id": "309mnnszz",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "309496v61",
+"act": "fix",
+"why": "MSA بأتم الصحة والعافية",
+"a": "الحمدلله منيح. إشتقتلكن، بتمنّى تكونوا بخير وبصحّة"
+},
+{
+"id": "3091mivfef",
+"act": "fix",
+"why": "ما بق typo",
+"a": "الحياة صارت ورايي وما بقى تعنيلي شي"
+},
+{
+"id": "30911pk78s",
+"act": "move",
+"why": "habitual past; verb form",
+"a": "أنا أوّل كنت هيك، هلّق عندي رفقا بيجنّنوا",
+"h": 1
+},
+{
+"id": "3091rmsaab",
+"act": "delete",
+"why": "duplicate small-talk reply"
+},
+{
+"id": "3092ywd3",
+"act": "fix",
+"why": "أو -> ولا",
+"a": "رحت شي مرّة عالضاحية ولا بعدك؟"
+},
+{
+"id": "3098037to",
+"act": "fix",
+"why": "عذراً MSA",
+"a": "إيه أكيد بس معلش ما بعرف كيف شكلو!"
+},
+{
+"id": "3091lluyj5",
+"act": "keep"
+},
+{
+"id": "3091v15oxz",
+"act": "fix",
+"why": "التأشيرة -> الفيزا",
+"a": "بس من ناحية تانية، لسا ما استلمنا الفيزا",
+"m": "ولی از طرف دیگه، هنوز ویزا رو نگرفتیم"
+},
+{
+"id": "3098giet3",
+"act": "keep"
+},
+{
+"id": "30916iie3b",
+"act": "move",
+"why": "أفضل MSA; trips",
+"a": "شكراً على مساعدتك، شو هوي أحسن فندق بلبنان؟",
+"h": 2
+},
+{
+"id": "3091p89wbd",
+"act": "move",
+"why": "work/study small talk",
+"h": 5
+},
+{
+"id": "3095x5j66",
+"act": "fix",
+"why": "comparative",
+"a": "هيدي السيارة صارت قديمة كتير. بدّي وحدة أجدّ"
+},
+{
+"id": "3061rkcerz",
+"act": "move",
+"why": "gloss mismatch; exams",
+"a": "والله شي بيزعّل! قلّي شو السبب ليش سقطت؟",
+"m": "والله خیلی ناراحت‌کننده‌ست! بگو ببینم دلیل رد شدنت چی بود؟",
+"h": 4
+},
+{
+"id": "309rkdm0a",
+"act": "move",
+"why": "spacing; evening out",
+"a": "الجمعة الجاي عازم كل الشباب، إنت كمان بدّك تجي",
+"h": 7
+},
+{
+"id": "3091n7zbta",
+"act": "move",
+"why": "weather",
+"h": 3
+},
+{
+"id": "309iy2igb",
+"act": "move",
+"why": "MSA المطالعة; hobbies",
+"a": "قراية وسمع موسيقى ورياضة، وطبعاً تصفّح عالإنترنت",
+"l": 2,
+"h": 1
+},
+{
+"id": "309oae6bf",
+"act": "move",
+"why": "work",
+"a": "أنا مشغولة كتير بالشغل، ما عم لاقي وقت إرتاح",
+"h": 5
+},
+{
+"id": "306uhyqgo",
+"act": "move",
+"why": "Persian register",
+"m": "چرا ترجیح می‌دی انگلیسی حرف بزنی؟ من می‌خوام عربی یاد بگیرم",
+"h": 10
+},
+{
+"id": "3091s9tzk9",
+"act": "keep"
+},
+{
+"id": "309gv8j3f",
+"act": "move",
+"why": "harakat; sports",
+"a": "إيه أكيد، بلعب كتير رياضات متل الجري، فوتبول، باسكت بول، تنّس وبينغ بونغ",
+"l": 2,
+"h": 1
+},
+{
+"id": "3091i3hsq1",
+"act": "move",
+"why": "work",
+"a": "إيه بحكي إنكليزي. بالشغل أغلب التواصل بالإنكليزي وشوي عربي",
+"h": 5
+},
+{
+"id": "309fw8v9x",
+"act": "move",
+"why": "typo فرنسب",
+"a": "بحكي لغتين أجنبيتين. بعرف احكي إنكليزي وفرنسي كتير منيح",
+"h": 5
+},
+{
+"id": "309zh7l6",
+"act": "move",
+"why": "tense; work",
+"a": "كنت بدّي عطلة قبل أسبوع من العيد، ما كان يعطيني",
+"h": 5
+},
+{
+"id": "3061fzgbc2",
+"act": "move",
+"why": "Persian too formal",
+"m": "بیا با هم کار کنیم چون نتیجه بهتر می‌شه",
+"h": 5
+},
+{
+"id": "3061h5pn6s",
+"act": "move",
+"why": "Persian register",
+"a": "عملت صف بس ما بعرف شو رح يصير بالآخر",
+"m": "کلاس گذاشتم ولی نمی‌دونم آخرش چی می‌شه",
+"h": 4
+},
+{
+"id": "309guzotb",
+"act": "move",
+"why": "football/school",
+"l": 2,
+"h": 1
+},
+{
+"id": "3091b3a2jr",
+"act": "keep"
+},
+{
+"id": "309vcuias",
+"act": "fix",
+"why": "garbled علي بيتن",
+"a": "أحياناً بالجامعة، أحياناً بالسوق، وأحياناً بروح لعندن ع بيتن"
+},
+{
+"id": "3091bhe51r",
+"act": "move",
+"why": "عايزين Egyptian; garbled",
+"a": "إذا بدّكن شي، أو إذا بقدر ساعدكن بشي، أنا بخدمتكن",
+"m": "اگه چیزی لازم دارین یا بتونم کمکی کنم، در خدمتتونم",
+"h": 5
+},
+{
+"id": "309fk5pp9",
+"act": "move",
+"why": "work",
+"h": 5
+},
+{
+"id": "3099truum",
+"act": "fix",
+"why": "Persian clarified",
+"a": "الحمدلله عالسلامة! بدّي فلّ بس رح إرجع ع لبنان. مع السلامة!",
+"m": "خدا رو شکر که سالمی! باید برم ولی برمی‌گردم لبنان. خداحافظ!"
+},
+{
+"id": "309wylwu1",
+"act": "move",
+"why": "clothes/colours",
+"l": 2,
+"h": 10
+},
+{
+"id": "309mm10x2",
+"act": "delete",
+"why": "basic intro, too elementary"
+},
+{
+"id": "3091e6e8i4",
+"act": "move",
+"why": "صرلي",
+"h": 5
+},
+{
+"id": "309ugh8th",
+"act": "move",
+"why": "food",
+"a": "إيه أكيد، مثلاً الشغلات اللي فيها سكر كتير ما بحب أكلها",
+"l": 2,
+"h": 7
+},
+{
+"id": "309xhzkuo",
+"act": "keep"
+},
+{
+"id": "309ia4spm",
+"act": "move",
+"why": "garbled; Corniche",
+"a": "شكراً. بدنا نطلع بعد شوي عالكورنيش، بدّك تاكل شي؟",
+"m": "ممنون. می‌خوایم یه کم بعد بریم کورنیش، چیزی می‌خوری؟",
+"l": 2,
+"h": 3
+},
+{
+"id": "3061ucfymj",
+"act": "move",
+"why": "food",
+"a": "شو ما تعمل، أنا ما رح آكل لحمة، أنا نباتي",
+"m": "هر کاری بکنی من گوشت نمی‌خورم، گیاه‌خوارم",
+"l": 2,
+"h": 7
+},
+{
+"id": "309p6pqur",
+"act": "move",
+"why": "food",
+"l": 2,
+"h": 7
+},
+{
+"id": "309jb8cm9",
+"act": "move",
+"why": "harakat; football",
+"a": "عادةً منلتقي بالقهوة أو منروح نتمشّى عالكورنيش أو منلعب فوتبول",
+"l": 2,
+"h": 1
+},
+{
+"id": "30912dse7q",
+"act": "move",
+"why": "punctuation; work",
+"a": "عم فكّر روح عالشغل بكّير، بعدين إطلع وشوف صاحبي",
+"h": 5
+},
+{
+"id": "3092mqgav",
+"act": "move",
+"why": "فإذاً MSA",
+"a": "عنجد!! يعني لازم نكتب وظايفنا قبل ما نروح ع الصف",
+"h": 4
+},
+{
+"id": "309xyq2v5",
+"act": "move",
+"why": "food",
+"a": "في كتير، ما بحب المجدّرة ولا السبانخ ولا مقلوبة الباذنجان ولا الفاصوليا الحب",
+"l": 2,
+"h": 7
+},
+{
+"id": "3096gn9s2",
+"act": "move",
+"why": "MSA وابرزا",
+"a": "كتير أكلات ما بحبّن، وأكتر شي السمك، مستحيل إتحمّل حتى ريحتو",
+"l": 2,
+"h": 7
+},
+{
+"id": "30969bhu9",
+"act": "move",
+"why": "spelling",
+"a": "لا والحمد لله. حياة العزوبية حلوة وفيها حرية كبيرة.. بتوقّع",
+"h": 8
+},
+{
+"id": "309e2zjvc",
+"act": "move",
+"why": "hobbies",
+"a": "هواياتي كتيرة بس أكتر هواية عندي هي التصوير والإنترنت",
+"m": "سرگرمی‌هام زیادن ولی بیشتر از همه عکاسی و اینترنت",
+"l": 2,
+"h": 1
+},
+{
+"id": "30913bbsae",
+"act": "move",
+"why": "Eid",
+"h": 9
+},
+{
+"id": "3091bkizim",
+"act": "fix",
+"why": "مأخر typo",
+"a": "وعيت متأخر وتروّقت وشربت قهوة وبعدني بالبيت"
+},
+{
+"id": "309p185zk",
+"act": "delete",
+"why": "name explanation inaccurate/not useful"
+},
+{
+"id": "309iu7cvk",
+"act": "delete",
+"why": "name explanation, not worth teaching"
+},
+{
+"id": "309dqfo1q",
+"act": "move",
+"why": "relationships",
+"a": "أكيد لا، بعيد الشر بعدو بكير، ما بفكر هلّق لبعد الثلاثين",
+"h": 8
+},
+{
+"id": "309xhok96",
+"act": "move",
+"why": "ست تشهر garbled",
+"a": "الحمدلله منيح، بسلّم عليكن. بعد ست شهور بيخلّص مأموريتو وبيرجع",
+"h": 10
+},
+{
+"id": "309133vplq",
+"act": "move",
+"why": "health",
+"l": 2,
+"h": 9
+},
+{
+"id": "309oe1jr1",
+"act": "move",
+"why": "seasons",
+"h": 3
+},
+{
+"id": "3091iw7pqw",
+"act": "move",
+"why": "MSA",
+"a": "الإيرانيين ناس كتير لطاف وبيكرموا الضيف، والعيش بينن تجربة مفيدة",
+"m": "ایرانی‌ها آدم‌های خیلی مهربونی‌ان و مهمون‌نوازن؛ و زندگی بینشون تجربه‌ی مفیدیه",
+"h": 10
+},
+{
+"id": "309z3emmh",
+"act": "move",
+"why": "Christmas",
+"a": "الميلاد وراس السنة بيعملوا جو كتير حلو بيضل شي أسبوعين",
+"h": 9
+},
+{
+"id": "309n3w3w6",
+"act": "move",
+"why": "clothes",
+"a": "اليوم لابسة قميص أحمر بزرار مع جينز أزرق وصبّاط أسود",
+"l": 2,
+"h": 10
+},
+{
+"id": "309tuyw76",
+"act": "move",
+"why": "harakat; work",
+"a": "أنا بشتغل بالترجمة. بترجم من العربي للإنكليزي وبالعكس، وأحياناً بترجم للتركي",
+"h": 5
+},
+{
+"id": "30914i0naf",
+"act": "move",
+"why": "university",
+"a": "أنا طالب جامعة، بس بشتغل شغل خفيف بمجال الترجمة والكومبيوترات",
+"h": 4
+},
+{
+"id": "309mjgb7m",
+"act": "move",
+"why": "بأضافة MSA",
+"a": "إيه بحكي إنكليزي وألماني، وكمان بحكي شوي تركي",
+"h": 5
+},
+{
+"id": "3091argcxc",
+"act": "move",
+"why": "religion",
+"a": "بحب الأناشيد كتير ودايماً بدندن وبنشد. والحمدلله صوتي حلو",
+"m": "سرودها (اناشید مذهبی) رو خیلی دوست دارم، همیشه زیر لب زمزمه می‌کنم و می‌خونم. خدا رو شکر صدام خوبه",
+"h": 9
+},
+{
+"id": "309h39wa7",
+"act": "move",
+"why": "sea",
+"a": "بحبّ البحر كتير، رحت كتير مرّات عالرملة البيضا ببيروت",
+"l": 2,
+"h": 3
+},
+{
+"id": "3093w537x",
+"act": "move",
+"why": "typo الرفقاة; season",
+"a": "بحب الصيف لأنو بيعنيلي العطلة والمشاوير الحلوة مع العيلة والرفقا",
+"h": 3
+},
+{
+"id": "309eh4svg",
+"act": "move",
+"why": "fears/feelings",
+"h": 8
+},
+{
+"id": "309vnx3lt",
+"act": "move",
+"why": "fears/feelings",
+"h": 8
+},
+{
+"id": "309pu0ahf",
+"act": "move",
+"why": "typo موسيقي",
+"a": "بشتغل ع الإنترنت بوقت فراغي وبألّف موسيقى شرقية وغربية",
+"h": 6
+},
+{
+"id": "309ibkiz2",
+"act": "move",
+"why": "food",
+"l": 2,
+"h": 7
+},
+{
+"id": "30914yin68",
+"act": "move",
+"why": "typo الباميةو; food",
+"a": "بصراحة في كتير شغلات، متل الفاصوليا الخضرا والبامية والكوسا والقرع والشوكي",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091gvpmhw",
+"act": "move",
+"why": "garbled; café/evenings",
+"a": "بكون بالبيت أغلب المرات، أو بقهوة يونس بالحمرا، أو بشي بار",
+"h": 7
+},
+{
+"id": "309iilbkc",
+"act": "move",
+"why": "مو not Lebanese; food",
+"a": "ما بحب السمك لأنّو ريحتو مش حلوة، ولا بحب لحمة البقر",
+"l": 2,
+"h": 7
+},
+{
+"id": "30916i1rvo",
+"act": "move",
+"why": "spelling; restaurant",
+"a": "ما في مشكلة، رح تاكلي كتير حلو. بدّك مع بطاطا ولا زيتون؟",
+"l": 2,
+"h": 7
+},
+{
+"id": "309270tdl",
+"act": "move",
+"why": "food",
+"l": 2,
+"h": 7
+},
+{
+"id": "309148d8su",
+"act": "move",
+"why": "hometown",
+"a": "من بيروت. خلقت هون وبعدني هون. مش حلوة إنّو ما عندي ضيعة",
+"h": 1
+},
+{
+"id": "309ysb84b",
+"act": "move",
+"why": "أحضر -> إتفرّج",
+"a": "هوايتي المفضّلة إني إتفرّج ع أفلام ومسلسلات أجنبية، هاي بعملا يومياً",
+"h": 7
+},
+{
+"id": "309mto2ne",
+"act": "move",
+"why": "ح إقدر garbled",
+"a": "والله كتير حابّة روح معكن، بس ما بعرف إذا رح قدر",
+"h": 7
+},
+{
+"id": "3091ik8w5i",
+"act": "move",
+"why": "films",
+"a": "إدوارد نورتن، الزلمي كتير قوي بأي دور بياخدو، وأغلب أفلامه رهيبة",
+"h": 7
+},
+{
+"id": "309p5bgpn",
+"act": "move",
+"why": "truncated gloss",
+"a": "أكلتي المفضّلة طبق سوري لذيذ اسمو فاصوليا خضرا بالرز.. فعلاً أكلة!",
+"m": "غذای محبوبم یه غذای سوریِ خوشمزه‌ست به اسم لوبیا سبز با برنج.. واقعاً حرف نداره!",
+"l": 2,
+"h": 7
+},
+{
+"id": "30962omtj",
+"act": "move",
+"why": "harakat; routine",
+"a": "اليوم الصبح وعيت وتروّقت ولبست وحضّرت حالي، بعدين رحت عالشغل",
+"h": 5
+},
+{
+"id": "30919o5kzh",
+"act": "move",
+"why": "clothes; harakat",
+"a": "اليوم لابس شغلات كتيرة.. لابس قميص أبيض، جاكيت أسود وبنطلون جينز كحلي",
+"l": 2,
+"h": 10
+},
+{
+"id": "3091qc53so",
+"act": "move",
+"why": "work routine",
+"a": "أيام الدوام بفيق بكير كتير، الساعة ستة الصبح، وأيام العطلة بتأخر بالفيقة",
+"h": 5
+},
+{
+"id": "309zq4vco",
+"act": "move",
+"why": "work",
+"h": 5
+},
+{
+"id": "309sy2vaq",
+"act": "fix",
+"why": "agreement",
+"a": "بعدني لابس التياب اللي كنت نايم فيهن. قاعد بالبيت، ما ضهرت بعد"
+},
+{
+"id": "3091gcg5xj",
+"act": "move",
+"why": "work",
+"h": 5
+},
+{
+"id": "30915dutf6",
+"act": "move",
+"why": "food",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091led8o6",
+"act": "move",
+"why": "food",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091p4u3gt",
+"act": "move",
+"why": "trips",
+"a": "رح حاول زور كل المناطق الحلوة بلبنان. شكراً كتير على المعلومات الحلوة",
+"h": 2
+},
+{
+"id": "3091s4vomu",
+"act": "move",
+"why": "truncated",
+"a": "ريم، نسيتي تقوليلي شو الهدية اللي بدّك إجيبهالك من الجزائر لمّا إرجع",
+"m": "ریم، یادت رفت بگی چه هدیه‌ای می‌خوای از الجزایر برات بیارم وقتی برگردم",
+"h": 10
+},
+{
+"id": "3091picdv0",
+"act": "move",
+"why": "spacing; feelings",
+"a": "شخصيتي عقلانية كتير وهادية. بضل أغلب وقتي عم فكّر، وبكبّر الموضوع أكتر ما بصغّرو",
+"m": "شخصیتم خیلی منطقی و آرومه. بیشتر وقتم در حال فکر کردنم و موضوع رو بیشتر از اونکه کوچیک کنم بزرگ می‌کنم",
+"h": 8
+},
+{
+"id": "309hgplfq",
+"act": "keep"
+},
+{
+"id": "3091teh1ki",
+"act": "move",
+"why": "typo عبقة; pollution",
+"a": "عجقة ودخنة، بس بالأعياد بيخفّ التلوّث كتير والطقس بيصير حلو",
+"h": 3
+},
+{
+"id": "3091nq0koj",
+"act": "move",
+"why": "evening out",
+"a": "عندي بكرا شغل، وبعد الشغل رح إنزل وشوف صاحبتي ونطلع نتعشى سوا",
+"h": 7
+},
+{
+"id": "3091iqd1xt",
+"act": "move",
+"why": "transport",
+"a": "ما في شي معين، بس أكيد اللي بيسوقوا بطريقة متهورة كتير عالأوتوستراد",
+"l": 2,
+"h": 6
+},
+{
+"id": "3091j2lkez",
+"act": "move",
+"why": "MSA بالإضافة; food",
+"a": "مبارح تغدّيت سبانخية ورز، وكمان شوية مقبّلات متل حمص وتبولة",
+"l": 2,
+"h": 7
+},
+{
+"id": "3091xfos7y",
+"act": "move",
+"why": "trips",
+"a": "مرسي، بتقدر تقترحلي فنادق رخيصة وسعرها معقول ومواصفاتها حلوة؟",
+"h": 2
+},
+{
+"id": "30616r7cn2",
+"act": "move",
+"why": "typo الحلفة; evening out",
+"a": "هوي ما بدّو يروح ع الحفلة لأنو ما بيحب الموسيقى العالية",
+"m": "اون نمی‌خواد بره مهمونی چون از موسیقی بلند خوشش نمیاد",
+"h": 7
+},
+{
+"id": "2051f3q7o3",
+"act": "delete",
+"why": "duplicate of 2051pad67f"
+},
+{
+"id": "205105xolb",
+"act": "delete",
+"why": "duplicate of 205e1svv9"
+},
+{
+"id": "2051p4uigt",
+"act": "delete",
+"why": "duplicate of 205qoa512"
+},
+{
+"id": "2056ap6s2",
+"act": "delete",
+"why": "duplicate of 3041i1pimr"
+},
+{
+"id": "1101v09g4p",
+"act": "delete",
+"why": "duplicate of 2041t42okw"
+}
+]
