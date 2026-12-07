@@ -1,94 +1,86 @@
-import { BookHeadphones, ChevronLeft, FileText, ListMusic, MessagesSquare } from 'lucide-preact';
-import { ArchPattern } from '../components/Brand.jsx';
+import { Check, ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { BookCover } from '../components/BookCover.jsx';
 import { EmptyState } from '../components/States.jsx';
-import { Badge, CARD, cx, LevelBadge, PRESS, TONE_SOFT } from '../components/ui.jsx';
-import { meta } from '../lib/data.js';
-import { href } from '../lib/router.js';
+import { CARD, cx, PRESS } from '../components/ui.jsx';
+import { bookById, bookProgress, BOOKS, hasChapter } from '../lib/books.js';
 import { faNum } from '../lib/text.js';
+import Chapter from './Chapter.jsx';
 
-const KINDS = {
-  d: { t: 'مکالمه', s: 'گفتگوهای واقعی با ترجمه', icon: MessagesSquare, tone: 'secondary', ready: true },
-  p: { t: 'داستان و متن', s: 'متن‌های کوتاه و بلند', icon: FileText, tone: 'accent', ready: true },
-  b: { t: 'کتاب صوتی', s: 'کتاب‌های صوتی لبنانی', icon: BookHeadphones, tone: 'brand', ready: false },
-  m: { t: 'موسیقی', s: 'آهنگ و ترانه با متن', icon: ListMusic, tone: 'neutral', ready: false },
-};
-
-function rowsOf(k) {
-  const rows = [];
-  for (const lv of meta.levels)
-    for (const ls of lv.lessons) ls.secs.forEach((s, si) => s.k === k && rows.push({ l: lv.l, h: ls.h, si, t: s.t, lesson: ls.t }));
-  return rows;
-}
-
-function Hub() {
-  return (
-    <>
-      <section class="relative mb-6 overflow-hidden bg-secondary p-5 text-canvas rounded-2xl">
-        <ArchPattern class="pointer-events-none absolute inset-y-0 end-0 h-full w-1/2 opacity-15" />
-        <p class="relative text-caption font-bold opacity-80">گوش و چشم را عادت بده</p>
-        <p class="relative mt-1 max-w-xs text-h3 font-black">هر روز یک گفتگوی کوتاه بخوان و بلند تکرارش کن.</p>
-      </section>
-      <div class="grid grid-cols-2 gap-3">
-        {Object.entries(KINDS).map(([k, c]) => (
-          <a key={k} href={`#/reading/${k}`} class={cx(CARD, 'flex flex-col gap-3 p-4 hover:border-line-strong', PRESS)}>
-            <span class={cx('grid size-11 place-items-center rounded-md', TONE_SOFT[c.tone])}>
-              <c.icon size={22} />
-            </span>
-            <span>
-              <span class="block font-extrabold">{c.t}</span>
-              <span class="block text-caption text-muted">{c.ready ? `${faNum(rowsOf(k).length)} مورد` : 'به‌زودی'}</span>
-            </span>
-          </a>
-        ))}
-      </div>
-    </>
-  );
-}
-
-export default function Reading({ kind }) {
-  const c = KINDS[kind];
-  if (!c) {
-    return (
-      <Page>
-        <TopBar back="/learn" title="خواندن و شنیدن" subtitle="مکالمه، داستان، کتاب و موسیقی" />
-        <Hub />
-      </Page>
-    );
-  }
-  const rows = c.ready ? rowsOf(kind) : [];
+/** The shelf: every book, with its cover. */
+function Shelf() {
   return (
     <Page>
-      <TopBar back="/reading" title={c.t} subtitle={c.s} />
-      {!c.ready ? (
-        <EmptyState icon={c.icon} title={`${c.t} هنوز محتوایی ندارد.`} text="این بخش برای فایل‌های صوتی آماده است؛ به محض اضافه شدن محتوا، این‌جا نمایش داده می‌شود." />
-      ) : (
-        [1, 2, 3].map((l) => {
-          const g = rows.filter((r) => r.l === l);
-          if (!g.length) return null;
+      <TopBar back="/" title="خواندن و شنیدن" subtitle="قفسه‌ی کتاب‌ها" />
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {BOOKS.map((b) => {
+          const done = Object.keys(bookProgress(b.id)).length;
           return (
-            <section key={l} class="mb-6" aria-label={`سطح ${l}`}>
-              <div class="mb-2 flex items-center justify-between">
-                <LevelBadge l={l} />
-                <Badge>{faNum(g.length)} مورد</Badge>
-              </div>
-              <ul class="divide-y divide-line overflow-hidden border border-line bg-surface rounded-lg">
-                {g.map((r) => (
-                  <li key={`${r.h}-${r.si}`}>
-                    <a href={href(`/learn/${r.l}/${r.h}`, { s: r.si })} class="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-sunken/60">
-                      <span class="min-w-0 flex-1">
-                        <span class="block font-bold leading-snug">{r.t}</span>
-                        <span class="block truncate text-caption text-muted">درس {faNum(r.h)}: {r.lesson}</span>
-                      </span>
-                      <ChevronLeft size={20} class="shrink-0 text-muted" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <a key={b.id} href={`#/reading/${b.id}`} class={cx('group block', PRESS)}>
+              <BookCover book={b} class="transition group-hover:-translate-y-1" />
+              <p lang="ar" class="mt-2 font-bold leading-snug">{b.title}</p>
+              <p class="text-caption text-muted">
+                {faNum(b.chapters.length)} فصل{done ? ` · ${faNum(done)} خوانده‌شده` : ''}
+              </p>
+            </a>
           );
-        })
-      )}
+        })}
+      </div>
     </Page>
   );
+}
+
+/** One book: cover, blurb and the chapter titles in a grid. */
+function Book({ book }) {
+  const prog = bookProgress(book.id);
+  return (
+    <Page>
+      <TopBar back="/reading" title={book.title} subtitle={book.fa} />
+      <section class="mb-6 flex gap-4">
+        <BookCover book={book} class="w-28 shrink-0" />
+        <div class="min-w-0 self-center">
+          <p class="text-body">{book.blurb}</p>
+          <p class="mt-2 text-caption text-muted">
+            هر فصل: متن · واژه‌های مهم · آزمون — {faNum(Object.keys(prog).length)} از {faNum(book.chapters.length)} فصل
+          </p>
+        </div>
+      </section>
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {book.chapters.map(([ar, fa], i) => {
+          const n = i + 1;
+          const ready = hasChapter(book.id, n);
+          const done = prog[n] != null;
+          const Tag = ready ? 'a' : 'div';
+          return (
+            <Tag
+              key={n}
+              href={ready ? `#/reading/${book.id}/${n}` : undefined}
+              class={cx(CARD, 'relative flex min-h-24 flex-col gap-1 p-3', ready ? cx('hover:border-line-strong', PRESS) : 'opacity-50')}
+            >
+              <span class={cx('grid size-7 place-items-center rounded-full text-label font-bold', done ? 'bg-secondary text-canvas' : 'bg-sunken text-muted')}>
+                {done ? <Check size={14} aria-label="خوانده‌شده" /> : faNum(n)}
+              </span>
+              <span lang="ar" class="font-bold leading-snug">{ar}</span>
+              <span class="text-caption text-muted">{ready ? fa : 'به‌زودی'}</span>
+              {ready && <ChevronLeft size={16} class="absolute end-2 top-3 text-muted" aria-hidden="true" />}
+            </Tag>
+          );
+        })}
+      </div>
+    </Page>
+  );
+}
+
+export default function Reading({ book: id, ch }) {
+  if (!id) return <Shelf />;
+  const book = bookById(id);
+  if (!book)
+    return (
+      <Page>
+        <TopBar back="/reading" title="خواندن و شنیدن" />
+        <EmptyState title="این کتاب پیدا نشد." />
+      </Page>
+    );
+  if (ch) return <Chapter book={book} n={ch} />;
+  return <Book book={book} />;
 }

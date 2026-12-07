@@ -6,6 +6,7 @@ import { Button, CARD, cx, PRESS, ProgressBar, TONE_SOFT } from '../components/u
 import { allLessons, lessonOf, meta } from '../lib/data.js';
 import { canUse } from '../lib/access.js';
 import { PHOTOS } from '../lib/photos.js';
+import { BOOKS } from '../lib/books.js';
 import { href } from '../lib/router.js';
 import { courseProgress, dueIds, streak, useStore } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
@@ -189,12 +190,11 @@ function PhotoPathCard({ to, icon: Icon, tone, title, meta: m, photo }) {
 
 function LearningPaths() {
   const grammarCount = allLessons.reduce((a, ls) => a + ls.secs.filter((s) => s.k === 'g').length, 0);
-  const dialogCount = allLessons.reduce((a, ls) => a + ls.secs.filter((s) => s.k === 'd' || s.k === 'p').length, 0);
   const paths = {
     words: { to: '#/words', icon: Languages, tone: 'brand', title: 'واژه‌آموزی', meta: `${faNum(meta.total)} واژه، عبارت و جمله؛ بر اساس موضوع و درس`, photo: PHOTOS.gemmayzeh },
     learn: { to: '#/learn', icon: BookOpen, tone: 'secondary', title: 'درس‌نامه‌ها', meta: `${faNum(allLessons.length)} درس در ۳ سطح`, photo: PHOTOS.oldHouse },
     grammar: { to: '#/grammar', icon: ScrollText, tone: 'accent', title: 'گرامر', meta: `${faNum(grammarCount)} نکته‌ی کوتاه`, photo: PHOTOS.shutters },
-    reading: { to: '#/reading', icon: Headphones, tone: 'neutral', title: 'خواندن و شنیدن', meta: `${faNum(dialogCount)} گفتگو و متن با ترجمه`, photo: PHOTOS.corniche },
+    reading: { to: '#/reading', icon: Headphones, tone: 'neutral', title: 'خواندن و شنیدن', meta: `${faNum(BOOKS.length)} کتاب داستانی با متن، واژه و آزمون`, photo: PHOTOS.corniche },
   };
   return (
     <section aria-label="مسیرهای یادگیری">
