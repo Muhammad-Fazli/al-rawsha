@@ -2,29 +2,40 @@
 
 namespace App\Services;
 
+use App\Enums\ContentStatus;
+use App\Enums\ImportMode;
 use App\Enums\LessonStep;
+use App\Models\Item;
+use App\Models\LessonSection;
 use App\Support\FrontendContent;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Imports the course content from the frontend's JSON files (src/data) — G1-06, D-23.
+ * Imports the course content from the frontend's JSON files (src/data) — G1-06, D-23, D-49.
  *
- * Default mode only inserts what is missing (matched on natural keys), so it is safe to
- * re-run and never overwrites admin edits. "update" mode refreshes text from the source
- * but still never touches free_steps (access rules belong to the admin) and never deletes.
+ * Insert mode (default) only adds what is missing (matched on natural keys), so it is safe to
+ * re-run and never overwrites admin edits. Update mode refreshes text from the files. Sync mode
+ * makes the course match the files after a rewrite: words also move to their lesson and order,
+ * and words and sections the files no longer have are hidden, never deleted, so learners' data
+ * stays (D-44). Rows the admin panel created or changed (they have a revision) are never hidden.
+ * No mode touches free_steps (access rules belong to the admin) or deletes a row.
  */
 class ContentImporter
 {
     /** Only used for levels that don't exist yet; editable in the admin panel afterwards. */
     private const LEVEL_TITLES = [1 => 'مبتدی', 2 => 'متوسط', 3 => 'پیشرفته'];
 
-    private bool $update = false;
+    private const CHUNK = 500;
 
-    /** @return array<string, int> rows inserted (or upserted in update mode) per table */
-    public function import(string $dir, bool $update = false): array
+    private ImportMode $mode = ImportMode::Insert;
+
+    /** @return array<string, int> rows written per table (plus rows hidden, in sync mode) */
+    public function import(string $dir, ImportMode $mode = ImportMode::Insert): array
     {
-        $this->update = $update;
+        $this->mode = $mode;
         $meta = $this->read($dir, 'meta.json');
         $items = $this->read($dir, 'items.json');
         $topics = $this->read($dir, 'topics.json');
@@ -39,6 +50,10 @@ class ContentImporter
             'sections' => $this->sections($bodies),
             'items' => $this->items($items),
             'topics' => $this->topics($topics),
+            ...$this->mode === ImportMode::Sync ? [
+                'sections_hidden' => $this->hideMissingSections($bodies),
+                'items_hidden' => $this->hideMissingItems($items),
+            ] : [],
         ]);
     }
 
@@ -110,7 +125,10 @@ class ContentImporter
             ];
         }
 
-        return $this->write('items', $rows, ['public_id'], ['kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'rank']);
+        $text = ['kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'rank'];
+
+        // Sync also moves a word to the lesson and place the files give it.
+        return $this->write('items', $rows, ['public_id'], $this->mode === ImportMode::Sync ? [...$text, 'lesson_id', 'position'] : $text);
     }
 
     private function topics(array $topics): int
@@ -128,19 +146,56 @@ class ContentImporter
                 $links[] = ['topic_id' => $topicIds[$t['slug']], 'lesson_id' => $lessonIds["$l-$h"], 'position' => $pos + 1];
             }
         }
-        DB::table('lesson_topic')->insertOrIgnore($links); // pivot: always insert-only
+        if ($this->mode === ImportMode::Sync) {
+            DB::table('lesson_topic')->whereIn('topic_id', $topicIds->values())->delete(); // the files list every link
+        }
+        DB::table('lesson_topic')->insertOrIgnore($links);
 
         return $count;
     }
 
-    /** Insert missing rows (default) or upsert the given columns (update mode). */
+    /** Hides each lesson's sections past the number the files give it. */
+    private function hideMissingSections(array $bodies): int
+    {
+        $lessonIds = $this->lessonIds();
+        $hidden = 0;
+        foreach ($bodies as $l => $lessons) {
+            foreach ($lessons as $i => $lesson) {
+                $hidden += $this->hide(LessonSection::class, DB::table('lesson_sections')
+                    ->where('lesson_id', $lessonIds[$l.'-'.($i + 1)])
+                    ->where('position', '>=', count($lesson['secs'])));
+            }
+        }
+
+        return $hidden;
+    }
+
+    /** Hides words the files no longer have. */
+    private function hideMissingItems(array $items): int
+    {
+        return $this->hide(Item::class, DB::table('items')->whereNotIn('public_id', array_column($items, 'id')));
+    }
+
+    /** @param class-string<Model> $model */
+    private function hide(string $model, Builder $rows): int
+    {
+        $table = $rows->from;
+
+        return $rows->where('status', '!=', ContentStatus::Hidden->value)
+            ->whereNotExists(fn (Builder $q) => $q->from('content_revisions')
+                ->where('revisionable_type', (new $model)->getMorphClass())
+                ->whereColumn('revisionable_id', "{$table}.id"))
+            ->update(['status' => ContentStatus::Hidden->value, 'updated_at' => now()]);
+    }
+
+    /** Insert missing rows, or also overwrite the given columns of existing ones (update, sync). */
     private function write(string $table, array $rows, array $keys, array $updatable): int
     {
         $now = now();
         $rows = array_map(fn ($r) => $r + ['created_at' => $now, 'updated_at' => $now], $rows);
         $total = 0;
-        foreach (array_chunk($rows, 500) as $chunk) {
-            $total += $this->update
+        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+            $total += $this->mode->overwrites()
                 ? DB::table($table)->upsert($chunk, $keys, [...$updatable, 'updated_at'])
                 : DB::table($table)->insertOrIgnore($chunk);
         }

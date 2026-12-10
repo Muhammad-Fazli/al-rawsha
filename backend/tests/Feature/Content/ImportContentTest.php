@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Content;
 
+use App\Enums\ContentStatus;
+use App\Enums\RevisionAction;
+use App\Models\ContentRevision;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\LessonSection;
@@ -74,13 +77,59 @@ class ImportContentTest extends TestCase
         $this->assertDatabaseCount('lessons', 0);
     }
 
+    public function test_sync_mode_makes_the_course_match_a_rewrite_without_deleting(): void
+    {
+        $this->importFixture();
+        $panelSection = LessonSection::where('position', 2)->first(); // changed in the panel: stays visible
+        ContentRevision::forceCreate(['revisionable_type' => $panelSection->getMorphClass(), 'revisionable_id' => $panelSection->id, 'action' => RevisionAction::Updated]);
+
+        // The rewrite: «كيفك» is gone, «راح» moves to lesson 1, lesson 1 keeps one section, the topic only lesson 2.
+        $items = json_decode(file_get_contents($this->fixtureDir.'/items.json'), true);
+        $items[2]['h'] = 1;
+        $this->writeFixture('items.json', [$items[0], $items[2]]);
+        $bodies = json_decode(file_get_contents($this->fixtureDir.'/lessons/l1.json'), true);
+        $bodies[0]['secs'] = [$bodies[0]['secs'][0]];
+        $this->writeFixture('lessons/l1.json', $bodies);
+        $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand', 'L' => [[1, 2]]]]);
+
+        $this->importFixture(['--sync' => true]);
+
+        $this->assertDatabaseCount('items', 3);
+        $this->assertSame(ContentStatus::Hidden, Item::where('public_id', '101abcx')->first()->status);
+        $this->assertSame(1, Item::where('public_id', '102xyz')->first()->lesson->number);
+        $this->assertSame(ContentStatus::Published, Item::where('public_id', '102xyz')->first()->status);
+        $lessonOne = LessonSection::where('position', 1)->whereHas('lesson', fn ($q) => $q->where('number', 1))->first();
+        $this->assertSame(ContentStatus::Hidden, $lessonOne->status);
+        $this->assertSame(ContentStatus::Published, $panelSection->fresh()->status);
+        $this->assertSame([2], Topic::first()->lessons->pluck('number')->all());
+    }
+
+    public function test_overwriting_modes_are_refused_together_and_outside_local(): void
+    {
+        $this->artisan('content:import', ['--path' => $this->makeFixture(), '--update' => true, '--sync' => true])->assertFailed();
+
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->artisan('content:import', ['--path' => $this->fixtureDir, '--sync' => true])->assertFailed();
+        $this->assertDatabaseCount('lessons', 0);
+    }
+
     public function test_the_real_frontend_data_imports_completely(): void
     {
         $this->artisan('content:import')->assertSuccessful();
 
+        $source = rtrim(config('content.source'), '/\\');
+        $read = fn (string $file) => json_decode(file_get_contents("{$source}/{$file}"), true);
+        $meta = $read('meta.json');
+        $expected = [
+            'levels' => count($meta['levels']),
+            'lessons' => collect($meta['levels'])->sum(fn ($lv) => count($lv['lessons'])),
+            'lesson_sections' => collect($meta['levels'])->sum(fn ($lv) => collect($read("lessons/l{$lv['l']}.json"))->sum(fn ($ls) => count($ls['secs']))),
+            'items' => collect($read('items.json'))->pluck('id')->unique()->count(),
+            'topics' => count($read('topics.json')),
+        ];
         $this->assertSame(
-            ['levels' => 3, 'lessons' => 30, 'lesson_sections' => 159, 'items' => 4253, 'topics' => 10],
-            collect(['levels', 'lessons', 'lesson_sections', 'items', 'topics'])->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all(),
+            $expected,
+            collect(array_keys($expected))->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all(),
         );
         $this->assertSame(['words'], Lesson::where('number', 2)->first()->free_steps);
     }
