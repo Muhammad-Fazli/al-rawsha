@@ -15,7 +15,8 @@ export const allLessons = meta.levels.flatMap((lv) => lv.lessons.map((ls) => ({ 
 /** Topic groupings (from the legacy app) — map a theme to its lessons. */
 /** Words + verbs of a lesson (expressions and sentences have their own section). */
 export const vocabCount = (ls) => (ls ? ls.counts.word + ls.counts.verb : 0);
-export const TOPICS = topics.map((tp) => ({ ...tp, count: tp.L.reduce((a, [l, h]) => a + vocabCount(lessonOf(l, h)), 0) }));
+export const topicOf = (tp) => ({ ...tp, count: tp.L.reduce((a, [l, h]) => a + vocabCount(lessonOf(l, h)), 0) });
+export const TOPICS = topics.map(topicOf);
 
 /* ───────────── Lazy datasets ───────────── */
 
@@ -25,7 +26,16 @@ export function loadItems() {
   if (!itemsPromise) {
     // Stage 1 of the backend migration: API first, bundled copy as the fallback (offline, API down).
     const bundled = () => import('../data/items.json').then((m) => m.default);
-    itemsPromise = (apiEnabled ? apiGet('/items').catch(bundled) : bundled()).then((items) => {
+    const fromApi = () =>
+      apiGet('/items').then((items) => {
+        // The panel's values win: unsorted phrases fall under «سایر», untagged words are «اسم».
+        for (const d of items) {
+          if (d.s === 'idiom' || d.s === 'sentence') d.pc ||= 'other';
+          else if (d.s === 'word') d.r ||= 'اسم';
+        }
+        return items;
+      });
+    itemsPromise = (apiEnabled ? fromApi().catch(bundled) : bundled()).then((items) => {
       for (const d of items) d.x = norm(d.a + ' ' + d.m + ' ' + d.e.join(' ') + ' ' + (d.pl || ''));
       itemsCache = items;
       return items;

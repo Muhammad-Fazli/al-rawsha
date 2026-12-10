@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\WordRole;
 use App\Models\Concerns\Publishable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-#[Fillable(['public_id', 'lesson_id', 'kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'image_path', 'rank', 'position'])]
+#[Fillable(['public_id', 'lesson_id', 'phrase_category_id', 'kind', 'role', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'image_path', 'rank', 'position'])]
 class Item extends Model
 {
     use HasFactory, Publishable;
@@ -48,7 +49,7 @@ class Item extends Model
 
     protected function casts(): array
     {
-        return ['examples' => 'array'];
+        return ['examples' => 'array', 'role' => WordRole::class];
     }
 
     /** Public URL of the card picture, or null. */
@@ -67,5 +68,10 @@ class Item extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    public function phraseCategory(): BelongsTo
+    {
+        return $this->belongsTo(PhraseCategory::class);
     }
 }

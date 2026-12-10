@@ -1,21 +1,10 @@
 // Expressions and ready-made sentences, grouped by subject (item 12) — kept out of lessons and word lists.
-// The id → category map lives in src/data/phrase-cats.json (first pass sorted by meaning; editable later from the admin panel).
+// Items from the API carry their group (`pc`, set in the admin panel); src/data/phrase-cats.json is the offline copy.
 import map from '../data/phrase-cats.json';
+import categories from '../data/categories.json';
 
-/** Categories in display order. */
-export const PHRASE_CATS = [
-  { slug: 'greet', t: 'احوال‌پرسی و تعارف' },
-  { slug: 'wish', t: 'دعا و آرزو' },
-  { slug: 'food', t: 'خوراکی و مهمانی' },
-  { slug: 'body', t: 'اعضای بدن' },
-  { slug: 'health', t: 'پزشکی و سلامت' },
-  { slug: 'animal', t: 'حیوانات' },
-  { slug: 'feel', t: 'احساسات' },
-  { slug: 'money', t: 'بازار و پول' },
-  { slug: 'time', t: 'زمان و آب‌وهوا' },
-  { slug: 'slang', t: 'عامیانه و شوخی' },
-  { slug: 'other', t: 'سایر' },
-];
+/** Categories in display order: the bundled copy, replaced by the panel's list at start-up (lib/content.js). */
+export const PHRASE_CATS = categories.phraseCats.map((c) => ({ ...c }));
 
 export const phraseCat = (slug) => PHRASE_CATS.find((c) => c.slug === slug);
 
@@ -23,7 +12,7 @@ export const phraseCat = (slug) => PHRASE_CATS.find((c) => c.slug === slug);
 export const isPhrase = (d) => d.s === 'idiom' || d.s === 'sentence';
 
 /** The category of an expression or sentence; anything unsorted falls under «سایر». */
-export const catOf = (d) => map[d.id] || 'other';
+export const catOf = (d) => d.pc || map[d.id] || 'other';
 
 /** Count per category, split into idioms and sentences. */
 export function phraseCounts(items) {

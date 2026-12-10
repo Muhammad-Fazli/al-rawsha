@@ -36,13 +36,31 @@ trait BuildsContentFixture
             ['id' => '102xyz', 'a' => 'راح', 'm' => 'رفت', 's' => 'verb', 'l' => 1, 'h' => 2, 'e' => [], 'p' => 'ع (به/روی)'],
         ]);
         $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand', 'L' => [[1, 1], [1, 2]]]]);
+        $this->writeFixture('categories.json', [
+            'phraseCats' => [['slug' => 'greet', 't' => 'احوال‌پرسی'], ['slug' => 'other', 't' => 'سایر']],
+            'grammarCats' => ['ضمایر', 'زمان‌ها'],
+        ]);
+        $this->writeFixture('phrase-cats.json', ['101abcx' => 'greet']);
+        $this->writeFixture('word-roles.json', ['101abc' => 'حرف']);
+        $this->writeFixture('cast.json', [
+            'rana' => ['name' => 'رنا', 'ar' => true, 'bg' => ['#fff', '#000'], 'skin' => '#eee', 'style' => 'long', 'photo' => './images/people/rana.jpg', 'pos' => 'center'],
+        ]);
+        File::ensureDirectoryExists($this->fixtureDir.'/books/b1');
+        $this->writeFixture('books/shelf.json', [
+            'shelves' => [['id' => 'books', 't' => 'کتاب‌ها', 's' => 'زیرعنوان']],
+            'books' => [['id' => 'b1', 'shelf' => 'books', 'title' => 'كتاب', 'fa' => 'کتاب', 'blurb' => null, 'people' => ['rana'], 'cover' => ['#111', '#222'],
+                'chapters' => [['شو إسمك؟', 'اسمت چیه؟'], ['من وين؟', 'اهل کجایی؟']]]],
+        ]);
+        $this->writeFixture('books/b1/ch01.json', ['n' => 1, 'q' => 'شو إسمك؟', 'fa' => 'اسمت چیه؟',
+            'answers' => [['who' => 'rana', 'ar' => 'اسمي رنا', 'fa' => 'اسمم رناست']], 'words' => [['a' => 'اسمي', 'm' => 'اسمم']], 'quiz' => [['q' => '؟', 'o' => ['الف', 'ب'], 'a' => 0]]]);
 
         return $this->fixtureDir;
     }
 
     protected function importFixture(array $options = []): void
     {
-        $this->artisan('content:import', ['--path' => $this->fixtureDir ?? $this->makeFixture(), ...$options])->assertSuccessful();
+        $dir = $this->fixtureDir ?? $this->makeFixture();
+        $this->artisan('content:import', ['--path' => $dir, '--books' => $dir.'/books', ...$options])->assertSuccessful();
     }
 
     protected function tearDown(): void

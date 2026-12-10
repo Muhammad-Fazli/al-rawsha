@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\ContentStatus;
+use App\Enums\WordRole;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -23,13 +24,15 @@ class ItemController extends Controller
         $rows = DB::table('items')
             ->join('lessons', 'lessons.id', '=', 'items.lesson_id')
             ->join('levels', 'levels.id', '=', 'lessons.level_id')
+            ->leftJoin('phrase_categories', fn ($j) => $j->on('phrase_categories.id', '=', 'items.phrase_category_id')
+                ->where('phrase_categories.status', $published))
             ->where('items.status', $published)
             ->where('lessons.status', $published)
             ->where('levels.status', $published)
             ->orderBy('items.rank')
             ->get(['items.public_id', 'items.arabic', 'items.meaning', 'items.kind', 'levels.number as l',
                 'lessons.number as h', 'items.position', 'items.examples', 'items.plural', 'items.verb_pattern',
-                'items.image_path']);
+                'items.image_path', 'items.role', 'phrase_categories.slug as phrase_category']);
 
         $data = $rows->map(fn ($r) => array_filter([
             'id' => $r->public_id,
@@ -43,6 +46,8 @@ class ItemController extends Controller
             'pl' => $r->plural,
             'p' => $r->verb_pattern,
             'img' => $r->image_path ? $images->url($r->image_path) : null,
+            'pc' => $r->phrase_category,
+            'r' => $r->role ? WordRole::from($r->role)->getLabel() : null,
         ], fn ($v) => $v !== null));
 
         return response()->json(['data' => $data], options: JSON_UNESCAPED_UNICODE);

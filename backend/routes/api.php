@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BookChapterController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\ItemController;
 use App\Http\Controllers\Api\V1\LessonController;
@@ -16,9 +17,11 @@ use Illuminate\Support\Facades\Route;
 // Contract: docs/architecture/API.md. Stages 1–6 (ARCHITECTURE.md §16).
 Route::prefix('v1')->group(function () {
     // Public content
-    Route::middleware('cache.headers:public;max_age=3600;etag')->group(function () {
+    // Revalidated on every load (ETag), so a publish in the panel shows at once (D-50).
+    Route::middleware('cache.headers:public;no_cache;etag')->group(function () {
         Route::get('catalog', CatalogController::class);
         Route::get('items', ItemController::class);
+        Route::get('books/{book}/chapters/{number}', BookChapterController::class)->whereNumber('number');
     });
     Route::get('lessons/{lesson}', [LessonController::class, 'show']);
     Route::get('lessons/{lesson}/sections', [LessonController::class, 'sections']);

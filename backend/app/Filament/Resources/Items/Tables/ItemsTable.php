@@ -24,15 +24,17 @@ class ItemsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('lesson.level'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('lesson.level', 'phraseCategory'))
             ->columns([
                 TextColumn::make('public_id')->label('شناسه')->searchable()->toggleable(isToggledHiddenByDefault: true),
                 ...self::columns(),
+                TextColumn::make('phraseCategory.title')->label('گروه عبارت')->toggleable(),
                 TextColumn::make('lesson.title')
                     ->label('درس')
                     ->formatStateUsing(fn ($state, $record) => ContentLabels::lesson($record->lesson)),
             ])
             ->filters([
+                SelectFilter::make('phrase_category_id')->label('گروه عبارت')->relationship('phraseCategory', 'title')->preload(),
                 SelectFilter::make('kind')->label('نوع')->options(ContentLabels::itemKinds()),
                 SelectFilter::make('level')
                     ->label('سطح')

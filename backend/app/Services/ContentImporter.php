@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ContentStatus;
 use App\Enums\ImportMode;
 use App\Enums\LessonStep;
+use App\Enums\WordRole;
 use App\Models\Item;
 use App\Models\LessonSection;
 use App\Support\FrontendContent;
@@ -39,6 +40,9 @@ class ContentImporter
         $meta = $this->read($dir, 'meta.json');
         $items = $this->read($dir, 'items.json');
         $topics = $this->read($dir, 'topics.json');
+        $categories = $this->read($dir, 'categories.json');
+        $phraseMap = $this->read($dir, 'phrase-cats.json');
+        $roles = $this->read($dir, 'word-roles.json');
         $bodies = [];
         foreach ($meta['levels'] as $level) {
             $bodies[$level['l']] = $this->read($dir, "lessons/l{$level['l']}.json");
@@ -48,7 +52,9 @@ class ContentImporter
             'levels' => $this->levels($meta['levels']),
             'lessons' => $this->lessons($meta['levels']),
             'sections' => $this->sections($bodies),
-            'items' => $this->items($items),
+            'phrase_categories' => $this->phraseCategories($categories['phraseCats']),
+            'grammar_categories' => $this->grammarCategories($categories['grammarCats']),
+            'items' => $this->items($items, $phraseMap, $roles),
             'topics' => $this->topics($topics),
             ...$this->mode === ImportMode::Sync ? [
                 'sections_hidden' => $this->hideMissingSections($bodies),
@@ -109,15 +115,37 @@ class ContentImporter
         return $this->write('lesson_sections', $rows, ['lesson_id', 'position'], ['type', 'title', 'grammar_cat', 'body']);
     }
 
-    private function items(array $items): int
+    private function phraseCategories(array $cats): int
+    {
+        $rows = array_map(fn ($c, $i) => ['slug' => $c['slug'], 'title' => $c['t'], 'position' => $i + 1], $cats, array_keys($cats));
+
+        return $this->write('phrase_categories', $rows, ['slug'], ['title', 'position']);
+    }
+
+    /** The list index is the grammar_cat value lesson sections hold. */
+    private function grammarCategories(array $titles): int
+    {
+        $rows = array_map(fn ($t, $i) => ['number' => $i, 'title' => $t, 'position' => $i + 1], $titles, array_keys($titles));
+
+        return $this->write('grammar_categories', $rows, ['number'], ['title', 'position']);
+    }
+
+    /**
+     * @param  array<string, string>  $phraseMap  item id => phrase category slug
+     * @param  array<string, string>  $roles  item id => role label («اسم», «حرف», «فعل»)
+     */
+    private function items(array $items, array $phraseMap, array $roles): int
     {
         $lessonIds = $this->lessonIds();
+        $phraseIds = DB::table('phrase_categories')->pluck('id', 'slug');
         $rows = [];
         foreach ($items as $rank => $d) {
             $item = FrontendContent::item($d);
             $rows[] = [
                 'public_id' => $d['id'],
                 'lesson_id' => $lessonIds[$d['l'].'-'.$d['h']] ?? throw new RuntimeException("Item {$d['id']}: unknown lesson"),
+                'phrase_category_id' => isset($phraseMap[$d['id']]) ? $phraseIds[$phraseMap[$d['id']]] ?? null : null,
+                'role' => isset($roles[$d['id']]) ? WordRole::fromLabel($roles[$d['id']])?->value : null,
                 ...$item,
                 'examples' => $item['examples'] === null ? null : json_encode($item['examples'], JSON_UNESCAPED_UNICODE),
                 'rank' => $rank + 1,
@@ -125,7 +153,7 @@ class ContentImporter
             ];
         }
 
-        $text = ['kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'rank'];
+        $text = ['phrase_category_id', 'role', 'kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'rank'];
 
         // Sync also moves a word to the lesson and place the files give it.
         return $this->write('items', $rows, ['public_id'], $this->mode === ImportMode::Sync ? [...$text, 'lesson_id', 'position'] : $text);

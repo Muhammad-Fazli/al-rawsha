@@ -3,9 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Book;
+use App\Models\Character;
+use App\Models\GrammarCategory;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\Level;
+use App\Models\PhraseCategory;
+use App\Models\Shelf;
 use App\Models\Topic;
 use Illuminate\Http\JsonResponse;
 
@@ -55,6 +60,50 @@ class CatalogController extends Controller
             'lessons' => $t->lessons->map(fn ($ls) => $keys[$ls->id] ?? null)->filter()->values(),
         ]);
 
-        return response()->json(['data' => ['levels' => $data, 'topics' => $topics]], options: JSON_UNESCAPED_UNICODE);
+        return response()->json(['data' => [
+            'levels' => $data,
+            'topics' => $topics,
+            ...$this->groups(),
+            ...$this->reading(),
+        ]], options: JSON_UNESCAPED_UNICODE);
+    }
+
+    /** Phrase and grammar groups, in display order (D-50). */
+    private function groups(): array
+    {
+        return [
+            'phrase_categories' => PhraseCategory::query()->published()->orderBy('position')->get(['slug', 'title']),
+            'grammar_categories' => GrammarCategory::query()->published()->orderBy('position')->get(['number', 'title']),
+        ];
+    }
+
+    /** Characters, shelves and books with their chapter titles; chapter bodies load on demand (D-50). */
+    private function reading(): array
+    {
+        $characters = Character::query()->published()->orderBy('position')->get()->mapWithKeys(fn (Character $c) => [$c->slug => [
+            'name' => $c->name,
+            'name_is_arabic' => $c->name_is_arabic,
+            'look' => $c->look,
+            'photo' => $c->photo,
+            'photo_position' => $c->photo_position,
+        ]]);
+        $books = Book::query()->published()->orderBy('position')
+            ->with(['shelf:id,slug', 'chapters' => fn ($q) => $q->published()->select('id', 'book_id', 'number', 'title', 'title_fa')])
+            ->get()->map(fn (Book $b) => [
+                'slug' => $b->slug,
+                'shelf' => $b->shelf->slug,
+                'title' => $b->title,
+                'title_fa' => $b->title_fa,
+                'blurb' => $b->blurb,
+                'cover' => $b->cover,
+                'people' => $b->people,
+                'chapters' => $b->chapters->map->only('number', 'title', 'title_fa')->values(),
+            ]);
+
+        return [
+            'characters' => $characters,
+            'shelves' => Shelf::query()->published()->orderBy('position')->get(['slug', 'title', 'subtitle']),
+            'books' => $books,
+        ];
     }
 }

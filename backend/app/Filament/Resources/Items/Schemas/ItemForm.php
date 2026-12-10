@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Items\Schemas;
 
+use App\Enums\WordRole;
 use App\Filament\Support\ContentLabels;
 use App\Models\Lesson;
 use App\Services\Content\CardImageStore;
@@ -10,6 +11,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -27,7 +29,9 @@ class ItemForm
                     ->searchable()
                     ->preload()
                     ->required(),
-                self::kind(),
+                self::kind()->live(),
+                Select::make('phrase_category_id')->label('گروه عبارت')->relationship('phraseCategory', 'title')->preload()->visible(fn (Get $get) => in_array($get('kind'), ['idiom', 'sentence'], true)),
+                Select::make('role')->label('نقش دستوری')->options(WordRole::class)->visible(fn (Get $get) => $get('kind') === 'word'),
                 ...self::textFields(),
                 self::verbPattern(),
                 FileUpload::make('image_path')

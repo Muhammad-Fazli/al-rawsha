@@ -2,10 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\Book;
+use App\Models\BookChapter;
+use App\Models\Character;
+use App\Models\GrammarCategory;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\LessonSection;
 use App\Models\Level;
+use App\Models\PhraseCategory;
+use App\Models\Shelf;
 use App\Models\Topic;
 use App\Services\Content\ImageEnhancer;
 use App\Services\Content\PassThroughImageEnhancer;
@@ -33,6 +39,12 @@ class AppServiceProvider extends ServiceProvider
             'lesson_section' => LessonSection::class,
             'item' => Item::class,
             'topic' => Topic::class,
+            'phrase_category' => PhraseCategory::class,
+            'grammar_category' => GrammarCategory::class,
+            'character' => Character::class,
+            'shelf' => Shelf::class,
+            'book' => Book::class,
+            'book_chapter' => BookChapter::class,
         ]);
 
         // Sending login codes (G2-06): per number and per IP, all values from config/otp.php.

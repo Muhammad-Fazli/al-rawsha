@@ -8,6 +8,7 @@ use App\Filament\Resources\Topics\Pages\CreateTopic;
 use App\Filament\Resources\Topics\Pages\EditTopic;
 use App\Filament\Resources\Topics\Pages\ListTopics;
 use App\Filament\Resources\Topics\Pages\ViewTopic;
+use App\Filament\Resources\Topics\RelationManagers\LessonsRelationManager;
 use App\Filament\Resources\Topics\Schemas\TopicForm;
 use App\Filament\Resources\Topics\Tables\TopicsTable;
 use App\Models\Topic;
@@ -43,6 +44,7 @@ class TopicResource extends ContentResource
     public static function getRelations(): array
     {
         return [
+            LessonsRelationManager::class,
             RevisionsRelationManager::class,
         ];
     }

@@ -11,7 +11,7 @@ use InvalidArgumentException;
  */
 final class FrontendContent
 {
-    private const SECTION_TYPES = ['d' => 'dialogue', 'g' => 'grammar', 'p' => 'passage'];
+    public const SECTION_TYPES = ['d' => 'dialogue', 'g' => 'grammar', 'p' => 'passage'];
 
     /**
      * @param  array<string, mixed>  $d  {a, m, s, e?, pl?, p?}

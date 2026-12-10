@@ -1,3 +1,4 @@
+import categories from '../data/categories.json';
 /** Lesson titles can be Lebanese (level 1): those get lang="ar" so they render in Tajrid. */
 export const titleLang = (t) => (/[ً-ْةيك]/.test(t) && !/[یکگچپژ]/.test(t) ? 'ar' : undefined);
 export const faNum = (n) => Number(n).toLocaleString('fa-IR');
@@ -35,7 +36,8 @@ export const LEVELS = {
   3: { name: 'پیشرفته', short: 'سطح ۳', tone: 'brand' },
 };
 
-export const GRAMMAR_CATS = ['ضمایر', 'زمان‌ها', 'افعال', 'اسامی و صفت‌ها', 'نکته‌های دیگر'];
+/** Grammar group names by grammar_cat number: bundled copy, replaced by the panel's list at start-up (lib/content.js). */
+export const GRAMMAR_CATS = [...categories.grammarCats];
 
 export function greeting(d = new Date()) {
   const h = d.getHours();

@@ -2,11 +2,14 @@ import { render } from 'preact';
 import { App } from './app.jsx';
 import { applyTheme } from './lib/theme.js';
 import { loadItems } from './lib/data.js';
+import { initContent } from './lib/content.js';
 import { refreshAccount } from './lib/auth.js';
 import './styles/app.css';
 
 applyTheme();
-render(<App />, document.getElementById('app'));
+// The panel's published content first (bundled copy if the API is slow or offline), then the app.
+const mount = () => render(<App />, document.getElementById('app'));
+initContent(mount).then(mount);
 
 // Is the server session still alive? (no-op without a backend)
 refreshAccount();
