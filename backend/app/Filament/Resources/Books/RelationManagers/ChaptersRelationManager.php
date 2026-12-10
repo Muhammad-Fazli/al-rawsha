@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
@@ -35,6 +36,10 @@ class ChaptersRelationManager extends RelationManager
             ->components([
                 TextInput::make('title')->label('عنوان')->required()->maxLength(150),
                 TextInput::make('title_fa')->label('عنوان فارسی')->maxLength(150),
+                Repeater::make('paragraphs')->label('متن (بند‌ها)')->columns(2)->schema([
+                    Textarea::make('ar')->label('عربی')->required()->rows(3)->extraInputAttributes(['dir' => 'rtl']),
+                    Textarea::make('fa')->label('فارسی')->required()->rows(3),
+                ])->addActionLabel('افزودن بند'),
                 Repeater::make('answers')->label('پاسخ‌ها')->columns(3)->schema([
                     Select::make('who')->label('گوینده')->required()
                         ->options(fn () => Character::orderBy('position')->pluck('name', 'slug')->all()),

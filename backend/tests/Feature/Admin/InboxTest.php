@@ -11,6 +11,8 @@ use App\Models\InboxEntry;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\LessonSection;
+use App\Models\PhraseCategory;
+use App\Models\Shelf;
 use App\Models\User;
 use App\Services\Content\ContentPublisher;
 use App\Services\Inbox\InboxService;
@@ -74,7 +76,7 @@ class InboxTest extends TestCase
         $this->assertRefused('فایل items.new.json با manifest نمی‌خواند (ناقص یا دست‌کاری‌شده).',
             fn () => $this->inbox->importBotExport($this->zip(tamper: true), 'x.zip', $this->admin));
         $this->assertRefused('نسخه‌ی فایل خروجی ربات پشتیبانی نمی‌شود.',
-            fn () => $this->inbox->importBotExport($this->zip(schema: 2), 'x.zip', $this->admin));
+            fn () => $this->inbox->importBotExport($this->zip(schema: 9), 'x.zip', $this->admin));
         $this->assertRefused('ساختار فایل خروجی ربات درست نیست.',
             fn () => $this->inbox->importBotExport($this->zip(items: [['id' => 'broken']]), 'x.zip', $this->admin));
 
@@ -180,6 +182,76 @@ class InboxTest extends TestCase
         $this->inbox->reject($entry, $this->admin);
         $this->assertFalse($this->admin->can('review', $entry->refresh()));
         $this->assertFalse($this->admin->can('delete', $entry));
+    }
+
+    public function test_v2_exports_bring_chapters_and_phrase_groups(): void
+    {
+        $items = [['id' => '103new', 'a' => 'يلا', 'm' => 'بزن بریم', 's' => 'idiom', 'l' => 1, 'h' => 2, 'pc' => 'greet']];
+        $batch = $this->inbox->importBotExport($this->zip(items: $items, schema: 2), 'v2.zip', $this->admin);
+
+        $this->assertSame(7, $batch->counts['added']);
+        $story = $this->entry('U-STORY');
+        $this->assertSame(InboxEntryKind::Chapter, $story->kind);
+        $this->assertNull($story->payload['book']);
+        $this->assertSame('b1', $this->entry('U-CHAPTER')->payload['book']);
+        $this->assertSame('greet', $this->entry('item-103new')->payload['phrase_category']);
+    }
+
+    public function test_v1_exports_still_import_without_chapters(): void
+    {
+        $batch = $this->inbox->importBotExport($this->zip(schema: 1), 'v1.zip', $this->admin);
+
+        $this->assertSame(5, $batch->counts['added']);
+        $this->assertSame(0, InboxEntry::where('kind', InboxEntryKind::Chapter->value)->count());
+    }
+
+    public function test_approving_a_new_story_creates_a_draft_book_and_chapter(): void
+    {
+        $this->inbox->importBotExport($this->zip(schema: 2), 'v2.zip', $this->admin);
+
+        $chapter = $this->inbox->approve($this->entry('U-STORY'), $this->admin, ['title_fa' => 'فصل یکم']);
+
+        $book = $chapter->book;
+        $this->assertSame(ContentStatus::Draft, $book->status);
+        $this->assertSame('قصة جديدة', $book->title);
+        $this->assertSame(Shelf::where('slug', 'books')->value('id'), $book->shelf_id);
+        $this->assertSame([], $book->people);
+        $this->assertSame(config('admin.inbox.new_book_cover'), $book->cover);
+        $this->assertSame(ContentStatus::Draft, $chapter->status);
+        $this->assertSame(1, $chapter->number);
+        $this->assertSame('فصل یکم', $chapter->title_fa);
+        $this->assertSame('في بيت صغير', $chapter->paragraphs[1]['ar']);
+        $this->assertSame(ReviewStatus::Approved, $this->entry('U-STORY')->status);
+
+        $existing = $this->inbox->approve($this->entry('U-CHAPTER'), $this->admin);
+        $this->assertSame('b1', $existing->book->slug);
+        $this->assertSame(3, $existing->number); // b1 has chapters 1 and 2
+    }
+
+    public function test_the_phrase_group_maps_to_its_id_on_approval(): void
+    {
+        $items = [['id' => '103new', 'a' => 'يلا', 'm' => 'بزن بریم', 's' => 'idiom', 'l' => 1, 'h' => 2, 'pc' => 'greet']];
+        $this->inbox->importBotExport($this->zip(items: $items, schema: 2), 'v2.zip', $this->admin);
+
+        $item = $this->inbox->approve($this->entry('item-103new'), $this->admin);
+        $this->assertSame('greet', $item->phraseCategory->slug);
+
+        $other = PhraseCategory::where('slug', 'other')->value('id');
+        $second = [['id' => '104new', 'a' => 'شو', 'm' => 'چه', 's' => 'idiom', 'l' => 1, 'h' => 2, 'pc' => 'greet']];
+        $this->inbox->importBotExport($this->zip(items: $second, schema: 2, note: 'b'), 'v2b.zip', $this->admin);
+        $changed = $this->inbox->approve($this->entry('item-104new'), $this->admin, ['phrase_category_id' => $other]);
+        $this->assertSame($other, $changed->phrase_category_id);
+    }
+
+    public function test_unknown_shelves_books_and_phrase_groups_refuse_the_file(): void
+    {
+        $chapter = fn (array $over) => [['uid' => 'X', 'shelf' => 'books', 'book' => null, 'book_title' => 'ك', 'book_title_fa' => 'ک', 'title' => 'ع', 'title_fa' => '', 'paragraphs' => [['ar' => 'ا', 'fa' => 'ب']], ...$over]];
+        $badItem = [['id' => '105', 'a' => 'ا', 'm' => 'ب', 's' => 'idiom', 'l' => 1, 'h' => 2, 'pc' => 'nope']];
+
+        $this->assertRefused('قفسه‌ی «nope» وجود ندارد.', fn () => $this->inbox->importBotExport($this->zip(schema: 2, chapters: $chapter(['shelf' => 'nope'])), 'x.zip', $this->admin));
+        $this->assertRefused('کتاب «nope» وجود ندارد.', fn () => $this->inbox->importBotExport($this->zip(schema: 2, chapters: $chapter(['book' => 'nope'])), 'y.zip', $this->admin));
+        $this->assertRefused('گروه عبارت «nope» وجود ندارد.', fn () => $this->inbox->importBotExport($this->zip(items: $badItem, schema: 2), 'z.zip', $this->admin));
+        $this->assertSame(0, InboxEntry::count());
     }
 
     private function entry(string $uid): InboxEntry

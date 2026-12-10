@@ -4,7 +4,10 @@ namespace App\Services\Inbox;
 
 use App\Enums\InboxEntryKind;
 use App\Exceptions\RuleViolation;
+use App\Models\Book;
 use App\Models\Item;
+use App\Models\PhraseCategory;
+use App\Models\Shelf;
 use App\Support\FrontendContent;
 use ErrorException;
 use Illuminate\Support\Collection;
@@ -30,6 +33,8 @@ final class BotExportReader
 
     private const MANIFEST = 'manifest.json';
 
+    private const CHAPTERS = 'chapters.new.json'; // since schema 2
+
     private const DATA_FILES = ['items.new.json', 'sections.new.json', 'kb_entries.json', 'needs_assignment.json', 'duplicates.json'];
 
     /** Merge requests are the only duplicates that become entries; "kept_separate" ones are already new words. */
@@ -50,6 +55,7 @@ final class BotExportReader
                 ...$this->sections($files['sections.new.json'], $kb),
                 ...$this->merges($files['duplicates.json']),
                 ...$this->unassigned($files['needs_assignment.json']),
+                ...$this->chapters($files[self::CHAPTERS] ?? []),
             ];
         } catch (ErrorException|TypeError) { // a missing key or a value of the wrong type
             $this->refuse('ساختار فایل خروجی ربات درست نیست.');
@@ -69,7 +75,7 @@ final class BotExportReader
             InboxEntryKind::Item,
             "{$d['l']}-{$d['h']}",
             $similar[$d['id']] ?? null,
-            ['public_id' => $d['id'], ...$this->item($d)],
+            ['public_id' => $d['id'], ...$this->item($d), ...$this->phraseCategory($d)],
         ), $items);
     }
 
@@ -122,8 +128,55 @@ final class BotExportReader
                 ...$this->sectionText($e),
             ]))
             : new InboxCandidate($this->key($e['uid']), InboxEntryKind::Item, null, null, [
-                'public_id' => null, ...$this->item(['s' => $e['kind'], ...$e]),
+                'public_id' => null, ...$this->item(['s' => $e['kind'], ...$e]), ...$this->phraseCategory($e),
             ]), $entries);
+    }
+
+    /** @return list<InboxCandidate> */
+    private function chapters(array $chapters): array
+    {
+        $shelves = Shelf::pluck('slug')->flip();
+        $books = Book::pluck('slug')->flip();
+
+        return array_map(function (array $c) use ($shelves, $books) {
+            if (! isset($shelves[$c['shelf']])) {
+                $this->refuse("قفسه‌ی «{$c['shelf']}» وجود ندارد.");
+            }
+            if ($c['book'] !== null && ! isset($books[$c['book']])) {
+                $this->refuse("کتاب «{$c['book']}» وجود ندارد.");
+            }
+            if ($c['book'] === null && blank($c['book_title'])) {
+                $this->refuse('داستان تازه عنوان کتاب ندارد.');
+            }
+            $paragraphs = array_map(fn (array $p) => ['ar' => (string) $p['ar'], 'fa' => (string) $p['fa']], $c['paragraphs']);
+            if (blank($c['title']) || $paragraphs === []) {
+                $this->refuse('یکی از فصل‌ها عنوان یا متن ندارد.');
+            }
+
+            return new InboxCandidate($this->key($c['uid']), InboxEntryKind::Chapter, null, null, [
+                'shelf' => $c['shelf'],
+                'book' => $c['book'],
+                'book_title' => $c['book_title'] ?? null,
+                'book_title_fa' => $c['book_title_fa'] ?? null,
+                'title' => $c['title'],
+                'title_fa' => $c['title_fa'] ?? '',
+                'paragraphs' => $paragraphs,
+            ]);
+        }, $chapters);
+    }
+
+    /** The phrase group ("pc" slug, schema 2) of a word; an unknown slug refuses the file. */
+    private function phraseCategory(array $d): array
+    {
+        $slug = $d['pc'] ?? null;
+        if (blank($slug)) {
+            return [];
+        }
+        if (! PhraseCategory::where('slug', $slug)->exists()) {
+            $this->refuse("گروه عبارت «{$slug}» وجود ندارد.");
+        }
+
+        return ['phrase_category' => $slug];
     }
 
     /** The body fields of a section kind, from an unassigned entry's text. */
@@ -179,11 +232,13 @@ final class BotExportReader
 
         try {
             $manifest = $this->json($zip, self::MANIFEST);
-            if (($manifest['schema_version'] ?? null) !== config('admin.inbox.bot_schema_version')) {
+            $version = $manifest['schema_version'] ?? null;
+            if (! in_array($version, config('admin.inbox.bot_schema_versions'), true)) {
                 $this->refuse('نسخه‌ی فایل خروجی ربات پشتیبانی نمی‌شود.');
             }
+            $names = $version >= config('admin.inbox.chapters_since_version') ? [...self::DATA_FILES, self::CHAPTERS] : self::DATA_FILES;
 
-            return collect(self::DATA_FILES)->mapWithKeys(function (string $name) use ($zip, $manifest) {
+            return collect($names)->mapWithKeys(function (string $name) use ($zip, $manifest) {
                 $raw = $this->raw($zip, $name);
                 if (! hash_equals((string) ($manifest['checksums'][$name] ?? ''), hash('sha256', $raw))) {
                     $this->refuse("فایل {$name} با manifest نمی‌خواند (ناقص یا دست‌کاری‌شده).");

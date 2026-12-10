@@ -5,16 +5,21 @@ namespace App\Services\Inbox;
 use App\Enums\InboxEntryKind;
 use App\Enums\ReviewStatus;
 use App\Exceptions\RuleViolation;
+use App\Models\Book;
+use App\Models\BookChapter;
 use App\Models\InboxBatch;
 use App\Models\InboxEntry;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\LessonSection;
+use App\Models\PhraseCategory;
+use App\Models\Shelf;
 use App\Models\User;
 use App\Services\Content\ContentPublisher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * The content inbox (D-48): imports entries in batches and resolves them one by one.
@@ -28,9 +33,10 @@ class InboxService
 {
     /** @var array<string, list<string>> values the admin may set on approval, per entry kind */
     private const APPROVABLE = [
-        'item' => ['lesson_id', 'kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern'],
+        'item' => ['lesson_id', 'phrase_category_id', 'kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern'],
         'section' => ['lesson_id', 'title', 'grammar_cat', 'body'],
         'merge' => ['meaning', 'examples', 'plural', 'verb_pattern'],
+        'chapter' => ['title', 'title_fa', 'paragraphs'],
     ];
 
     public function __construct(
@@ -96,7 +102,12 @@ class InboxService
     public function approvalValues(InboxEntry $entry): array
     {
         if ($entry->kind !== InboxEntryKind::Merge) {
-            return Arr::only(['lesson_id' => $entry->lesson_id, ...$entry->payload], self::APPROVABLE[$entry->kind->value]);
+            $own = ['lesson_id' => $entry->lesson_id, ...$entry->payload];
+            if (isset($own['phrase_category'])) {
+                $own['phrase_category_id'] = PhraseCategory::where('slug', $own['phrase_category'])->value('id');
+            }
+
+            return Arr::only($own, self::APPROVABLE[$entry->kind->value]);
         }
 
         $current = $this->publisher->formData($this->mergeTarget($entry));
@@ -115,7 +126,7 @@ class InboxService
      * entry's own; a word or section needs a lesson.
      *
      * @param  array<string, mixed>  $values
-     * @return Item|LessonSection what was created or changed
+     * @return Item|LessonSection|BookChapter what was created or changed
      */
     public function approve(InboxEntry $entry, User $admin, array $values = []): Model
     {
@@ -135,6 +146,7 @@ class InboxService
                     $admin,
                     ['lesson_id' => $this->lessonId($values)],
                 ),
+                InboxEntryKind::Chapter => $this->createChapter($entry, $values, $admin),
                 InboxEntryKind::Merge => $this->publisher->save($this->mergeTarget($entry), $values, $admin),
             };
 
@@ -142,6 +154,35 @@ class InboxService
 
             return $result;
         });
+    }
+
+    /** A chapter of an existing book, or of a new draft book on the shelf (a new story); both as drafts. */
+    private function createChapter(InboxEntry $entry, array $values, User $admin): BookChapter
+    {
+        $payload = $entry->payload;
+        $book = $payload['book'] === null ? null : Book::where('slug', $payload['book'])->first()
+            ?? throw new RuleViolation('کتابِ این فصل دیگر وجود ندارد.');
+
+        if ($book === null) {
+            $shelf = Shelf::where('slug', $payload['shelf'])->first() ?? throw new RuleViolation('قفسه‌ی این داستان دیگر وجود ندارد.');
+            $book = $this->publisher->create(Book::class, [
+                'title' => $payload['book_title'],
+                'title_fa' => $payload['book_title_fa'] ?? '',
+                'cover' => config('admin.inbox.new_book_cover'),
+                'people' => [],
+            ], $admin, ['slug' => $this->bookSlug(), 'shelf_id' => $shelf->id]);
+        }
+
+        return $this->publisher->create(BookChapter::class, $values, $admin, ['book_id' => $book->id]);
+    }
+
+    private function bookSlug(): string
+    {
+        do {
+            $slug = 'story-'.Str::lower(Str::random(8));
+        } while (Book::where('slug', $slug)->exists());
+
+        return $slug;
     }
 
     public function reject(InboxEntry $entry, User $admin, ?string $note = null): void

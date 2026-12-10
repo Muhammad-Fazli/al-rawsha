@@ -58,7 +58,7 @@ class InboxEntriesTable
                 Filter::make('no_lesson')
                     ->label(InboxPresenter::NO_LESSON)
                     ->toggle()
-                    ->query(fn (Builder $query) => $query->whereNull('lesson_id')->where('kind', '!=', InboxEntryKind::Merge)),
+                    ->query(fn (Builder $query) => $query->whereNull('lesson_id')->whereNotIn('kind', [InboxEntryKind::Merge->value, InboxEntryKind::Chapter->value])),
             ])
             ->defaultSort('id')
             ->recordActions([ViewAction::make(), InboxActions::approve(), InboxActions::reject()]);

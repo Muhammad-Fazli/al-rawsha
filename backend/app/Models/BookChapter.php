@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** One chapter of a book: the question, the people's answers, its words and its quiz (D-50). */
-#[Fillable(['book_id', 'number', 'title', 'title_fa', 'answers', 'words', 'quiz'])]
+#[Fillable(['book_id', 'number', 'title', 'title_fa', 'answers', 'words', 'quiz', 'paragraphs'])]
 class BookChapter extends Model
 {
     use Publishable;
@@ -24,7 +24,7 @@ class BookChapter extends Model
 
     protected function casts(): array
     {
-        return ['answers' => 'array', 'words' => 'array', 'quiz' => 'array'];
+        return ['answers' => 'array', 'words' => 'array', 'quiz' => 'array', 'paragraphs' => 'array'];
     }
 
     public function book(): BelongsTo

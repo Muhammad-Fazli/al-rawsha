@@ -45,6 +45,9 @@ class AppContentTest extends TestCase
         $this->assertSame('حرف', $items['101abc']['r']);
 
         $this->getJson('/api/v1/books/b1/chapters/1')->assertOk()->assertJsonPath('data.answers.0.who', 'rana');
+        $this->getJson('/api/v1/books/b1/chapters/1')->assertJsonPath('data.paragraphs', []);
+        BookChapter::where('number', 1)->update(['paragraphs' => [['ar' => 'ا', 'fa' => 'ب']]]);
+        $this->getJson('/api/v1/books/b1/chapters/1')->assertJsonPath('data.paragraphs.0.fa', 'ب');
         BookChapter::where('number', 1)->update(['status' => ContentStatus::Draft]);
         $this->getJson('/api/v1/books/b1/chapters/1')->assertNotFound();
     }

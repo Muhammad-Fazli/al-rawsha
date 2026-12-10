@@ -17,7 +17,7 @@ trait BuildsBotExport
         array_map('unlink', array_filter($this->botExports, 'is_file'));
     }
 
-    protected function zip(?array $items = null, int $schema = 1, bool $tamper = false, string $note = ''): string
+    protected function zip(?array $items = null, int $schema = 1, bool $tamper = false, string $note = '', ?array $chapters = null): string
     {
         $items ??= [['id' => '102new', 'a' => 'بيت', 'm' => 'خانه', 's' => 'word', 'l' => 1, 'h' => 2, 'e' => ['بيتي كبير'], 'pl' => 'بيوت']];
         $files = [
@@ -39,6 +39,14 @@ trait BuildsBotExport
                 ['action' => 'kept_separate', 'existing' => ['id' => '101abc', 'a' => 'مرحبا'], 'bot' => ['uid' => 'U-WORD', 'a' => 'بيت'], 'new_id' => '102new', 'suggested_additions' => []],
             ],
         ];
+        if ($schema >= 2) { // schema 2 adds chapters.new.json
+            $files['chapters.new.json'] = $chapters ?? [
+                ['uid' => 'U-STORY', 'shelf' => 'books', 'book' => null, 'book_title' => 'قصة جديدة', 'book_title_fa' => 'داستان تازه',
+                    'title' => 'الفصل الأول', 'title_fa' => 'فصل اول', 'paragraphs' => [['ar' => 'كان يا ما كان', 'fa' => 'یکی بود یکی نبود'], ['ar' => 'في بيت صغير', 'fa' => 'در خانه‌ای کوچک']]],
+                ['uid' => 'U-CHAPTER', 'shelf' => 'books', 'book' => 'b1', 'book_title' => null, 'book_title_fa' => null,
+                    'title' => 'فصل جديد', 'title_fa' => 'فصل تازه', 'paragraphs' => [['ar' => 'مرحبا', 'fa' => 'سلام']]],
+            ];
+        }
         $raw = array_map(fn ($data) => json_encode($data, JSON_UNESCAPED_UNICODE), $files);
         $manifest = ['schema_version' => $schema, 'note' => $note, 'checksums' => array_map(fn (string $json) => hash('sha256', $json), $raw)];
         if ($tamper) {

@@ -26,6 +26,7 @@ const shuffle = (a) => {
 
 function TextTab({ ch }) {
   const [showFa, setShowFa] = useState(true);
+  const paragraphs = ch.paragraphs || [];
   return (
     <>
       <div class="mb-3 flex justify-end">
@@ -38,8 +39,18 @@ function TextTab({ ch }) {
           <Languages size={16} aria-hidden="true" /> ترجمه‌ی فارسی
         </button>
       </div>
+      {paragraphs.length > 0 && (
+        <article class={cx(CARD, 'mb-4 space-y-4 p-4')}>
+          {paragraphs.map((p, i) => (
+            <div key={i}>
+              <p lang="ar" dir="rtl" class="text-ar leading-loose">{p.ar}</p>
+              {showFa && <p class="mt-1 text-body leading-relaxed text-muted">{p.fa}</p>}
+            </div>
+          ))}
+        </article>
+      )}
       <div class="space-y-4">
-        {ch.answers.map((a) => (
+        {(ch.answers || []).map((a) => (
           <article key={a.who} class={cx(CARD, 'p-4')}>
             <header class="mb-2 flex items-center gap-3">
               <CastAvatar id={a.who} size="size-10" />

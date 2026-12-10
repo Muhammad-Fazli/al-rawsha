@@ -3,11 +3,15 @@
 namespace App\Filament\Support;
 
 use App\Enums\InboxEntryKind;
+use App\Filament\Resources\Books\BookResource;
 use App\Filament\Resources\Items\ItemResource;
 use App\Filament\Resources\Lessons\LessonResource;
+use App\Models\BookChapter;
+use App\Models\GrammarCategory;
 use App\Models\InboxEntry;
 use App\Models\Item;
 use App\Models\LessonSection;
+use App\Models\PhraseCategory;
 use App\Services\Content\ContentPublisher;
 use App\Support\GrammarHtml;
 use Illuminate\Database\Eloquent\Model;
@@ -24,9 +28,10 @@ final class InboxPresenter
 
     /** The payload fields shown per kind; a merge shows the bot's additions. */
     private const FIELDS = [
-        'item' => ['kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern'],
+        'item' => ['kind', 'arabic', 'phrase_category', 'meaning', 'examples', 'plural', 'verb_pattern'],
         'section' => ['type', 'title', 'grammar_cat', 'body'],
         'merge' => ['meaning', 'examples', 'plural', 'verb_pattern'],
+        'chapter' => ['shelf', 'book', 'book_title', 'book_title_fa', 'title', 'title_fa', 'paragraphs'],
     ];
 
     private const FIELD_LABELS = [
@@ -40,6 +45,13 @@ final class InboxPresenter
         'title' => 'عنوان',
         'grammar_cat' => 'دسته‌ی گرامر',
         'body' => 'متن',
+        'phrase_category' => 'گروه عبارت',
+        'shelf' => 'قفسه',
+        'book' => 'کتاب (خالی: داستان تازه)',
+        'book_title' => 'عنوان کتاب تازه',
+        'book_title_fa' => 'عنوان فارسی کتاب تازه',
+        'title_fa' => 'عنوان فارسی',
+        'paragraphs' => 'متن (بندها)',
     ];
 
     private const COUNT_LABELS = [
@@ -62,7 +74,7 @@ final class InboxPresenter
         return match ($entry->kind) {
             InboxEntryKind::Item => $entry->payload['arabic'],
             InboxEntryKind::Merge => $entry->item?->arabic ?? '—',
-            InboxEntryKind::Section => $entry->payload['title'],
+            InboxEntryKind::Section, InboxEntryKind::Chapter => $entry->payload['title'],
         };
     }
 
@@ -78,6 +90,7 @@ final class InboxPresenter
         $text = match ($entry->kind) {
             InboxEntryKind::Item => $payload['meaning'],
             InboxEntryKind::Merge => $payload['meaning_alternative'] ?? null,
+            InboxEntryKind::Chapter => Arr::get($payload, 'paragraphs.0.fa'),
             InboxEntryKind::Section => match ($payload['type']) {
                 'dialogue' => Arr::get($payload, 'body.lines.0.fa'),
                 'passage' => Arr::get($payload, 'body.fa'),
@@ -91,6 +104,10 @@ final class InboxPresenter
     /** The entry's lesson; a merge stays in its word's lesson. */
     public static function lesson(InboxEntry $entry): string
     {
+        if ($entry->kind === InboxEntryKind::Chapter) {
+            return '—';
+        }
+
         $lesson = $entry->kind === InboxEntryKind::Merge ? $entry->item?->lesson : $entry->lesson;
 
         return $lesson ? ContentLabels::lesson($lesson) : self::NO_LESSON;
@@ -99,7 +116,7 @@ final class InboxPresenter
     /** A new word or section without a lesson: the admin must pick one on approval. */
     public static function needsLesson(InboxEntry $entry): bool
     {
-        return $entry->kind !== InboxEntryKind::Merge && $entry->lesson_id === null;
+        return ! in_array($entry->kind, [InboxEntryKind::Merge, InboxEntryKind::Chapter], true) && $entry->lesson_id === null;
     }
 
     /** What the similar word column says, by kind. */
@@ -145,7 +162,7 @@ final class InboxPresenter
     {
         return match (true) {
             $result instanceof Item => $result->arabic,
-            $result instanceof LessonSection => $result->title,
+            $result instanceof LessonSection, $result instanceof BookChapter => $result->title,
             default => null,
         };
     }
@@ -156,6 +173,7 @@ final class InboxPresenter
         return match (true) {
             $result instanceof Item => ItemResource::getUrl('edit', ['record' => $result]),
             $result instanceof LessonSection => LessonResource::getUrl('edit', ['record' => $result->lesson_id]),
+            $result instanceof BookChapter => BookResource::getUrl('edit', ['record' => $result->book_id]),
             default => null,
         };
     }
@@ -183,6 +201,9 @@ final class InboxPresenter
         return match (true) {
             blank($value) => [],
             $field === 'kind' => ProposalPresenter::lines($field, ContentLabels::itemKinds()[$value] ?? $value),
+            $field === 'phrase_category' => ProposalPresenter::lines($field, PhraseCategory::where('slug', $value)->value('title') ?? $value),
+            $field === 'grammar_cat' => ProposalPresenter::lines($field, GrammarCategory::where('number', $value)->value('title') ?? $value),
+            $field === 'paragraphs' => collect($value)->flatMap(fn (array $p) => [['text' => $p['ar'], 'arabic' => true], ['text' => $p['fa'], 'arabic' => false]])->all(),
             $field === 'type' => ProposalPresenter::lines($field, ContentLabels::sectionTypes()[$value] ?? $value),
             // The payload is not cleaned by the model yet, so grammar HTML is cleaned for display.
             $field === 'body' && isset($value['html']) => [['text' => '', 'arabic' => false, 'html' => GrammarHtml::clean((string) $value['html'])]],

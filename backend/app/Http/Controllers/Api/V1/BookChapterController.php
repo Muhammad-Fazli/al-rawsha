@@ -21,6 +21,7 @@ class BookChapterController extends Controller
             'answers' => $chapter->answers ?? [],
             'words' => $chapter->words ?? [],
             'quiz' => $chapter->quiz ?? [],
+            'paragraphs' => $chapter->paragraphs ?? [],
         ]], options: JSON_UNESCAPED_UNICODE);
     }
 }

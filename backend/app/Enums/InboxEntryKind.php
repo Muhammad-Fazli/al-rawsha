@@ -13,6 +13,7 @@ enum InboxEntryKind: string implements HasLabel
     case Item = 'item';
     case Section = 'section';
     case Merge = 'merge';
+    case Chapter = 'chapter';
 
     public function getLabel(): string
     {
@@ -20,6 +21,7 @@ enum InboxEntryKind: string implements HasLabel
             self::Item => 'کلمه‌ی جدید',
             self::Section => 'بخش جدید درس',
             self::Merge => 'تکمیل کلمه‌ی موجود',
+            self::Chapter => 'فصل / داستان',
         };
     }
 }
