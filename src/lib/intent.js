@@ -12,7 +12,7 @@ export function onIntent(type, fn) {
 
 /** Remember `{ type, … }` plus the current page, then go to login. */
 export function requireLogin(intent) {
-  const path = location.hash.replace(/^#/, '') || '/';
+  const path = location.pathname + location.search || '/';
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ ...intent, path }));
   } catch {

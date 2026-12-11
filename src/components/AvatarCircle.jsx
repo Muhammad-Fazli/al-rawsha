@@ -24,7 +24,7 @@ export function Avatar({ a, photo, size = 'size-14' }) {
   return a.k === 'arch' ? (
     <ArchMark class={cx(size, 'rounded-full')} />
   ) : (
-    <img src={`./avatars/${a.k}.png`} alt="" width="56" height="56" class={cx(size, 'rounded-full bg-sunken')} />
+    <img src={`/avatars/${a.k}.png`} alt="" width="56" height="56" class={cx(size, 'rounded-full bg-sunken')} />
   );
 }
 

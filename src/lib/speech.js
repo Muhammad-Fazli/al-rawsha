@@ -34,7 +34,7 @@ if (synth) {
 }
 
 // --- recorded clips ---------------------------------------------------------------------------
-const base = import.meta.env.BASE_URL || './';
+const base = import.meta.env.BASE_URL || '/';
 let manifest = null; // normalised text → clip id (vowel marks and shadda stripped, so any vowelling of a word matches)
 const norm = (t) => t.replace(/[\u064B-\u0652\u0670]/g, '').trim();
 const clipOf = (t) => manifest?.[norm(t)];

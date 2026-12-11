@@ -1,7 +1,7 @@
 // Photos of Beirut / Lebanon used on wide screens (tablet & desktop).
 // All from Wikimedia Commons; the licences require crediting the photographer (see PhotoCredits).
 // Files live in public/images/beirut/ (resized copies).
-const src = (f) => `./images/beirut/${f}`;
+const src = (f) => `/images/beirut/${f}`;
 
 export const PHOTOS = {
   raouche: {

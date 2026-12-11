@@ -3,9 +3,9 @@ import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Relative base so the build works from any sub-folder (e.g. XAMPP htdocs/shami-fars/dist).
+// Absolute base: with clean URLs (/learn/1/1) relative asset paths would break on deep links. For a sub-folder build set VITE_BASE=/folder/.
 export default defineConfig({
-  base: './',
+  base: process.env.VITE_BASE || '/',
   plugins: [
     preact(),
     tailwindcss(),
@@ -14,14 +14,14 @@ export default defineConfig({
       injectRegister: false,
       includeManifestIcons: false, // icons already match globPatterns below
       manifest: {
-        id: './',
+        id: '/',
         name: 'الروشه — لهجه لبنانی',
         short_name: 'الروشه',
         description: 'آموزش لهجه لبنانی برای فارسی‌زبانان؛ درس، واژه، گرامر و فلش‌کارت — حتی بدون اینترنت.',
         lang: 'fa',
         dir: 'rtl',
-        start_url: './',
-        scope: './',
+        start_url: '/',
+        scope: '/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F8F7F4',
