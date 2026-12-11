@@ -65,4 +65,10 @@ final class ContentLabels
     {
         return $lesson->key().' — '.$lesson->title;
     }
+
+    /** A word's place: its lesson, or its level when it has none (D-52); needs `lesson.level` and `level` loaded. */
+    public static function itemPlace(Item $item): string
+    {
+        return $item->lesson ? self::lesson($item->lesson) : "سطح {$item->level?->number} — بدون درس";
+    }
 }

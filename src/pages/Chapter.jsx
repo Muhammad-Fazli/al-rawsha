@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { BookOpen, ChevronLeft, ListChecks, RotateCcw, Languages, Type } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { CastAvatar } from '../components/CastAvatar.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState } from '../components/States.jsx';
+import { Quiz, QuizResult } from '../components/Quiz.jsx';
 import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
 import { hasChapter, loadChapter, saveChapterScore } from '../lib/books.js';
 import { CAST } from '../lib/cast.js';
@@ -91,28 +92,14 @@ function buildQuiz(ch) {
   return [...ch.quiz, ...vocab];
 }
 
-const isAr = (s) => /[يكة]/.test(s) && !/[یکپچژگ]/.test(s);
-
 function QuizTab({ ch, book, n }) {
-  const [seed, setSeed] = useState(0);
-  const qs = useMemo(() => buildQuiz(ch), [ch, seed]);
-  const [i, setI] = useState(0);
-  const [pick, setPick] = useState(null);
-  const [score, setScore] = useState(0);
-  const restart = () => {
-    setSeed(seed + 1);
-    setI(0);
-    setPick(null);
-    setScore(0);
-  };
-
-  if (i >= qs.length) {
-    const next = n + 1;
-    return (
-      <div class={cx(CARD, 'p-6 text-center')}>
-        <p class="text-h3 font-black">{faNum(score)} از {faNum(qs.length)}</p>
-        <p class="mt-1 text-muted">{score === qs.length ? 'عالی بود!' : score >= qs.length * 0.7 ? 'خیلی خوب!' : 'یک بار دیگر متن را بخوان و دوباره امتحان کن.'}</p>
-        <div class="mt-5 flex flex-wrap justify-center gap-2">
+  const next = n + 1;
+  return (
+    <Quiz
+      build={() => buildQuiz(ch)}
+      onFinish={(score) => saveChapterScore(book.id, n, score)}
+      end={({ score, total, restart }) => (
+        <QuizResult score={score} total={total} retryHint="یک بار دیگر متن را بخوان و دوباره امتحان کن.">
           <Button variant="secondary" onClick={restart}>
             <RotateCcw size={18} /> دوباره
           </Button>
@@ -121,48 +108,9 @@ function QuizTab({ ch, book, n }) {
               فصل بعد <ChevronLeft size={18} />
             </Button>
           )}
-        </div>
-      </div>
-    );
-  }
-
-  const q = qs[i];
-  const answer = (k) => {
-    if (pick !== null) return;
-    setPick(k);
-    const s = score + (k === q.a ? 1 : 0);
-    setScore(s);
-    if (i === qs.length - 1) saveChapterScore(book.id, n, s);
-  };
-  return (
-    <div class={cx(CARD, 'p-5')}>
-      <p class="text-caption text-muted">پرسش {faNum(i + 1)} از {faNum(qs.length)}</p>
-      <p class="mt-2 text-body-lg font-bold">{q.q}</p>
-      {q.ar && (
-        <p lang="ar" class="mt-2 text-h3 font-bold">{q.ar}</p>
+        </QuizResult>
       )}
-      <div class="mt-4 space-y-2">
-        {q.o.map((o, k) => {
-          const state = pick === null ? '' : k === q.a ? 'border-secondary bg-secondary-soft' : k === pick ? 'border-danger bg-danger/10' : 'opacity-60';
-          return (
-            <button
-              key={k}
-              type="button"
-              onClick={() => answer(k)}
-              lang={isAr(o) ? 'ar' : undefined}
-              class={cx('flex min-h-12 w-full items-center rounded-lg border border-line bg-surface px-4 text-start', state, pick === null && 'hover:border-line-strong', PRESS)}
-            >
-              {o}
-            </button>
-          );
-        })}
-      </div>
-      {pick !== null && (
-        <Button class="mt-4 w-full" onClick={() => (setI(i + 1), setPick(null))}>
-          {i === qs.length - 1 ? 'دیدن نتیجه' : 'بعدی'}
-        </Button>
-      )}
-    </div>
+    />
   );
 }
 

@@ -8,6 +8,8 @@ use App\Enums\LessonStep;
 use App\Enums\WordRole;
 use App\Models\Item;
 use App\Models\LessonSection;
+use App\Models\PhraseCategory;
+use App\Models\Topic;
 use App\Support\FrontendContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -54,11 +56,12 @@ class ContentImporter
             'sections' => $this->sections($bodies),
             'phrase_categories' => $this->phraseCategories($categories['phraseCats']),
             'grammar_categories' => $this->grammarCategories($categories['grammarCats']),
-            'items' => $this->items($items, $phraseMap, $roles),
             'topics' => $this->topics($topics),
+            'items' => $this->items($items, $phraseMap, $roles),
             ...$this->mode === ImportMode::Sync ? [
                 'sections_hidden' => $this->hideMissingSections($bodies),
                 'items_hidden' => $this->hideMissingItems($items),
+                'groups_hidden' => $this->hideMissingGroups($topics, $categories['phraseCats']),
             ] : [],
         ]);
     }
@@ -137,26 +140,32 @@ class ContentImporter
     private function items(array $items, array $phraseMap, array $roles): int
     {
         $lessonIds = $this->lessonIds();
+        $levelIds = DB::table('levels')->pluck('id', 'number');
+        $topicIds = DB::table('topics')->pluck('id', 'slug');
         $phraseIds = DB::table('phrase_categories')->pluck('id', 'slug');
         $rows = [];
         foreach ($items as $rank => $d) {
             $item = FrontendContent::item($d);
+            $lessoned = isset($d['h']); // no `h`: the word belongs to a level only (D-52)
             $rows[] = [
                 'public_id' => $d['id'],
-                'lesson_id' => $lessonIds[$d['l'].'-'.$d['h']] ?? throw new RuntimeException("Item {$d['id']}: unknown lesson"),
+                'lesson_id' => $lessoned ? $lessonIds[$d['l'].'-'.$d['h']] ?? throw new RuntimeException("Item {$d['id']}: unknown lesson") : null,
+                'level_id' => $lessoned ? null : $levelIds[$d['l']] ?? throw new RuntimeException("Item {$d['id']}: unknown level"),
+                'topic_id' => isset($d['tp']) ? $topicIds[$d['tp']] ?? throw new RuntimeException("Item {$d['id']}: unknown topic {$d['tp']}") : null,
                 'phrase_category_id' => isset($phraseMap[$d['id']]) ? $phraseIds[$phraseMap[$d['id']]] ?? null : null,
                 'role' => isset($roles[$d['id']]) ? WordRole::fromLabel($roles[$d['id']])?->value : null,
                 ...$item,
                 'examples' => $item['examples'] === null ? null : json_encode($item['examples'], JSON_UNESCAPED_UNICODE),
+                'example_translations' => empty($d['ef']) ? null : json_encode(array_values($d['ef']), JSON_UNESCAPED_UNICODE),
                 'rank' => $rank + 1,
                 'position' => $rank + 1, // in-lesson order starts as frequency order (D-44)
             ];
         }
 
-        $text = ['phrase_category_id', 'role', 'kind', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'rank'];
+        $text = ['topic_id', 'phrase_category_id', 'role', 'kind', 'arabic', 'meaning', 'examples', 'example_translations', 'plural', 'verb_pattern', 'rank'];
 
-        // Sync also moves a word to the lesson and place the files give it.
-        return $this->write('items', $rows, ['public_id'], $this->mode === ImportMode::Sync ? [...$text, 'lesson_id', 'position'] : $text);
+        // Sync also moves a word to the lesson (or level), topic and place the files give it.
+        return $this->write('items', $rows, ['public_id'], $this->mode === ImportMode::Sync ? [...$text, 'lesson_id', 'level_id', 'topic_id', 'position'] : $text);
     }
 
     private function topics(array $topics): int
@@ -164,22 +173,8 @@ class ContentImporter
         $rows = array_map(fn ($t, $i) => [
             'slug' => $t['slug'], 'title' => $t['t'], 'icon' => $t['icon'], 'position' => $i + 1,
         ], $topics, array_keys($topics));
-        $count = $this->write('topics', $rows, ['slug'], ['title', 'icon', 'position']);
 
-        $topicIds = DB::table('topics')->pluck('id', 'slug');
-        $lessonIds = $this->lessonIds();
-        $links = [];
-        foreach ($topics as $t) {
-            foreach ($t['L'] as $pos => [$l, $h]) {
-                $links[] = ['topic_id' => $topicIds[$t['slug']], 'lesson_id' => $lessonIds["$l-$h"], 'position' => $pos + 1];
-            }
-        }
-        if ($this->mode === ImportMode::Sync) {
-            DB::table('lesson_topic')->whereIn('topic_id', $topicIds->values())->delete(); // the files list every link
-        }
-        DB::table('lesson_topic')->insertOrIgnore($links);
-
-        return $count;
+        return $this->write('topics', $rows, ['slug'], ['title', 'icon', 'position']);
     }
 
     /** Hides each lesson's sections past the number the files give it. */
@@ -202,6 +197,13 @@ class ContentImporter
     private function hideMissingItems(array $items): int
     {
         return $this->hide(Item::class, DB::table('items')->whereNotIn('public_id', array_column($items, 'id')));
+    }
+
+    /** Hides topics and phrase categories the files no longer list. */
+    private function hideMissingGroups(array $topics, array $phraseCats): int
+    {
+        return $this->hide(Topic::class, DB::table('topics')->whereNotIn('slug', array_column($topics, 'slug')))
+            + $this->hide(PhraseCategory::class, DB::table('phrase_categories')->whereNotIn('slug', array_column($phraseCats, 'slug')));
     }
 
     /** @param class-string<Model> $model */

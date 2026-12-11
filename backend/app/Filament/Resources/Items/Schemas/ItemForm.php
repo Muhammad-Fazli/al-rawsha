@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Items\Schemas;
 use App\Enums\WordRole;
 use App\Filament\Support\ContentLabels;
 use App\Models\Lesson;
+use App\Models\Level;
 use App\Services\Content\CardImageStore;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -28,11 +29,23 @@ class ItemForm
                     ->getOptionLabelFromRecordUsing(fn (Lesson $lesson) => ContentLabels::lesson($lesson))
                     ->searchable()
                     ->preload()
-                    ->required(),
+                    ->live()
+                    ->helperText('بدون درس، کلمه فقط به یک سطح تعلق دارد.')
+                    ->required(fn (Get $get) => blank($get('level_id'))),
+                Select::make('level_id')
+                    ->label('سطح')
+                    ->relationship('level', 'title')
+                    ->getOptionLabelFromRecordUsing(fn (Level $level) => "{$level->number} — {$level->title}")
+                    ->preload()
+                    ->live()
+                    ->visible(fn (Get $get) => blank($get('lesson_id')))
+                    ->required(fn (Get $get) => blank($get('lesson_id'))),
+                Select::make('topic_id')->label('موضوع')->relationship('topic', 'title')->preload()->visible(fn (Get $get) => in_array($get('kind'), ['word', 'verb'], true)),
                 self::kind()->live(),
                 Select::make('phrase_category_id')->label('گروه عبارت')->relationship('phraseCategory', 'title')->preload()->visible(fn (Get $get) => in_array($get('kind'), ['idiom', 'sentence'], true)),
                 Select::make('role')->label('نقش دستوری')->options(WordRole::class)->visible(fn (Get $get) => $get('kind') === 'word'),
                 ...self::textFields(),
+                self::exampleTranslations(),
                 self::verbPattern(),
                 FileUpload::make('image_path')
                     ->label('تصویر')
@@ -87,6 +100,17 @@ class ItemForm
             )
             ->reorderable()
             ->addActionLabel('افزودن مثال');
+    }
+
+    /** Persian translations, in the order of the examples above. */
+    public static function exampleTranslations(): Repeater
+    {
+        return Repeater::make('example_translations')
+            ->label('ترجمه‌ی مثال‌ها')
+            ->simple(TextInput::make('translation')->required())
+            ->reorderable()
+            ->addActionLabel('افزودن ترجمه')
+            ->helperText('به ترتیب مثال‌ها؛ می‌تواند کوتاه‌تر باشد.');
     }
 
     public static function plural(): TextInput

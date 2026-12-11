@@ -39,7 +39,8 @@ const SECTIONS_EVENT = 'sf-recent-sections';
 function readSections() {
   try {
     const v = JSON.parse(localStorage.getItem(SECTIONS_KEY));
-    return Array.isArray(v) ? v.filter((x) => x && x.to && x.title) : [];
+    // Topic links used to be by position (#/words/topic/3); those topics are gone, so such entries are dropped.
+    return Array.isArray(v) ? v.filter((x) => x && x.to && x.title && !/\/words\/topic\/\d+$/.test(x.to)) : [];
   } catch {
     return [];
   }

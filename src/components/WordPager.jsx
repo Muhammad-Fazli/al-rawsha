@@ -89,12 +89,13 @@ export const bare = (s) => s.replace(/^[^:：]{1,20}[:：]\s*/, '');
 
 /** Find a Persian translation for each example in the same lesson's dialogues (when the course has one). */
 export function useTranslations(item) {
-  const { data } = useAsync(() => (item ? loadLevel(item.l) : Promise.resolve(null)), [item?.id]);
+  // Items outside the lessons (no `h`) have no dialogues to search.
+  const { data } = useAsync(() => (item?.h ? loadLevel(item.l) : Promise.resolve(null)), [item?.id]);
   return useMemo(() => {
-    if (!data || !item) return {};
-    const lines = (data[item.h - 1]?.secs || []).filter((s) => s.k === 'd').flatMap((s) => s.lines);
+    if (!item) return {};
+    const lines = (data?.[item.h - 1]?.secs || []).filter((s) => s.k === 'd').flatMap((s) => s.lines);
     const out = {};
-    for (const e of item.e) {
+    for (const e of lines.length ? item.e : []) {
       const ne = norm(bare(e));
       if (ne.length < 4) continue;
       const hit = lines.find((ln) => {
@@ -103,6 +104,8 @@ export function useTranslations(item) {
       });
       if (hit) out[e] = hit.fa;
     }
+    // Translations written with the item (`ef`, parallel to `e`) take precedence.
+    item.ef?.forEach((fa, i) => fa && (out[item.e[i]] = fa));
     return out;
   }, [data, item?.id]);
 }

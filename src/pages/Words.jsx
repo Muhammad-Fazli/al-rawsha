@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { Row, StripCard } from '../components/WordRows.jsx';
 import { CARD, cx, PRESS } from '../components/ui.jsx';
-import { meta, TOPICS, useItems, vocabCount } from '../lib/data.js';
+import { countVocab, meta, TOPICS, useItems } from '../lib/data.js';
 import { dueIds, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
 import { useRecentSections } from '../lib/recent.js';
@@ -28,6 +28,8 @@ export default function Words() {
   const due = dueIds().length;
   const savedCount = Object.keys(useSavedIds()).length;
   const counts = useMemo(() => (data ? phraseCounts(data) : null), [data]);
+  const perLevel = useMemo(() => (data ? countVocab(data, (d) => d.l) : null), [data]);
+  const perTopic = useMemo(() => (data ? countVocab(data, (d) => d.tp) : null), [data]);
 
   return (
     <Page>
@@ -47,13 +49,13 @@ export default function Words() {
 
       <Row id="r-levels" title="واژه‌آموزی سطحی" all="#/words/list/levels">
         {[1, 2, 3].map((l) => (
-          <StripCard key={l} to={`#/words/list/level-${l}`} title={`سطح ${LEVELS[l].name}`} sub={`${faNum(meta.levels[l - 1].lessons.reduce((a, x) => a + vocabCount(x), 0))} واژه`} />
+          <StripCard key={l} to={`#/words/list/level-${l}`} title={`سطح ${LEVELS[l].name}`} sub={perLevel ? `${faNum(perLevel[l] || 0)} واژه` : undefined} />
         ))}
       </Row>
 
       <Row id="r-topics" title="واژه‌آموزی موضوعی" all="#/words/list/topics">
-        {TOPICS.map((tp, i) => (
-          <StripCard key={i} to={`#/words/topic/${i}`} title={tp.t} sub={`${faNum(tp.count)} مورد`} />
+        {TOPICS.map((tp) => (
+          <StripCard key={tp.slug} to={`#/words/topic/${tp.slug}`} title={tp.t} sub={perTopic ? `${faNum(perTopic[tp.slug] || 0)} مورد` : undefined} />
         ))}
       </Row>
 

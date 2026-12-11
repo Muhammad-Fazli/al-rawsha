@@ -99,7 +99,7 @@ final class LearnerAnalytics
             ->flatMap(fn (string $ids) => json_decode($ids, true) ?? [])
             ->countBy();
 
-        $items = Item::query()->with('lesson.level')
+        $items = Item::query()->with('lesson.level', 'level')
             ->where(fn ($q) => $q->whereIn('id', $hard->keys())->orWhereIn('public_id', $mistakes->keys()))
             ->get();
 
@@ -121,7 +121,7 @@ final class LearnerAnalytics
      */
     public function mostSavedWords(): Collection
     {
-        return Item::query()->with('lesson.level')
+        return Item::query()->with('lesson.level', 'level')
             ->select('items.*')
             ->selectSub($this->forLearners('saved_items')->whereColumn('saved_items.item_id', 'items.id')->selectRaw('count(*)'), 'saved_by')
             ->whereIn('id', $this->forLearners('saved_items')->select('item_id'))

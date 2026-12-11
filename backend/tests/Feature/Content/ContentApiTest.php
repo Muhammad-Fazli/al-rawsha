@@ -2,6 +2,10 @@
 
 namespace Tests\Feature\Content;
 
+use App\Enums\ContentStatus;
+use App\Models\Item;
+use App\Models\Level;
+use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -25,7 +29,7 @@ class ContentApiTest extends TestCase
             ->assertJsonPath('data.levels.0.lessons.0.counts', ['word' => 1, 'idiom' => 1, 'sentence' => 0, 'verb' => 0])
             ->assertJsonPath('data.levels.0.lessons.0.sections.1', ['position' => 1, 'type' => 'grammar', 'title' => 'نکته', 'grammar_cat' => 4])
             ->assertJsonPath('data.levels.0.lessons.1.free_steps', ['words'])
-            ->assertJsonPath('data.topics.0.lessons', ['1-1', '1-2'])
+            ->assertJsonPath('data.topics', [['slug' => 't1', 'title' => 'احوال‌پرسی', 'icon' => 'hand']])
             ->assertJsonMissingPath('data.levels.0.lessons.0.sections.0.body');
 
         $this->getJson('/api/v1/catalog', ['If-None-Match' => $res->headers->get('ETag')])->assertStatus(304);
@@ -35,9 +39,33 @@ class ContentApiTest extends TestCase
     {
         $this->getJson('/api/v1/items')->assertOk()
             ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0', ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'o' => 1, 'e' => ['مرحبا يا صديقي'], 'pl' => 'مراحب', 'r' => 'حرف'])
+            ->assertJsonPath('data.0', ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'o' => 1, 'e' => ['مرحبا يا صديقي'], 'ef' => ['سلام دوست من'], 'pl' => 'مراحب', 'tp' => 't1', 'r' => 'حرف'])
             ->assertJsonPath('data.2.p', 'ع (به/روی)')
             ->assertJsonPath('data.1.e', []);
+    }
+
+    public function test_words_without_a_lesson_are_listed_with_their_level_and_no_h(): void
+    {
+        $level = Level::where('number', 1)->first();
+        $loose = Item::forceCreate(['public_id' => '103new', 'level_id' => $level->id, 'kind' => 'word', 'arabic' => 'شكرا', 'meaning' => 'ممنون', 'rank' => 99, 'position' => 1, 'status' => ContentStatus::Published]);
+
+        $row = collect($this->getJson('/api/v1/items')->assertOk()->assertJsonCount(4, 'data')->json('data'))->firstWhere('id', '103new');
+        $this->assertSame(['id' => '103new', 'a' => 'شكرا', 'm' => 'ممنون', 's' => 'word', 'l' => 1, 'o' => 1, 'e' => []], $row);
+
+        Item::whereKey($loose->id)->update(['status' => ContentStatus::Hidden]);
+        $this->getJson('/api/v1/items')->assertJsonCount(3, 'data');
+
+        Item::whereKey($loose->id)->update(['status' => ContentStatus::Published]);
+        Level::whereKey($level->id)->update(['status' => ContentStatus::Hidden]);
+        $this->getJson('/api/v1/items')->assertJsonCount(0, 'data');
+    }
+
+    public function test_a_hidden_topic_is_not_named_by_its_words(): void
+    {
+        Topic::query()->update(['status' => ContentStatus::Hidden]);
+
+        $this->getJson('/api/v1/items')->assertJsonMissingPath('data.0.tp');
+        $this->getJson('/api/v1/catalog')->assertJsonPath('data.topics', []);
     }
 
     public function test_guest_sees_lesson_one_free_and_later_lessons_locked_except_words(): void

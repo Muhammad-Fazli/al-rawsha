@@ -14,7 +14,8 @@ What it does for level N:
   * each lesson's 12–15 core words become items with `c` (their order in the «واژه» step).
     An old item of level N with the same Arabic (harakat ignored) gives its id, so Leitner
     progress survives, and its duplicates leave the bank.
-- src/data/meta.json, topics.json, word-roles.json, phrase-cats.json are kept in step.
+- src/data/meta.json, word-roles.json, phrase-cats.json are kept in step. Items outside the lessons
+  (no `h`, from scripts/build-vocab.py) are left as they are. Run build-vocab.py after the levels.
 
 Safe to run again (idempotent). Run the levels in order (1, then 2, then 3).
 Note: scripts/extract-data.mjs rebuilds everything from the legacy HTML and would undo all of this.
@@ -95,7 +96,7 @@ items = kept
 REMAP = {int(k): v for k, v in CONTENT["remap"].items()}
 REMAP_VERB = {int(k): v for k, v in CONTENT.get("remap_verb", {}).items()}
 for d in items:
-    if d["l"] == LEVEL and not d.get("c") and not d.get("o"):
+    if d["l"] == LEVEL and d.get("h") and not d.get("c") and not d.get("o"):
         d["o"] = d["h"]  # old lesson number, kept for reference
         to = REMAP_VERB.get(d["h"], REMAP[d["h"]]) if d["s"] == "verb" else REMAP[d["h"]]
         if isinstance(to, str):  # "2-9": the topic belongs to an earlier level's lesson; moved after the review
@@ -142,7 +143,7 @@ for d in items:
 
 # 4. Core words of each new lesson.
 mine_old = [d for d in items if d["l"] == LEVEL and not d.get("c")]
-prev_core = {(d["h"], norm(d["a"])): d["id"] for d in items if d["l"] == LEVEL and d.get("c")}  # earlier run
+prev_core = {(d.get("h"), norm(d["a"])): d["id"] for d in items if d["l"] == LEVEL and d.get("c")}  # earlier run
 reused = 0
 core_new = []
 missing_examples = []
@@ -204,7 +205,7 @@ lv["lessons"] = [{
 } for ls in CONTENT["lessons"]]
 for level in meta["levels"]:
     for ls in level["lessons"]:
-        mine = [d for d in items if d["l"] == level["l"] and d["h"] == ls["h"]]
+        mine = [d for d in items if d["l"] == level["l"] and d.get("h") == ls["h"]]
         ls["count"], ls["counts"] = len(mine), counts(mine)
         core = sum(1 for d in mine if d.get("c"))
         if core:
@@ -214,54 +215,12 @@ for level in meta["levels"]:
 meta["total"] = len(items)
 meta["counts"] = counts(items)
 
-# 7. Topics: the lessons of this level changed subjects. A listed slug gets this title and lesson
-#    list (None removes the topic); other topics lose this level's lessons.
-TOPICS = {
-    1: {
-        "t1": ("احوال‌پرسی، معرفی و خانواده", [[1, 1], [1, 2], [1, 5]]),
-        "t2": ("آدرس، ساعت و کارهای روزانه", [[1, 8], [1, 9], [1, 10]]),
-        "t3": ("اتاق، وسایل و داشتن", [[1, 3], [1, 4]]),
-        "t5": None,
-        "t6": ("خرید، غذا و مهمانی", [[1, 6], [1, 7], [2, 7], [2, 10]]),
-    },
-    2: {
-        "t4": ("بدن و سلامت", [[2, 9], [3, 6]]),
-        "t6": ("خرید، غذا و مهمانی", [[1, 6], [1, 7], [2, 7], [2, 10]]),
-        "t7": ("فعل‌ها و زمان‌ها", [[2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [3, 1]]),
-        "t8": ("خانه، اجاره و کارهای اداری", [[2, 4], [2, 8]]),
-        "t9": ("سفر، هوا و محیط‌زیست", [[2, 3], [2, 6], [3, 2], [3, 3], [3, 8]]),
-    },
-    3: {
-        "t4": ("بدن و سلامت", [[2, 9]]),
-        "t7": ("فعل‌ها و زمان‌ها", [[2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [3, 1], [3, 2]]),
-        "t9": ("سفر، هوا و محیط‌زیست", [[2, 3], [2, 6], [3, 2], [3, 3]]),
-        "t10": ("دانشگاه، کار و رسانه", [[3, 4], [3, 5], [3, 6], [3, 7]]),
-        "t11": ("احساسات، مناسبت‌ها و خداحافظی", [[3, 8], [3, 9], [3, 10]]),
-    },
-}.get(LEVEL, {})
-out = []
-for tp in load("topics.json"):
-    if tp["slug"] in TOPICS:
-        v = TOPICS[tp["slug"]]
-        if v is None:
-            continue
-        tp["t"], tp["L"] = v
-    else:
-        tp["L"] = [x for x in tp["L"] if x[0] != LEVEL]
-    if tp["L"]:
-        out.append(tp)
-for slug, v in TOPICS.items():  # a topic that does not exist yet
-    if v and all(tp["slug"] != slug for tp in out):
-        out.append({"slug": slug, "t": v[0], "icon": "heart", "L": v[1]})
+# Vocabulary topics no longer follow the lessons: scripts/build-vocab.py owns topics.json.
 
 save("items.json", items)
 save("meta.json", meta)
 save("word-roles.json", roles)
 save("phrase-cats.json", cats)
-(DATA / "topics.json").write_text(
-    "[\n" + ",\n".join("  " + json.dumps(t, ensure_ascii=False, separators=(",", ":")) for t in out) + "\n]\n",
-    encoding="utf8",
-)
 
 print(f"level {LEVEL}: items {len(items)}, core {len(core_new)}, old ids reused {reused}, "
       f"removed {len(removed)}, arrived from earlier levels {arrived}")

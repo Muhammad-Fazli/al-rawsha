@@ -2,7 +2,7 @@
 // outline, topics, phrase and grammar groups, characters and books, so a publish in the panel shows on the
 // next load. The lists are filled in place, so every module that imported them sees the panel's version.
 // Offline, or with no API, the bundled copies stay.
-import { meta, allLessons, TOPICS, topicOf } from './data.js';
+import { meta, allLessons, TOPICS } from './data.js';
 import { PHRASE_CATS } from './phrases.js';
 import { GRAMMAR_CATS, LEVELS } from './text.js';
 import { CAST } from './cast.js';
@@ -33,7 +33,7 @@ function applyCourse(levels, topics) {
   meta.total = KINDS.reduce((a, k) => a + meta.counts[k], 0);
   for (const lv of levels) if (LEVELS[lv.number]) LEVELS[lv.number].name = lv.title;
   refill(allLessons, meta.levels.flatMap((lv) => lv.lessons.map((ls) => ({ ...ls, l: lv.l }))));
-  refill(TOPICS, topics.map((t) => topicOf({ slug: t.slug, t: t.title, icon: t.icon, L: t.lessons.map((k) => k.split('-').map(Number)) })));
+  refill(TOPICS, topics.map((t) => ({ slug: t.slug, t: t.title, icon: t.icon })));
 }
 const allOf = (m) => m.levels.flatMap((lv) => lv.lessons);
 

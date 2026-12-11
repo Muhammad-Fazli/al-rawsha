@@ -53,12 +53,7 @@ class CatalogController extends Controller
             })->values(),
         ])->values();
 
-        $topics = Topic::query()->published()->orderBy('position')->with('lessons:lessons.id')->get()->map(fn (Topic $t) => [
-            'slug' => $t->slug,
-            'title' => $t->title,
-            'icon' => $t->icon,
-            'lessons' => $t->lessons->map(fn ($ls) => $keys[$ls->id] ?? null)->filter()->values(),
-        ]);
+        $topics = Topic::query()->published()->orderBy('position')->get(['slug', 'title', 'icon']);
 
         return response()->json(['data' => [
             'levels' => $data,

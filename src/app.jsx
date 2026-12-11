@@ -40,10 +40,10 @@ function match({ parts }) {
     return { page: 'exercise', tab: 'learn', params: { l: +b, h: +c, kind: d }, immersive: true };
   if (a === 'learn' && b && c) return { page: 'lesson', tab: 'learn', params: { l: +b, h: +c }, immersive: true };
   if (a === 'learn') return { page: 'learn', tab: 'learn' };
-  if (a === 'grammar') return { page: 'grammar', tab: 'learn' };
+  if (a === 'grammar') return { page: 'grammar', tab: 'learn', params: { n: b ? +b : 0 } };
   if (a === 'reading') return { page: 'reading', tab: 'learn', params: { book: b, ch: c ? +c : 0 }, immersive: !!c };
   if (a === 'words' && b === 'list' && c) return { page: 'wordlist', tab: 'words', params: { kind: c } };
-  if (a === 'words' && b === 'topic') return { page: 'topic', tab: 'words', params: { i: +c } };
+  if (a === 'words' && b === 'topic') return { page: 'topic', tab: 'words', params: { slug: c } };
   if (a === 'words') return { page: 'words', tab: 'words' };
   if (a === 'verbs') return { page: 'verbs', tab: 'words' };
   if (a === 'search') return { page: 'search', tab: 'words' };

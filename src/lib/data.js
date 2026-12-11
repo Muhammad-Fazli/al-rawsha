@@ -12,11 +12,19 @@ export { meta };
 export const lessonOf = (l, h) => meta.levels[l - 1]?.lessons[h - 1];
 export const allLessons = meta.levels.flatMap((lv) => lv.lessons.map((ls) => ({ ...ls, l: lv.l })));
 
-/** Topic groupings (from the legacy app) — map a theme to its lessons. */
-/** Words + verbs of a lesson (expressions and sentences have their own section). */
-export const vocabCount = (ls) => (ls ? ls.counts.word + ls.counts.verb : 0);
-export const topicOf = (tp) => ({ ...tp, count: tp.L.reduce((a, [l, h]) => a + vocabCount(lessonOf(l, h)), 0) });
-export const TOPICS = topics.map(topicOf);
+/** Vocabulary topics ({ slug, t, icon }), independent of the lessons: each word or verb names its topic (`tp`). */
+export const TOPICS = topics.map((t) => ({ ...t }));
+export const topicBySlug = (slug) => TOPICS.find((t) => t.slug === slug);
+
+/** Words and verbs (expressions and sentences have their own section); items waiting for a later lesson (`to`) excluded. */
+export const isVocab = (d) => (d.s === 'word' || d.s === 'verb') && !d.to;
+
+/** Count of vocabulary items per key, e.g. countVocab(items, (d) => d.tp). */
+export function countVocab(items, keyOf) {
+  const out = {};
+  for (const d of items || []) if (isVocab(d)) out[keyOf(d)] = (out[keyOf(d)] || 0) + 1;
+  return out;
+}
 
 /* ───────────── Lazy datasets ───────────── */
 

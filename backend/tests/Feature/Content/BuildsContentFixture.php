@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\File;
 
 /**
  * Writes a tiny course in the frontend's src/data format: level 1 with two lessons.
- * Lesson 1-1 has no verbs; lesson 1-2 has one.
+ * Lesson 1-1 has no verbs; lesson 1-2 has one. Topic t1 holds the word and the verb.
  */
 trait BuildsContentFixture
 {
@@ -31,11 +31,11 @@ trait BuildsContentFixture
             ['t' => 'ضمیرها', 'secs' => [$secs[0]]],
         ]);
         $this->writeFixture('items.json', [
-            ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'e' => ['مرحبا يا صديقي'], 'pl' => 'مراحب'],
+            ['id' => '101abc', 'a' => 'مرحبا', 'm' => 'سلام', 's' => 'word', 'l' => 1, 'h' => 1, 'e' => ['مرحبا يا صديقي'], 'ef' => ['سلام دوست من'], 'pl' => 'مراحب', 'tp' => 't1'],
             ['id' => '101abcx', 'a' => 'كيفك', 'm' => 'حالت چطوره', 's' => 'idiom', 'l' => 1, 'h' => 1, 'e' => []],
-            ['id' => '102xyz', 'a' => 'راح', 'm' => 'رفت', 's' => 'verb', 'l' => 1, 'h' => 2, 'e' => [], 'p' => 'ع (به/روی)'],
+            ['id' => '102xyz', 'a' => 'راح', 'm' => 'رفت', 's' => 'verb', 'l' => 1, 'h' => 2, 'e' => [], 'p' => 'ع (به/روی)', 'tp' => 't1'],
         ]);
-        $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand', 'L' => [[1, 1], [1, 2]]]]);
+        $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand']]);
         $this->writeFixture('categories.json', [
             'phraseCats' => [['slug' => 'greet', 't' => 'احوال‌پرسی'], ['slug' => 'other', 't' => 'سایر']],
             'grammarCats' => ['ضمایر', 'زمان‌ها'],

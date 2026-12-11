@@ -1,0 +1,16 @@
+{
+  "_": "Teacher's review of the existing bank made while re-sorting the topics and phrase categories (2026-12-11). delete: rude or MSA items; fix: new Arabic / meaning.",
+  "delete": {
+    "10114vfjmj": "rude",
+    "30114qidxs": "rude",
+    "30118ddwwv": "rude",
+    "102xf87xe": "rude",
+    "3018qtrj4": "rude",
+    "208nm4ofs": "msa",
+    "208ovl104": "msa"
+  },
+  "fix": {
+    "2081ohc8": { "a": "شبكات التواصل الاجتماعي" },
+    "2031sn8kw0": { "a": "نفخة وتقل بالمعدة", "m": "نفخ و سنگینی معده" }
+  }
+}

@@ -8,6 +8,7 @@ use App\Models\ContentRevision;
 use App\Models\Item;
 use App\Models\Lesson;
 use App\Models\LessonSection;
+use App\Models\PhraseCategory;
 use App\Models\Topic;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,7 +41,9 @@ class ImportContentTest extends TestCase
         $this->assertSame(['مرحبا يا صديقي'], $word->examples);
         $this->assertSame('مراحب', $word->plural);
         $this->assertNull(Item::where('public_id', '101abcx')->value('examples'));
-        $this->assertSame([1, 2], Topic::first()->lessons->pluck('number')->all());
+        $this->assertSame(['101abc', '102xyz'], Topic::first()->items->pluck('public_id')->all());
+        $this->assertSame(['سلام دوست من'], $word->example_translations);
+        $this->assertNull(Item::where('public_id', '102xyz')->value('example_translations'));
     }
 
     public function test_running_it_again_adds_nothing_and_keeps_admin_edits(): void
@@ -52,7 +55,7 @@ class ImportContentTest extends TestCase
 
         $this->assertDatabaseCount('items', 3);
         $this->assertDatabaseCount('lesson_sections', 4);
-        $this->assertDatabaseCount('lesson_topic', 2);
+        $this->assertSame(2, Item::whereNotNull('topic_id')->count());
         $this->assertDatabaseHas('lessons', ['number' => 2, 'title' => 'ویرایش ادمین']);
     }
 
@@ -83,14 +86,15 @@ class ImportContentTest extends TestCase
         $panelSection = LessonSection::where('position', 2)->first(); // changed in the panel: stays visible
         ContentRevision::forceCreate(['revisionable_type' => $panelSection->getMorphClass(), 'revisionable_id' => $panelSection->id, 'action' => RevisionAction::Updated]);
 
-        // The rewrite: «كيفك» is gone, «راح» moves to lesson 1, lesson 1 keeps one section, the topic only lesson 2.
+        // The rewrite: «كيفك» is gone, «راح» moves to lesson 1, lesson 1 keeps one section, the verb leaves topic t1.
         $items = json_decode(file_get_contents($this->fixtureDir.'/items.json'), true);
         $items[2]['h'] = 1;
         $this->writeFixture('items.json', [$items[0], $items[2]]);
         $bodies = json_decode(file_get_contents($this->fixtureDir.'/lessons/l1.json'), true);
         $bodies[0]['secs'] = [$bodies[0]['secs'][0]];
         $this->writeFixture('lessons/l1.json', $bodies);
-        $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand', 'L' => [[1, 2]]]]);
+        unset($items[2]['tp']);
+        $this->writeFixture('items.json', [$items[0], $items[2]]);
 
         $this->importFixture(['--sync' => true]);
 
@@ -101,7 +105,55 @@ class ImportContentTest extends TestCase
         $lessonOne = LessonSection::where('position', 1)->whereHas('lesson', fn ($q) => $q->where('number', 1))->first();
         $this->assertSame(ContentStatus::Hidden, $lessonOne->status);
         $this->assertSame(ContentStatus::Published, $panelSection->fresh()->status);
-        $this->assertSame([2], Topic::first()->lessons->pluck('number')->all());
+        $this->assertSame(['101abc'], Topic::first()->items->pluck('public_id')->all());
+    }
+
+    public function test_sync_mode_hides_topics_and_phrase_groups_the_files_no_longer_list(): void
+    {
+        $this->importFixture();
+        $this->writeFixture('topics.json', [
+            ['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand'],
+            ['slug' => 'food', 't' => 'غذا', 'icon' => 'coffee'],
+        ]);
+        $this->writeFixture('categories.json', ['phraseCats' => [['slug' => 'greet', 't' => 'احوال‌پرسی']], 'grammarCats' => ['ضمایر', 'زمان‌ها']]);
+
+        $this->importFixture(['--sync' => true]);
+
+        $this->assertSame(ContentStatus::Published, Topic::where('slug', 'food')->first()->status);
+        $this->assertSame(ContentStatus::Hidden, PhraseCategory::where('slug', 'other')->first()->status);
+        $this->assertSame(ContentStatus::Published, PhraseCategory::where('slug', 'greet')->first()->status);
+
+        $this->writeFixture('topics.json', [['slug' => 't1', 't' => 'احوال‌پرسی', 'icon' => 'hand']]);
+        $this->importFixture(['--sync' => true]);
+
+        $this->assertSame(ContentStatus::Hidden, Topic::where('slug', 'food')->first()->status);
+        $this->assertSame(ContentStatus::Published, Topic::where('slug', 't1')->first()->status);
+    }
+
+    public function test_words_without_a_lesson_belong_to_their_level_and_sync_moves_them(): void
+    {
+        $this->importFixture();
+        $items = json_decode(file_get_contents($this->fixtureDir.'/items.json'), true);
+        $items[] = ['id' => '103new', 'a' => 'شكرا', 'm' => 'ممنون', 's' => 'word', 'l' => 1, 'tp' => 't1'];
+        $this->writeFixture('items.json', $items);
+
+        $this->importFixture();
+
+        $loose = Item::where('public_id', '103new')->first();
+        $this->assertNull($loose->lesson_id);
+        $this->assertSame(1, $loose->level->number);
+        $this->assertSame('t1', $loose->topic->slug);
+        $this->assertNull(Item::where('public_id', '101abc')->value('level_id')); // a lesson word has its lesson's level
+
+        // The rewrite gives it a lesson and drops its topic.
+        $items[3] = ['id' => '103new', 'a' => 'شكرا', 'm' => 'ممنون', 's' => 'word', 'l' => 1, 'h' => 2];
+        $this->writeFixture('items.json', $items);
+        $this->importFixture(['--sync' => true]);
+
+        $loose->refresh();
+        $this->assertSame(2, $loose->lesson->number);
+        $this->assertNull($loose->level_id);
+        $this->assertNull($loose->topic_id);
     }
 
     public function test_overwriting_modes_are_refused_together_and_outside_local(): void

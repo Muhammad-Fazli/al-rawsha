@@ -86,11 +86,14 @@
 | ستون | نوع | نکته |
 |---|---|---|
 | public_id | VARCHAR(16) | **unique**؛ هرگز تغییر نمی‌کند (D-23) |
-| lesson_id | FK → lessons | `restrictOnDelete` |
+| lesson_id | FK → lessons NULL | `restrictOnDelete`؛ خالی = کلمه‌ی بی‌درس (D-52) |
+| level_id | FK → levels NULL | `restrictOnDelete`؛ فقط برای کلمه‌ی بی‌درس (سطح کلمه‌ی درسی همان سطح درس است) |
+| topic_id | FK → topics NULL | `nullOnDelete`؛ موضوع کلمه/فعل (D-52) |
 | kind | ENUM('word','idiom','sentence','verb') | |
 | arabic | VARCHAR(255) | |
 | meaning | VARCHAR(255) | |
 | examples | JSON NULL | آرایه‌ی رشته، حداکثر ۲ |
+| example_translations | JSON NULL | ترجمه‌ی فارسی مثال‌ها، موازی `examples` (`ef`؛ ممکن است کوتاه‌تر باشد) |
 | plural | VARCHAR(64) NULL | |
 | verb_pattern | VARCHAR(128) NULL | الگوی حرف اضافه (`p`) |
 | rank | INT UNSIGNED | ترتیب فعلی (فراوانی) |
@@ -101,7 +104,7 @@
 | | | **index (lesson_id, kind)**، index (rank)، index (lesson_id, position) |
 
 **`topics`** — `slug VARCHAR(50) unique` (داده‌ی فعلی slug ندارد؛ Import می‌سازد: `t1`…`t10` به ترتیب فعلی)، `title VARCHAR(100)`، `icon VARCHAR(50)`، `position SMALLINT`، `status` (مثل `levels`)، timestamps.
-**`lesson_topic`** — `topic_id` FK، `lesson_id` FK، `position SMALLINT`؛ **PK (topic_id, lesson_id)**؛ هر دو `cascadeOnDelete`.
+موضوع‌ها از درس‌ها مستقل‌اند (D-52): هر کلمه/فعل با `items.topic_id` به یک موضوع می‌رسد؛ جدول `lesson_topic` حذف شد.
 
 **`content_drafts`** — تغییر منتشرنشده‌ی یک ردیف منتشرشده (D-43): `draftable` (morph: `level`/`lesson`/`lesson_section`/`item`/`topic`)، `payload JSON` (فقط فیلدهای تغییرکرده)، `user_id`؛ **unique (draftable_type, draftable_id)**.
 **`content_revisions`** — تاریخچه: `revisionable` (morph)، `action` (`created`/`updated`/`draft_saved`/`draft_discarded`/`published`/`hidden`/`restored`/`reordered`)، `changes JSON` (`{فیلد: [قبل، بعد]}`)، `user_id`، `created_at`.
@@ -282,7 +285,7 @@ LessonPolicy@useStep(?User, Lesson, step):
 ### ۳.۱ محتوا
 
 #### `🌐 GET /api/v1/catalog`
-سطح‌ها، درس‌ها (بدون بدنه‌ی بخش‌ها) و موضوع‌ها. نسخه فقط در هدر `ETag` (G3-02)؛ `If-None-Match` ⇒ `304`.
+سطح‌ها، درس‌ها (بدون بدنه‌ی بخش‌ها) و موضوع‌ها (فقط `slug`، `title`، `icon`؛ کلمه‌های هر موضوع با `tp` در `/items` می‌آیند). نسخه فقط در هدر `ETag` (G3-02)؛ `If-None-Match` ⇒ `304`.
 ```json
 { "data": {
   "levels": [{ "number": 1, "title": "مقدماتی", "intro": "…",
@@ -290,7 +293,7 @@ LessonPolicy@useStep(?User, Lesson, step):
       "sections": [{ "position": 0, "type": "dialogue", "title": "…", "grammar_cat": null }],
       "counts": { "word": 120, "idiom": 10, "sentence": 15, "verb": 0 },
       "free_steps": ["words","lesson","flashcards","reverse","verbs","dictation","quiz"] }] }],
-  "topics": [{ "slug": "greetings", "title": "…", "icon": "hand", "lessons": ["1-1","1-2"] }]
+  "topics": [{ "slug": "greetings", "title": "…", "icon": "hand" }]
 } }
 ```
 `free_steps` قانون عمومی است؛ دسترسی واقعی بیننده در endpoint درس.
@@ -300,7 +303,7 @@ LessonPolicy@useStep(?User, Lesson, step):
 ```json
 { "data": [{ "id": "206dzn197", "a": "كيف بخدمك؟", "m": "چطور خدمت کنم؟", "s": "verb", "l": 2, "h": 6, "o": 41, "e": [], "img": "https://…/storage/cards/01J….webp" }] }
 ```
-`o` = ترتیب دستی در درس (D-44)؛ `img` فقط وقتی عکس دارد. فیلدهای خالی حذف می‌شوند.
+`o` = ترتیب دستی در درس (D-44)؛ `img` فقط وقتی عکس دارد. فیلدهای خالی حذف می‌شوند. `ef` = ترجمه‌ی فارسی مثال‌ها، موازی `e` (حذف اگر خالی). `tp` = `slug` موضوعِ منتشرشده‌ی کلمه/فعل. کلمه‌ی بی‌درس (D-52) `h` ندارد و `l` را از `items.level_id` می‌گیرد (سطح باید منتشرشده باشد).
 
 #### `🌐 GET /api/v1/lessons/{key}`
 یک درس + وضعیت گام‌ها برای همین بیننده (مهمان یا کاربر).

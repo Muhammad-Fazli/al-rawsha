@@ -4,21 +4,25 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { meta, TOPICS, useItems, vocabCount } from '../lib/data.js';
+import { countVocab, isVocab, TOPICS, useItems } from '../lib/data.js';
 import { markSectionSeen } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
-
-const levelCount = (l) => meta.levels[l - 1].lessons.reduce((a, x) => a + vocabCount(x), 0);
 
 /** «همه» pages of the Words hub: the full list behind each row (or the full set of categories). */
 const CATEGORY_PAGES = {
   levels: {
     title: 'واژه‌آموزی سطحی',
-    rows: () => [1, 2, 3].map((l) => ({ to: `#/words/list/level-${l}`, title: `سطح ${LEVELS[l].name}`, sub: `${faNum(levelCount(l))} مورد` })),
+    rows: (items) => {
+      const n = countVocab(items, (d) => d.l);
+      return [1, 2, 3].map((l) => ({ to: `#/words/list/level-${l}`, title: `سطح ${LEVELS[l].name}`, sub: items ? `${faNum(n[l] || 0)} مورد` : undefined }));
+    },
   },
   topics: {
     title: 'واژه‌آموزی موضوعی',
-    rows: () => TOPICS.map((tp, i) => ({ to: `#/words/topic/${i}`, title: tp.t, sub: `${faNum(tp.L.length)} درس · ${faNum(tp.count)} مورد` })),
+    rows: (items) => {
+      const n = countVocab(items, (d) => d.tp);
+      return TOPICS.map((tp) => ({ to: `#/words/topic/${tp.slug}`, title: tp.t, sub: items ? `${faNum(n[tp.slug] || 0)} مورد` : undefined }));
+    },
   },
 };
 
@@ -36,7 +40,7 @@ export default function WordList({ kind }) {
 
   const list = useMemo(() => {
     if (!data) return [];
-    if (level) return data.filter((d) => d.l === level && (d.s === 'word' || d.s === 'verb'));
+    if (level) return data.filter((d) => d.l === level && isVocab(d));
     return [];
   }, [data, kind]);
 
@@ -45,7 +49,7 @@ export default function WordList({ kind }) {
       <Page>
         <TopBar back="/words" title={cat.title} />
         <div class="space-y-3">
-          {cat.rows().map((r) => (
+          {cat.rows(data).map((r) => (
             <CategoryCard key={r.to} to={r.to} title={r.title} sub={r.sub} />
           ))}
         </div>

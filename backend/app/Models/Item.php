@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-#[Fillable(['public_id', 'lesson_id', 'phrase_category_id', 'kind', 'role', 'arabic', 'meaning', 'examples', 'plural', 'verb_pattern', 'image_path', 'rank', 'position'])]
+#[Fillable(['public_id', 'lesson_id', 'level_id', 'topic_id', 'phrase_category_id', 'kind', 'role', 'arabic', 'meaning', 'examples', 'example_translations', 'plural', 'verb_pattern', 'image_path', 'rank', 'position'])]
 class Item extends Model
 {
     use HasFactory, Publishable;
@@ -30,6 +30,13 @@ class Item extends Model
             $item->public_id ??= static::newPublicId();
             $item->rank ??= (int) static::max('rank') + 1;
             $item->position ??= (int) static::where('lesson_id', $item->lesson_id)->max('position') + 1;
+        });
+
+        // A lesson word has the lesson's level; `level_id` is only for words without a lesson (D-52).
+        static::saving(function (self $item) {
+            if ($item->lesson_id !== null) {
+                $item->level_id = null;
+            }
         });
     }
 
@@ -49,7 +56,7 @@ class Item extends Model
 
     protected function casts(): array
     {
-        return ['examples' => 'array', 'role' => WordRole::class];
+        return ['examples' => 'array', 'example_translations' => 'array', 'role' => WordRole::class];
     }
 
     /** Public URL of the card picture, or null. */
@@ -68,6 +75,17 @@ class Item extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    /** Only set for a word without a lesson; otherwise the level is the lesson's. */
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(Level::class);
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
     }
 
     public function phraseCategory(): BelongsTo

@@ -13,7 +13,7 @@ class ImportContent extends Command
         {--path= : Folder with meta.json, items.json, topics.json, categories.json, cast.json and lessons/ (default: config content.source)}
         {--books= : Folder with shelf.json and the chapters (default: config content.books_source)}
         {--update : Also refresh text of existing rows (local/testing only; never touches free_steps, never deletes)}
-        {--sync : Make the course match the files: also move words, hide removed words and sections, replace topic links (local/testing only)}';
+        {--sync : Make the course match the files: also move words, update their topic, hide removed words and sections (local/testing only)}';
 
     protected $description = 'Import the course, groups, characters and books from the frontend JSON (insert-only by default)';
 
