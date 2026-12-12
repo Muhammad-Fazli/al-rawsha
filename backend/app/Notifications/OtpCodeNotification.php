@@ -17,4 +17,10 @@ class OtpCodeNotification extends Notification
     {
         return "کد ورود الروشه: {$this->code}";
     }
+
+    /** The value sent as %token to a provider template (the template holds the wording). */
+    public function toSmsToken(object $notifiable): string
+    {
+        return $this->code;
+    }
 }

@@ -152,6 +152,8 @@ class ContentImporter
                 'lesson_id' => $lessoned ? $lessonIds[$d['l'].'-'.$d['h']] ?? throw new RuntimeException("Item {$d['id']}: unknown lesson") : null,
                 'level_id' => $lessoned ? null : $levelIds[$d['l']] ?? throw new RuntimeException("Item {$d['id']}: unknown level"),
                 'topic_id' => isset($d['tp']) ? $topicIds[$d['tp']] ?? throw new RuntimeException("Item {$d['id']}: unknown topic {$d['tp']}") : null,
+                'subtopic' => $d['st'] ?? null, // D-53
+                'vocab_parent' => $d['u'] ?? null,
                 'phrase_category_id' => isset($phraseMap[$d['id']]) ? $phraseIds[$phraseMap[$d['id']]] ?? null : null,
                 'role' => isset($roles[$d['id']]) ? WordRole::fromLabel($roles[$d['id']])?->value : null,
                 ...$item,
@@ -162,7 +164,7 @@ class ContentImporter
             ];
         }
 
-        $text = ['topic_id', 'phrase_category_id', 'role', 'kind', 'arabic', 'meaning', 'examples', 'example_translations', 'plural', 'verb_pattern', 'rank'];
+        $text = ['topic_id', 'subtopic', 'vocab_parent', 'phrase_category_id', 'role', 'kind', 'arabic', 'meaning', 'examples', 'example_translations', 'plural', 'verb_pattern', 'rank'];
 
         // Sync also moves a word to the lesson (or level), topic and place the files give it.
         return $this->write('items', $rows, ['public_id'], $this->mode === ImportMode::Sync ? [...$text, 'lesson_id', 'level_id', 'topic_id', 'position'] : $text);
@@ -172,9 +174,10 @@ class ContentImporter
     {
         $rows = array_map(fn ($t, $i) => [
             'slug' => $t['slug'], 'title' => $t['t'], 'icon' => $t['icon'], 'position' => $i + 1,
+            'subtopics' => empty($t['subs']) ? null : json_encode($t['subs'], JSON_UNESCAPED_UNICODE),
         ], $topics, array_keys($topics));
 
-        return $this->write('topics', $rows, ['slug'], ['title', 'icon', 'position']);
+        return $this->write('topics', $rows, ['slug'], ['title', 'icon', 'subtopics', 'position']);
     }
 
     /** Hides each lesson's sections past the number the files give it. */

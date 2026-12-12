@@ -34,7 +34,7 @@ class ItemController extends Controller
             ->orderBy('items.rank')
             ->get(['items.public_id', 'items.arabic', 'items.meaning', 'items.kind', 'levels.number as l',
                 'lessons.number as h', 'items.position', 'items.examples', 'items.example_translations', 'items.plural', 'items.verb_pattern',
-                'items.image_path', 'items.role', 'phrase_categories.slug as phrase_category', 'topics.slug as topic']);
+                'items.image_path', 'items.role', 'phrase_categories.slug as phrase_category', 'topics.slug as topic', 'items.subtopic', 'items.vocab_parent']);
 
         $data = $rows->map(fn ($r) => array_filter([
             'id' => $r->public_id,
@@ -50,6 +50,8 @@ class ItemController extends Controller
             'p' => $r->verb_pattern,
             'img' => $r->image_path ? $images->url($r->image_path) : null,
             'tp' => $r->topic,
+            'st' => $r->topic ? $r->subtopic : null, // D-53: sub-topic slug, and the word shown in its place
+            'u' => $r->vocab_parent,
             'pc' => $r->phrase_category,
             'r' => $r->role ? WordRole::from($r->role)->getLabel() : null,
         ], fn ($v) => $v !== null));

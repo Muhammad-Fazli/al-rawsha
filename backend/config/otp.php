@@ -11,6 +11,12 @@ return [
     'per_phone_per_hour' => (int) env('OTP_PER_PHONE_PER_HOUR', 5),
     'per_ip_per_hour' => (int) env('OTP_PER_IP_PER_HOUR', 20),
 
-    // SMS delivery (D-19). Only "log" exists until a provider is chosen; it is refused in production.
+    // SMS delivery (D-19): "log" (development only, refused in production) or "kavenegar".
     'sms_driver' => env('SMS_DRIVER', 'log'),
+
+    // Kavenegar Verify Lookup: the template is made and approved in the Kavenegar panel, with %token for the code.
+    'kavenegar' => [
+        'api_key' => env('KAVENEGAR_API_KEY'),
+        'template' => env('KAVENEGAR_OTP_TEMPLATE'),
+    ],
 ];

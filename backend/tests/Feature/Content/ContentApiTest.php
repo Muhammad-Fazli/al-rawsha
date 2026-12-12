@@ -29,7 +29,7 @@ class ContentApiTest extends TestCase
             ->assertJsonPath('data.levels.0.lessons.0.counts', ['word' => 1, 'idiom' => 1, 'sentence' => 0, 'verb' => 0])
             ->assertJsonPath('data.levels.0.lessons.0.sections.1', ['position' => 1, 'type' => 'grammar', 'title' => 'نکته', 'grammar_cat' => 4])
             ->assertJsonPath('data.levels.0.lessons.1.free_steps', ['words'])
-            ->assertJsonPath('data.topics', [['slug' => 't1', 'title' => 'احوال‌پرسی', 'icon' => 'hand']])
+            ->assertJsonPath('data.topics', [['slug' => 't1', 'title' => 'احوال‌پرسی', 'icon' => 'hand', 'subtopics' => null]])
             ->assertJsonMissingPath('data.levels.0.lessons.0.sections.0.body');
 
         $this->getJson('/api/v1/catalog', ['If-None-Match' => $res->headers->get('ETag')])->assertStatus(304);
