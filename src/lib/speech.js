@@ -63,8 +63,12 @@ function stopClip() {
 }
 async function playClip(id, onend) {
   // fetch → blob so the service worker's cache serves it offline (audio elements use range requests)
-  const r = await fetch(`${base}audio/${clipVoice()}/${id}.mp3`);
-  if (!r.ok) throw new Error('clip');
+  // A missing file can come back as the SPA's index.html with 200, so check the type too.
+  const isClip = (res) => res.ok && (res.headers.get('content-type') || '').startsWith('audio/');
+  let r = await fetch(`${base}audio/${clipVoice()}/${id}.mp3`);
+  // Newer clips exist only in the default voice for now: use it rather than the device's speech engine.
+  if (!isClip(r) && clipVoice() !== DEFAULT_VOICE) r = await fetch(`${base}audio/${DEFAULT_VOICE}/${id}.mp3`);
+  if (!isClip(r)) throw new Error('clip');
   stopClip();
   playerUrl = URL.createObjectURL(await r.blob());
   const a = new Audio(playerUrl);
