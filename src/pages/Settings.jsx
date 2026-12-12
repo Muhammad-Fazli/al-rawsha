@@ -4,7 +4,7 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
 import { savePrefs } from '../lib/me.js';
 import { resetAll, useStore } from '../lib/store.js';
-import { DEFAULT_VOICE, useSpeech, VOICES } from '../lib/speech.js';
+import { DEFAULT_VOICE, useSpeech, VOICE_CHOICE, VOICES } from '../lib/speech.js';
 import { setTheme } from '../lib/theme.js';
 
 function Row({ icon: Icon, title, to, children, as: Tag = 'div', ...rest }) {
@@ -81,7 +81,7 @@ export default function Settings() {
         </div>
       </section>
 
-      <section class="mt-6" aria-labelledby="voice">
+      {VOICE_CHOICE && <section class="mt-6" aria-labelledby="voice">
         <h2 id="voice" class="mb-2 px-1 text-caption font-bold text-muted">صدای تلفظ</h2>
         <div class={cx(CARD, 'p-4')}>
           <p class="mb-2 flex items-center gap-2 font-semibold">
@@ -103,7 +103,7 @@ export default function Settings() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       <section class="mt-6">
         {!confirm ? (

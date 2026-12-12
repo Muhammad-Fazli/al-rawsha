@@ -9,7 +9,11 @@ export const VOICES = [
   { id: 'rami', label: 'رامی', hint: 'صدای مردانه' },
 ];
 export const DEFAULT_VOICE = 'layla';
-const clipVoice = () => (VOICES.some((v) => v.id === getState().prefs.voice) ? getState().prefs.voice : DEFAULT_VOICE);
+// Off for now: only Layla covers every string, so everyone hears Layla (a saved choice is ignored).
+// Turn back on once Rami has the same clips; Settings shows the picker only when this is true.
+export const VOICE_CHOICE = false;
+const clipVoice = () =>
+  VOICE_CHOICE && VOICES.some((v) => v.id === getState().prefs.voice) ? getState().prefs.voice : DEFAULT_VOICE;
 
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 let voice = null;
