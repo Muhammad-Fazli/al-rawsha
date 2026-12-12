@@ -1,17 +1,79 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import preact from '@preact/preset-vite';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { APP_PATH, DOWNLOAD_PATH } from './src/lib/paths.js';
+
+const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+
+// Path tokens in the HTML pages, plus deep links in dev / preview (production does this in public/.htaccess).
+function appPaths() {
+  const rewrite = (req, _res, next) => {
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      const [pathname, query = ''] = (req.url || '').split('?');
+      const rest = (u) => (query ? u + '?' + query : u);
+      if ((pathname === APP_PATH || pathname.startsWith(APP_PATH + '/')) && !/\.[a-z0-9]+$/i.test(pathname)) {
+        req.url = rest(APP_PATH + '/index.html');
+      } else if (pathname === DOWNLOAD_PATH.replace(/\/$/, '')) {
+        req.url = rest(DOWNLOAD_PATH + 'index.html');
+      }
+    }
+    next();
+  };
+  return {
+    name: 'app-paths',
+    // `pre`: partials are pasted in first, so their tokens, scripts and assets are processed like the page's own.
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace(/<!--\s*@include\s+([\w-]+)\s*-->/g, (_, name) => readFileSync(here(`./src/site/partials/${name}.html`), 'utf8'))
+          .replaceAll('%APP_PATH%', APP_PATH)
+          .replaceAll('%DOWNLOAD_PATH%', DOWNLOAD_PATH),
+    },
+    // Block bodies: a returned value would be taken as a post-middleware hook.
+    configureServer(server) {
+      server.middlewares.use(rewrite);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite);
+    },
+  };
+}
 
 // Absolute base: with clean URLs (/learn/1/1) relative asset paths would break on deep links. For a sub-folder build set VITE_BASE=/folder/.
-export default defineConfig({
+// A production build must talk to the live API. A leftover localhost URL (e.g. from .env.production.local) used to ship
+// silently, so every login/logout then failed with "check your internet". Preview builds opt in with `--mode preview`.
+function liveApiGuard(mode) {
+  if (mode !== 'production') return { name: 'live-api-guard' };
+  const url = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_URL || '';
+  const bad = !/^https:\/\//.test(url) || /\/\/(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(url);
+  return {
+    name: 'live-api-guard',
+    buildStart() {
+      if (bad) {
+        throw new Error(
+          `VITE_API_URL for a production build must be the live https API (got "${url || 'empty'}"). ` +
+            'Set it in .env.production; for a local preview run "npm run build:preview" instead.'
+        );
+      }
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   base: process.env.VITE_BASE || '/',
   plugins: [
+    liveApiGuard(mode),
+    appPaths(),
     preact(),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false,
+      scope: '/', // lets /download/ be installable; navigations outside the app are never answered from cache (see navigateFallbackAllowlist)
       includeManifestIcons: false, // icons already match globPatterns below
       manifest: {
         id: '/',
@@ -20,12 +82,12 @@ export default defineConfig({
         description: 'آموزش لهجه لبنانی برای فارسی‌زبانان؛ درس، واژه، گرامر و فلش‌کارت — حتی بدون اینترنت.',
         lang: 'fa',
         dir: 'rtl',
-        start_url: '/',
-        scope: '/',
+        start_url: `${APP_PATH}/`,
+        scope: '/', // the download page, which offers the install, lives outside /app/
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F8F7F4',
-        theme_color: '#1F4E96',
+        theme_color: '#1F7A57',
         categories: ['education'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -42,7 +104,12 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        navigateFallback: 'index.html',
+        navigateFallback: 'app/index.html',
+        // Only app routes get the app shell; the landing and download pages are never answered by it.
+        navigateFallbackAllowlist: [new RegExp('^' + APP_PATH + '(/|$)')],
+        // Landing/download pages and release.json must never be served stale from the precache
+        // (release.json is edited on the server without a rebuild).
+        globIgnores: ['index.html', 'download/**', 'release.json', 'downloads/**'],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
@@ -70,5 +137,8 @@ export default defineConfig({
   build: {
     target: 'es2020',
     cssCodeSplit: true,
+    rollupOptions: {
+      input: { landing: here('index.html'), download: here('download/index.html'), app: here('app/index.html') },
+    },
   },
-});
+}));

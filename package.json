@@ -8,6 +8,7 @@
     "data": "node scripts/extract-data.mjs",
     "dev": "vite",
     "build": "vite build",
+    "build:preview": "vite build --mode preview",
     "preview": "vite preview"
   },
   "dependencies": {
