@@ -1,21 +1,20 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
-import { Chip, Scroller } from '../components/ui.jsx';
-import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { isVocab, topicBySlug, useItems } from '../lib/data.js';
+import { VocabSections } from '../components/VocabSections.jsx';
+import { isHeadword, isVocab, OTHER_SUB, topicBySlug, useItems } from '../lib/data.js';
 import { markSectionSeen } from '../lib/recent.js';
-import { faNum, KIND } from '../lib/text.js';
+import { faNum } from '../lib/text.js';
 
+/** One vocabulary topic, cut into its sub-topics (D-53). */
 export default function Topic({ slug }) {
   const tp = topicBySlug(slug);
-  const [kind, setKind] = useState('all');
   const { state, data, retry } = useItems();
 
   // Topics list words and verbs only (expressions and sentences have their own section).
   const all = useMemo(() => (data && tp ? data.filter((d) => isVocab(d) && d.tp === tp.slug) : []), [data, slug]);
-  const list = all.filter((d) => kind === 'all' || d.s === kind);
+  const groups = useMemo(() => [...(tp?.subs || []), OTHER_SUB].map((s) => ({ key: s.slug, t: s.t })), [slug]);
+  const heads = all.filter(isHeadword).length;
 
   useEffect(() => {
     if (tp) markSectionSeen({ to: `#/words/topic/${slug}`, title: tp.t, kind: 'topic' });
@@ -25,29 +24,10 @@ export default function Topic({ slug }) {
 
   return (
     <Page>
-      <TopBar back="/words" title={tp.t} subtitle={state === 'ready' ? `${faNum(all.length)} مورد` : undefined} />
-      <div class="space-y-2">
-        <Scroller label="نوع">
-          <Chip on={kind === 'all'} onClick={() => setKind('all')}>همه</Chip>
-          {['word', 'verb'].map((k) => (
-            <Chip key={k} on={kind === k} onClick={() => setKind(k)}>{KIND[k].plural}</Chip>
-          ))}
-        </Scroller>
-      </div>
-
-      <div class="mt-4">
-        {state === 'error' && <ErrorState onRetry={retry} />}
-        {state === 'loading' && <CardListSkeleton />}
-        {state === 'ready' &&
-          (list.length ? (
-            <>
-              <p class="mb-3 text-caption text-muted">{faNum(list.length)} مورد</p>
-              <IncrementalList items={list} resetKey={kind} render={(d) => <VocabularyCard key={d.id} item={d} />} />
-            </>
-          ) : (
-            <EmptyState title="در این فیلتر موردی نیست." text="نوع دیگری را انتخاب کن." />
-          ))}
-      </div>
+      <TopBar back="/words" title={tp.t} subtitle={state === 'ready' ? `${faNum(heads)} واژه` : undefined} />
+      {state === 'error' && <ErrorState onRetry={retry} />}
+      {state === 'loading' && <CardListSkeleton />}
+      {state === 'ready' && <VocabSections items={all} groups={groups} groupOf={(d) => d.st || ''} label="بخش‌های موضوع" />}
     </Page>
   );
 }

@@ -1,0 +1,27 @@
+/*
+  Public site (landing + download) — same tokens as the app (tokens.css), plus a few
+  marketing-only sizes. Same rules as app.css: utilities only, no @apply, no hex in class names.
+*/
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme {
+  --text-headline: 2.125rem;            /* 34px — landing headline, mobile */
+  --text-headline--line-height: 1.45;
+  --text-headline-lg: 3.25rem;          /* 52px — landing headline, desktop */
+  --text-headline-lg--line-height: 1.3;
+  --color-hero-accent: #ecdcae;     /* warm sand highlight on the green hero (from the canvas family) */
+  --container-site: 72rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+  /* FAQ chevron follows the native <details> state (no JS). */
+  .faq-chevron { transition: transform 200ms var(--ease-soft); }
+  details[open] .faq-chevron { transform: rotate(180deg); }
+}

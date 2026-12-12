@@ -80,9 +80,10 @@ function Line({ icon: Icon, label, value }) {
   );
 }
 
-export function ProfileDetails() {
+/** «مشخصات من» in Settings: name, place, age and the own photo. `startEditing` opens the form at once («تکمیل پروفایل»). */
+export function ProfileDetails({ startEditing = false }) {
   const profile = useStore('profile');
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(startEditing);
   const place = [profile.city?.name, profile.province].filter(Boolean).join('، ');
   const age = profile.birth_year ? `${faNum(profile.age)} سال · متولد ${faDigits(profile.birth_year)}` : '';
 
@@ -107,6 +108,7 @@ export function ProfileDetails() {
           <Line icon={Cake} label="سن" value={age} />
         </dl>
       )}
+      <PhotoControls />
       <p class="mt-3 text-caption text-muted">همه‌ی این‌ها اختیاری است و فقط خودت و مدیران الروشه آن را می‌بینید.</p>
     </section>
   );

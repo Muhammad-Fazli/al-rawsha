@@ -9,7 +9,7 @@ export function resolvedTheme(pref = getState().prefs.theme) {
 export function applyTheme() {
   const t = resolvedTheme();
   document.documentElement.dataset.theme = t;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#12305F' : '#1F4E96'));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', t === 'dark' ? '#14503B' : '#1F7A57'));
 }
 
 export function setTheme(theme) {

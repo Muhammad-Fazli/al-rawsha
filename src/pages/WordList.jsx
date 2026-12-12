@@ -1,10 +1,14 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { CategoryCard } from '../components/WordRows.jsx';
+import { TOPIC_ICONS } from '../components/WordTiles.jsx';
+import { topicArt } from '../lib/topicArt.js';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
-import { countVocab, isVocab, TOPICS, useItems } from '../lib/data.js';
+import { VocabSections } from '../components/VocabSections.jsx';
+import { Sparkles } from 'lucide-preact';
+import { countVocab, isHeadword, isVocab, TOPICS, useItems } from '../lib/data.js';
 import { markSectionSeen } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
 
@@ -21,12 +25,27 @@ const CATEGORY_PAGES = {
     title: 'واژه‌آموزی موضوعی',
     rows: (items) => {
       const n = countVocab(items, (d) => d.tp);
-      return TOPICS.map((tp) => ({ to: `#/words/topic/${tp.slug}`, title: tp.t, sub: items ? `${faNum(n[tp.slug] || 0)} مورد` : undefined }));
+      return TOPICS.map((tp) => ({ to: `#/words/topic/${tp.slug}`, title: tp.t, sub: items ? `${faNum(n[tp.slug] || 0)} مورد` : undefined, topic: tp }));
     },
   },
 };
 
 const LISTS = {};
+
+/** The round picture at the start of a topic row: its scene, or its icon when it has none yet. */
+function TopicLead({ tp }) {
+  const art = topicArt(tp.slug, 'disc');
+  if (art) return <img src={art} alt="" width="48" height="48" loading="lazy" decoding="async" class="size-12 shrink-0" />;
+  const Icon = TOPIC_ICONS[tp.icon] || Sparkles;
+  return (
+    <span class="grid size-12 shrink-0 place-items-center rounded-full bg-sunken text-muted">
+      <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+    </span>
+  );
+}
+
+/** A level's words, cut by topic so a level of 1,800 words reads as small sections. */
+const TOPIC_GROUPS = TOPICS.map((tp) => ({ key: tp.slug, t: tp.t }));
 
 export default function WordList({ kind }) {
   const { state, data, retry } = useItems();
@@ -50,7 +69,7 @@ export default function WordList({ kind }) {
         <TopBar back="/words" title={cat.title} />
         <div class="space-y-3">
           {cat.rows(data).map((r) => (
-            <CategoryCard key={r.to} to={r.to} title={r.title} sub={r.sub} />
+            <CategoryCard key={r.to} to={r.to} title={r.title} sub={r.sub} lead={r.topic && <TopicLead tp={r.topic} />} />
           ))}
         </div>
       </Page>
@@ -60,7 +79,7 @@ export default function WordList({ kind }) {
 
   return (
     <Page>
-      <TopBar back="/words" title={conf.title} subtitle={state === 'ready' ? `${faNum(list.length)} مورد${conf.sub ? ` · ${conf.sub}` : ''}` : conf.sub} />
+      <TopBar back="/words" title={conf.title} subtitle={state === 'ready' ? `${faNum(list.filter(isHeadword).length)} واژه${conf.sub ? ` · ${conf.sub}` : ''}` : conf.sub} />
       {state === 'error' && <ErrorState onRetry={retry} />}
       {state === 'loading' && <CardListSkeleton />}
       {state === 'ready' && kind === 'idioms' && list.length > 0 &&
@@ -76,7 +95,10 @@ export default function WordList({ kind }) {
             </section>
           );
         })}
-      {state === 'ready' && kind !== 'idioms' &&
+      {state === 'ready' && level > 0 && (
+        <VocabSections items={list} groups={TOPIC_GROUPS} groupOf={(d) => d.tp} label="موضوع‌های این سطح" />
+      )}
+      {state === 'ready' && !level && kind !== 'idioms' &&
         (list.length ? (
           <IncrementalList items={list} resetKey={kind} render={(d) => <VocabularyCard key={d.id} item={d} />} />
         ) : (

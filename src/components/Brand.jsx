@@ -27,6 +27,23 @@ export function Logo() {
   );
 }
 
+/** Eight-pointed star on a repeating tile, like the floor tiles of old Beirut houses. Takes its colour from the parent (decorative). */
+export function TilePattern({ class: c }) {
+  return (
+    <svg class={c} aria-hidden="true" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <defs>
+        <pattern id="mosaic" width="28" height="28" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <rect x="6" y="6" width="16" height="16" />
+            <rect x="6" y="6" width="16" height="16" transform="rotate(45 14 14)" />
+          </g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#mosaic)" />
+    </svg>
+  );
+}
+
 /** Repeating arcade pattern for hero surfaces (decorative). */
 export function ArchPattern({ class: c }) {
   return (

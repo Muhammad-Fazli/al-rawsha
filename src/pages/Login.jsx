@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { ArrowLeft, Check, Pencil, Smartphone } from 'lucide-preact';
+import { ArrowLeft, ArrowRight, Check, Pencil } from 'lucide-preact';
 import { Logo } from '../components/Brand.jsx';
-import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
-import { Button, cx } from '../components/ui.jsx';
+import { Button, cx, IconButton } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import { apiEnabled } from '../lib/api.js';
 import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js';
-import { importPending } from '../lib/me.js';
+import { moveDeviceDataToAccount } from '../lib/me.js';
+import { getState } from '../lib/store.js';
 import { dropIntent, pendingIntent, resumeIntent } from '../lib/intent.js';
-import { ImportPrompt } from '../components/ImportPrompt.jsx';
 // Register the actions a guest may resume after login (D-10), even if login was reloaded.
 import '../lib/leitner.js';
 import '../lib/mywords.js';
@@ -57,19 +56,19 @@ function PhoneStep({ initial, onSent }) {
 
   return (
     <form onSubmit={submit} noValidate class="animate-fade-up">
-      <h1 class="text-h2 font-black">ورود یا ثبت‌نام</h1>
-      <p class="mt-1 text-muted">شماره موبایلت را وارد کن تا کد ورود برایت پیامک شود.</p>
+      <h1 class="text-h2 font-black">همین حالا با الروشه شروع کن!</h1>
+      <p class="mt-1 text-muted">با شماره‌ی موبایلت وارد شو؛ مسیر یادگیری‌ات در حسابت ذخیره می‌شود. حساب نداری؟ خودکار ساخته می‌شود.</p>
 
       <label for="phone" class="mt-6 mb-2 block font-semibold">شماره موبایل</label>
-      <div class={cx('flex h-14 items-center gap-2 border bg-surface px-4 rounded-lg transition-shadow duration-150 focus-within:shadow-focus', showError ? 'border-danger' : 'border-line focus-within:border-brand')}>
-        <Smartphone size={20} class="shrink-0 text-muted" aria-hidden="true" />
+      <div dir="ltr" class={cx('flex h-14 items-center gap-2 border bg-surface px-4 rounded-lg transition-shadow duration-150 focus-within:shadow-focus', showError ? 'border-danger' : 'border-line focus-within:border-brand')}>
+        <span class="shrink-0 border-e border-line pe-3 text-body-lg font-bold text-muted">+۹۸</span>
         <input
           id="phone"
           type="tel"
           inputMode="numeric"
           autoComplete="tel"
           dir="ltr"
-          placeholder="۰۹۱۲ ۳۴۵ ۶۷۸۹"
+          placeholder="۹۱۲ ۳۴۵ ۶۷۸۹"
           value={value}
           onInput={(e) => {
             setValue(e.currentTarget.value);
@@ -79,11 +78,12 @@ function PhoneStep({ initial, onSent }) {
           aria-invalid={showError ? 'true' : 'false'}
           aria-describedby="phone-hint"
           autoFocus
-          class="h-full min-w-0 flex-1 bg-transparent text-end text-body-lg font-semibold tracking-wide text-ink outline-none placeholder:font-normal placeholder:text-muted"
+          class="h-full min-w-0 flex-1 bg-transparent text-start text-body-lg font-semibold tracking-wide text-ink outline-none placeholder:font-normal placeholder:text-muted"
         />
       </div>
-      <p id="phone-hint" class={cx('mt-2 text-caption', showError ? 'font-semibold text-danger' : 'text-muted')} role={showError ? 'alert' : undefined}>
-        {serverError || (showError ? 'شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : 'مثلاً ۰۹۱۲۳۴۵۶۷۸۹ — اعداد فارسی هم قبول است.')}
+      {/* Only a problem is worth a line under the field. */}
+      <p id="phone-hint" class="mt-2 min-h-5 text-caption font-semibold text-danger" role={serverError || showError ? 'alert' : undefined}>
+        {serverError || (showError ? 'شماره باید ۱۱ رقم باشد و با ۰۹ شروع شود.' : '')}
       </p>
 
       <Button type="submit" size="lg" class="mt-6 w-full" disabled={busy} aria-busy={busy ? 'true' : 'false'}>
@@ -225,7 +225,7 @@ function OtpStep({ phone, onEdit, onVerified }) {
       <div class="mt-2 text-center">
         {left > 0 ? (
           <p class="text-body text-muted">
-            ارسال مجدد کد تا <span class="font-bold text-ink">{clock(left)}</span>
+            ارسال مجدد کد تا <span dir="ltr" class="inline-block font-bold text-ink">{clock(left)}</span>
           </p>
         ) : (
           <Button variant="ghost" onClick={resend} disabled={busy}>
@@ -273,25 +273,32 @@ export default function Login() {
   const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
   const [reason] = useState(() => pendingIntent()?.reason);
+  // Someone already signed in who opens /login by hand goes home (only checked on arrival, not mid-login).
+  const [alreadyIn] = useState(() => !!getState().account.phone);
+  useEffect(() => {
+    if (alreadyIn) navigate('/', null, { replace: true });
+  }, []);
   // Leaving without signing in cancels the action; after success it was already used. A reload keeps it.
   useEffect(() => dropIntent, []);
 
+  const entering = step === 'phone' || step === 'otp';
+  const back = () => (step === 'otp' ? setStep('phone') : navigate('/welcome'));
+
   return (
-    <Page>
-      <TopBar back="/profile" title={step === 'otp' ? 'تأیید شماره' : 'ورود'} />
-      <div class="mx-auto max-w-sm pt-2">
-        {(step === 'phone' || step === 'otp') && (
-          <div class="mb-8 flex justify-center">
-            <Logo />
-          </div>
+    <div class="mx-auto flex min-h-dvh max-w-sm flex-col px-6 pb-8">
+      <header class="grid h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center pt-2">
+        {entering ? (
+          <IconButton label="بازگشت" onClick={back}>
+            <ArrowRight size={22} />
+          </IconButton>
+        ) : (
+          <span />
         )}
-        {/* step indicator */}
-        {(step === 'phone' || step === 'otp') && (
-          <div class="mb-6 flex gap-1.5" aria-label={`مرحله ${faNum(step === 'phone' ? 1 : 2)} از ۲`} role="img">
-            <span class="h-1 flex-1 bg-brand rounded-full" />
-            <span class={cx('h-1 flex-1 rounded-full transition-colors duration-300', step === 'otp' ? 'bg-brand' : 'bg-line')} />
-          </div>
-        )}
+        <div class="flex justify-center">
+          <Logo />
+        </div>
+      </header>
+      <div class="flex-1 pt-10">
         {step === 'phone' && reason && (
           <p class="mb-4 bg-brand-soft p-3 text-caption font-semibold text-brand rounded-lg" role="note">
             {reason}
@@ -310,13 +317,17 @@ export default function Login() {
           <OtpStep
             phone={phone}
             onEdit={() => setStep('phone')}
-            onVerified={() => setStep(importPending() ? 'import' : 'done')}
+            onVerified={() => { moveDeviceDataToAccount(); setStep('done'); }}
           />
         )}
         {/* D-11: offer once to move this device's progress into the account */}
-        {step === 'import' && <ImportPrompt onDone={() => setStep('done')} />}
         {step === 'done' && <SuccessStep />}
       </div>
-    </Page>
+      {entering && (
+        <p class="mt-8 text-center text-caption text-muted">
+          ورود شما به منزله‌ی پذیرش <a href="#/settings/rules" class="font-semibold text-brand underline-offset-4 hover:underline">قوانین الروشه</a> است.
+        </p>
+      )}
+    </div>
   );
 }

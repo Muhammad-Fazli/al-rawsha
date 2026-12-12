@@ -37,6 +37,8 @@ const defaults = {
   score: { total: 0, awarded: {} },
   // Lesson quizzes: best score (0–100) per lesson "l-h".
   quiz: { best: {} },
+  // First-run intro (src/pages/Welcome.jsx): shown once, before the first sign-in.
+  onboarding: { seen: false },
   // Who is signed in — a cache of the server session (src/lib/auth.js), not the source of truth.
   account: { phone: null, at: null, subscription: false },
   // Profile fields from the server (D-36 … D-40); empty when signed out. See src/lib/me.js.

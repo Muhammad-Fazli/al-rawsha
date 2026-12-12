@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>الروشه — آموزش لهجه لبنانی برای فارسی‌زبانان</title>
+    <meta name="description" content="آموزش لهجه لبنانی برای فارسی‌زبانان: ۳۰ درس در سه سطح، بیش از ۴۰۰۰ واژه و جمله با معنی فارسی، گرامر، مکالمه و فلش‌کارت. بدون اینترنت هم کار می‌کند." />
+    <meta name="theme-color" content="#1F7A57" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14503B" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- canonical: add <link rel="canonical" href="https://YOUR-DOMAIN/"> when the production domain is known -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:title" content="الروشه — لهجه لبنانی برای فارسی‌زبانان" />
+    <meta property="og:description" content="درس، واژه، گرامر و فلش‌کارت لهجه لبنانی با ترجمه فارسی." />
+    <meta property="og:image" content="/icons/icon-512.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="preload" href="/fonts/IRANYekanX/IRANYekanXVFaNumVF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Tajrid/Tajrid-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem('sf:prefs') || '{}').theme || 'system';
+          var dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>برای استفاده از الروشه، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

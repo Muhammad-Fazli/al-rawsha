@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'preact/hooks';
-import { Check, ChevronLeft, RotateCcw } from 'lucide-preact';
+import { ChevronLeft, Lightbulb, ListChecks, RotateCcw, Target } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { ChapterPath, CourseSummary, lessonStates } from '../components/GrammarPath.jsx';
 import { Quiz, QuizResult } from '../components/Quiz.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState } from '../components/States.jsx';
-import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
+import { Button, CARD, cx, TONE_SOFT, toneAt } from '../components/ui.jsx';
 import { CHAPTERS, grammarLesson, grammarProgress, hasGrammarLesson, LESSONS, loadGrammarLesson, saveGrammarScore } from '../lib/grammar.js';
 import { href } from '../lib/router.js';
 import { faNum } from '../lib/text.js';
@@ -17,43 +18,14 @@ export default function Grammar({ n }) {
 function Outline() {
   const done = grammarProgress();
   const finished = LESSONS.filter((ls) => done[ls.n]).length;
+  const { state, next } = lessonStates(LESSONS, done);
   return (
     <Page>
-      <TopBar back="/learn" title="گرامر" subtitle={`دوره‌ی قدم‌به‌قدم · ${faNum(finished)} از ${faNum(LESSONS.length)} درس`} />
-      <div class="mt-3 space-y-6">
-        {CHAPTERS.map((c) => (
-          <section key={c.n} aria-labelledby={`gch-${c.n}`}>
-            <h2 id={`gch-${c.n}`} class="mb-2 text-h3 font-extrabold">
-              <span class="text-muted">فصل {faNum(c.n)} · </span>
-              {c.t}
-            </h2>
-            <ol class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
-              {c.lessons.map((ls) => {
-                const ready = hasGrammarLesson(ls.n);
-                const row = (
-                  <>
-                    <span class={cx('grid size-8 shrink-0 place-items-center rounded-full text-caption font-bold', done[ls.n] ? 'bg-secondary text-canvas' : 'bg-sunken text-muted')}>
-                      {done[ls.n] ? <Check size={16} aria-label="خوانده شده" /> : faNum(ls.n)}
-                    </span>
-                    <span class="min-w-0 flex-1">
-                      <span class="block font-bold leading-snug">{ls.t}</span>
-                      {!ready && <span class="block text-caption text-muted">به‌زودی</span>}
-                    </span>
-                    {ready && <ChevronLeft size={20} class="shrink-0 text-muted" aria-hidden="true" />}
-                  </>
-                );
-                return (
-                  <li key={ls.n}>
-                    {ready ? (
-                      <a href={href(`/grammar/${ls.n}`)} class={cx('flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-sunken/60', PRESS)}>{row}</a>
-                    ) : (
-                      <div class="flex min-h-16 items-center gap-3 px-4 py-3 opacity-70">{row}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+      <TopBar back="/learn" title="گرامر" subtitle="دوره‌ی قدم‌به‌قدم" />
+      <CourseSummary finished={finished} total={LESSONS.length} next={next} />
+      <div class="mt-8 space-y-8">
+        {CHAPTERS.map((c, i) => (
+          <ChapterPath key={c.n} chapter={c} tone={toneAt(i)} state={state} done={done} />
         ))}
       </div>
     </Page>
@@ -78,11 +50,16 @@ function Lesson({ n }) {
         <EmptyState title="این درس هنوز آماده نیست." />
       ) : (
         <>
-          {body.goal && <p class="mt-3 rounded-lg bg-brand-soft p-4 font-semibold text-brand">{body.goal}</p>}
+          {body.goal && <Goal text={body.goal} />}
           <div class="lesson-prose mt-2">{body.blocks.map((b, i) => <Block key={i} b={b} />)}</div>
           {body.quiz?.length > 0 && (
-            <section class="mt-8" aria-labelledby="g-quiz">
-              <h2 id="g-quiz" class="mb-3 text-h3 font-extrabold">خودت را بسنج</h2>
+            <section class="mt-10 border-t border-line pt-6" aria-labelledby="g-quiz">
+              <h2 id="g-quiz" class="mb-3 flex items-center gap-2 text-h3 font-extrabold">
+                <span class={cx('grid size-9 place-items-center rounded-xl', TONE_SOFT.secondary)}>
+                  <ListChecks size={20} aria-hidden="true" />
+                </span>
+                خودت را بسنج
+              </h2>
               <Quiz
                 key={n}
                 build={() => body.quiz}
@@ -119,28 +96,63 @@ function Cell({ c }) {
   );
 }
 
+/** «هدف این درس»: what the learner will be able to do, on a soft card at the top of the lesson. */
+function Goal({ text }) {
+  return (
+    <section aria-label="هدف این درس" class="mt-3 flex gap-3 rounded-2xl bg-brand-soft p-4">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-brand shadow-xs">
+        <Target size={20} aria-hidden="true" />
+      </span>
+      <div class="min-w-0">
+        <p class="text-caption font-bold text-brand">هدف این درس</p>
+        <p class="font-semibold leading-relaxed text-ink">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+/** A side note («نکته»): a lightbulb on the warm accent tone. */
+function Tip({ text }) {
+  return (
+    <aside class="my-4 flex gap-3 rounded-2xl bg-accent-soft p-4 text-body">
+      <Lightbulb size={20} class="mt-1 shrink-0 text-accent" aria-hidden="true" />
+      <p class="!my-0">{text}</p>
+    </aside>
+  );
+}
+
+/** An example: the Arabic line large, its pronunciation and meaning below, with a play button. */
+function Example({ b }) {
+  return (
+    <div class={cx(CARD, 'my-2.5 flex items-start gap-3 rounded-2xl border-s-4 border-s-brand/50 p-4')}>
+      <div class="min-w-0 flex-1">
+        <p lang="ar" class="!my-0 text-ar-lg font-bold">{b.ar}</p>
+        <p class="!my-0 text-caption text-muted">{b.pr}</p>
+        <p class="!mb-0 !mt-1 text-body font-semibold">{b.fa}</p>
+        {b.note && <p class="!mb-0 !mt-2 border-t border-line pt-2 text-caption text-muted">{b.note}</p>}
+      </div>
+      <SpeakButton text={b.ar} />
+    </div>
+  );
+}
+
 function Block({ b }) {
   switch (b.type) {
     case 'h':
-      return <h3 class="mt-6 text-h3 font-extrabold">{b.fa}</h3>;
+      return (
+        <h3 class="mt-8 flex items-center gap-2 text-h3 font-extrabold">
+          <span aria-hidden="true" class="h-5 w-1 shrink-0 rounded-full bg-brand" />
+          {b.fa}
+        </h3>
+      );
     case 'p':
       return <p>{b.fa}</p>;
     case 'tip':
-      return <p class="nt">{b.fa}</p>;
+      return <Tip text={b.fa} />;
     case 'vs':
-      return <p class="rounded-lg bg-sunken p-3 text-body">{b.fa}</p>;
+      return <p class="rounded-2xl bg-sunken p-4 text-body">{b.fa}</p>;
     case 'ex':
-      return (
-        <div class={cx(CARD, 'my-2 flex items-start gap-3 p-3')}>
-          <div class="min-w-0 flex-1">
-            <p lang="ar" class="a !my-0">{b.ar}</p>
-            <p class="!my-0 text-caption text-muted">{b.pr}</p>
-            <p class="!my-0 text-body">{b.fa}</p>
-            {b.note && <p class="!mb-0 !mt-1 text-caption text-muted">{b.note}</p>}
-          </div>
-          <SpeakButton text={b.ar} size="sm" />
-        </div>
-      );
+      return <Example b={b} />;
     case 'table':
       return (
         <div class="overflow-x-auto">

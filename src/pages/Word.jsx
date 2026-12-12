@@ -1,15 +1,13 @@
 import { useEffect } from 'preact/hooks';
-import { BookOpen, ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
-import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
+import { Button } from '../components/ui.jsx';
 import { WordBody, WordHero } from '../components/WordPager.jsx';
-import { lessonOf, useItems } from '../lib/data.js';
-import { href } from '../lib/router.js';
+import { useItems } from '../lib/data.js';
 import { removeCard } from '../lib/leitner.js';
 import { markSeen } from '../lib/recent.js';
 import { useCards } from '../lib/store.js';
-import { faNum, KIND, LEVELS, titleLang } from '../lib/text.js';
+import { KIND } from '../lib/text.js';
 
 const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
 function when(ts) {
@@ -38,10 +36,9 @@ export default function Word({ id }) {
     );
   }
 
-  const lesson = lessonOf(item.l, item.h);
   return (
     <Page>
-      <TopBar back="/words" title={KIND[item.s].label} subtitle={`${LEVELS[item.l].short} · درس ${faNum(item.h)}: ${lesson?.t || ''}`} />
+      <TopBar back="/words" title={KIND[item.s].label} />
 
       <div class="animate-fade-up">
         <WordHero item={item} />
@@ -56,19 +53,6 @@ export default function Word({ id }) {
         <WordBody item={item} />
       </div>
 
-      {/* Source lesson */}
-      {lesson && (
-        <a href={href(`/learn/${item.l}/${item.h}`, { tab: 'words' })} class={cx(CARD, 'mt-6 flex items-center gap-3 p-4 hover:border-line-strong', PRESS)}>
-          <span class="grid size-11 shrink-0 place-items-center bg-secondary-soft text-secondary rounded-md">
-            <BookOpen size={20} aria-hidden="true" />
-          </span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-caption text-muted">از درس {faNum(item.h)} · {LEVELS[item.l].short}</span>
-            <span lang={titleLang(lesson.t)} class="block truncate font-bold">{lesson.t}</span>
-          </span>
-          <ChevronLeft size={20} class="shrink-0 text-muted" aria-hidden="true" />
-        </a>
-      )}
 
     </Page>
   );

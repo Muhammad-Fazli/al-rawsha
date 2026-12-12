@@ -10,26 +10,28 @@ export const cx = (...a) => a.filter(Boolean).join(' ');
 export const PRESS = 'transition duration-150 ease-out active:scale-98';
 
 /** Standard card surface. */
-export const CARD = 'border border-line bg-surface rounded-lg shadow-xs';
+export const CARD = 'border border-line bg-surface rounded-xl shadow-xs';
 
-const BTN_BASE = 'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none disabled:pointer-events-none disabled:opacity-50';
+// Buttons: round, tall, and they sit on a solid "step" (see --shadow-step-* in tokens.css).
+// Pressing sinks the button onto its step. Flat variants (soft, ghost) have no step, so they only sink slightly.
+const BTN_BASE = 'inline-flex items-center justify-center gap-2 font-bold whitespace-nowrap select-none transition duration-150 ease-[var(--ease-soft)] active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-50';
 const BTN_SIZE = {
-  sm: 'h-9 px-3 text-caption rounded-md',
-  md: 'h-11 px-4 text-body rounded-md',
-  lg: 'h-13 px-6 text-body-lg rounded-lg',
+  sm: 'h-10 px-4 text-caption rounded-xl',
+  md: 'h-12 px-5 text-body rounded-xl',
+  lg: 'h-14 px-7 text-body-lg rounded-2xl',
 };
 const BTN_VARIANT = {
-  primary: 'bg-brand text-on-brand shadow-xs hover:bg-brand-strong',
-  secondary: 'border border-line bg-surface text-ink hover:border-line-strong',
+  primary: 'bg-brand text-on-brand shadow-step-brand hover:bg-brand-strong',
+  secondary: 'border border-line-strong bg-surface text-ink shadow-step-line hover:bg-sunken/50',
   soft: 'bg-brand-soft text-brand hover:brightness-95',
   ghost: 'text-ink hover:bg-sunken',
-  onHero: 'bg-white text-on-hero-btn shadow-sm hover:bg-white/90',
-  danger: 'bg-danger text-canvas shadow-xs hover:brightness-95',
+  onHero: 'bg-white text-on-hero-btn shadow-step-dark hover:bg-white/90',
+  danger: 'bg-danger text-canvas shadow-step-dark hover:brightness-95',
 };
 
 export function Button({ as: Tag = 'button', variant = 'primary', size = 'md', class: c, children, ...rest }) {
   return (
-    <Tag class={cx(BTN_BASE, BTN_SIZE[size], BTN_VARIANT[variant], PRESS, c)} {...(Tag === 'button' ? { type: 'button' } : {})} {...rest}>
+    <Tag class={cx(BTN_BASE, BTN_SIZE[size], BTN_VARIANT[variant], c)} {...(Tag === 'button' ? { type: 'button' } : {})} {...rest}>
       {children}
     </Tag>
   );
@@ -56,8 +58,8 @@ export function Chip({ on, class: c, children, ...rest }) {
       type="button"
       aria-pressed={on ? 'true' : 'false'}
       class={cx(
-        'h-9 shrink-0 px-4 text-caption font-semibold border rounded-full',
-        on ? 'border-ink bg-ink text-canvas' : 'border-line bg-surface text-muted hover:text-ink',
+        'h-10 shrink-0 px-4 text-caption font-bold border rounded-full',
+        on ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
         PRESS,
         c,
       )}
@@ -72,10 +74,15 @@ export const TONE_SOFT = {
   secondary: 'bg-secondary-soft text-secondary',
   accent: 'bg-accent-soft text-accent',
   brand: 'bg-brand-soft text-brand',
+  gold: 'bg-gold-soft text-gold',
   neutral: 'bg-sunken text-muted',
 };
-export const TONE_TEXT = { secondary: 'text-secondary', accent: 'text-accent', brand: 'text-brand' };
-export const TONE_BG = { secondary: 'bg-secondary', accent: 'bg-accent', brand: 'bg-brand' };
+/** Lists of tinted items (topic tiles, grammar chapters) take these tones in turn, so neighbours never share a colour. */
+const TONE_CYCLE = ['secondary', 'brand', 'accent'];
+export const toneAt = (i) => TONE_CYCLE[i % TONE_CYCLE.length];
+
+export const TONE_TEXT = { secondary: 'text-secondary', accent: 'text-accent', brand: 'text-brand', gold: 'text-gold' };
+export const TONE_BG = { secondary: 'bg-secondary', accent: 'bg-accent', brand: 'bg-brand', gold: 'bg-gold' };
 
 export function Badge({ tone = 'neutral', class: c, children }) {
   return <span class={cx('inline-flex h-6 items-center gap-1 px-2 text-caption font-semibold rounded-sm', TONE_SOFT[tone], c)}>{children}</span>;
@@ -89,11 +96,11 @@ export function LevelBadge({ l, class: c }) {
   );
 }
 
-/** The width is a runtime value — the one place an inline style is unavoidable. */
+/** Fills from left to right (a progress line reads like a number line, also in RTL). The width is a runtime value: the one inline style. */
 export function ProgressBar({ value, max = 1, tone = 'brand', label, class: c, track = 'bg-sunken' }) {
   const pct = max ? Math.round((value / max) * 100) : 0;
   return (
-    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label} class={cx('h-1.5 w-full overflow-hidden rounded-full', track, c)}>
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label} dir="ltr" class={cx('h-1.5 w-full overflow-hidden rounded-full', track, c)}>
       <div class={cx('h-full rounded-full transition-[width] duration-300 ease-out', TONE_BG[tone] || tone)} style={{ width: `${pct}%` }} />
     </div>
   );

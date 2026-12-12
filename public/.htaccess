@@ -1,7 +1,20 @@
-# Clean URLs: send every path that is not a real file/folder to the app.
+# Landing page at /, web app under /app/, download page at /download/.
 RewriteEngine On
+
+# Always HTTPS.
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.html [L]
+
+# Real files and folders (assets, index.html, download/, release.json ...) are served as they are.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# App routes (/app/learn/1/1 ...): the app shell.
+RewriteRule ^app(/.*)?$ app/index.html [L]
+
+# /download -> /download/
+RewriteRule ^download$ /download/ [L,R=301]
+
+# Old links (/learn/1/1, /word/abc, links shared by the Telegram bot): same path, now under /app/.
+RewriteRule ^(.+)$ /app/$1 [L,R=301,QSA]

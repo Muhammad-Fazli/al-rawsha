@@ -2,7 +2,7 @@ import { Layers } from 'lucide-preact';
 import { SpeakButton } from './SpeakButton.jsx';
 import { SaveButton, WordActions } from './WordActions.jsx';
 import { Badge, CARD, cx } from './ui.jsx';
-import { KIND } from '../lib/text.js';
+import { faNum, KIND } from '../lib/text.js';
 import { href } from '../lib/router.js';
 import { useCards } from '../lib/store.js';
 
@@ -23,7 +23,8 @@ export function ExampleLine({ text, class: c }) {
  * The whole card opens the word's detail page (stretched link); buttons sit above it.
  * `featured` = the best search match: bigger headword and both learning actions inline.
  */
-export function VocabularyCard({ item: d, featured }) {
+/** `forms`: the word's other forms (a verb's conjugations, repeats), listed small under it. */
+export function VocabularyCard({ item: d, featured, forms }) {
   const practising = !!useCards()[d.id];
   const long = d.s === 'sentence';
   const ex = d.e[0];
@@ -63,6 +64,24 @@ export function VocabularyCard({ item: d, featured }) {
       )}
 
       {ex && <ExampleLine text={ex} class="mt-3" />}
+
+      {forms?.length > 0 && (
+        <details class="relative z-10 mt-3 border-t border-line pt-2">
+          <summary class="cursor-pointer text-caption font-bold text-brand">
+            {d.s === 'verb' ? 'صرف و شکل‌های دیگر' : 'شکل‌های دیگر'} ({faNum(forms.length)})
+          </summary>
+          <ul class="mt-2 space-y-1.5">
+            {forms.map((f) => (
+              <li key={f.id}>
+                <a href={href(`/word/${f.id}`)} class="flex items-baseline gap-2 rounded-md hover:bg-sunken/60">
+                  <span lang="ar" dir="rtl" class="text-ar font-bold">{f.a}</span>
+                  <span class="text-caption text-muted">{f.m}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {featured && <WordActions item={d} class="relative z-10 mt-4" />}
     </article>

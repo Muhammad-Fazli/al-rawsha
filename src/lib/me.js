@@ -157,6 +157,20 @@ export async function importLocal() {
   return res.summary;
 }
 
+let moving = null;
+
+/**
+ * Everything this device holds goes into the account without asking: whoever signs in with a number owns
+ * one panel, and what they did here belongs in it. Safe to repeat (the server merges, nothing is deleted, a
+ * backup stays on the device). Never throws: if the server can't be reached the data stays pending and the next
+ * call (next sign-in, or opening the profile) tries again. One move at a time.
+ */
+export function moveDeviceDataToAccount() {
+  if (!importPending()) return Promise.resolve(false);
+  moving ||= importLocal().then(() => true, () => false).finally(() => { moving = null; });
+  return moving;
+}
+
 /**
  * Bring the account's synced data into the cache (stage 4: «کلمات من»; later stages add the rest).
  * Skipped while this device still has data waiting to be imported, so nothing local is overwritten.

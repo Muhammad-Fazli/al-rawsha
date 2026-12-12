@@ -14,7 +14,7 @@ export function LessonTrack({ l, h, done }) {
   const doneN = lessons.filter((x) => done[`${l}-${x.h}`]).length;
   return (
     <div class="mb-4 flex items-center gap-3" role="img" aria-label={`${LEVELS[l].short}، درس ${faNum(h)} از ${faNum(lessons.length)}؛ ${faNum(doneN)} درس تمام‌شده`}>
-      <div class="flex flex-1 gap-1" aria-hidden="true">
+      <div dir="ltr" class="flex flex-1 gap-1" aria-hidden="true">
         {lessons.map((x) => (
           <span
             key={x.h}
@@ -25,7 +25,7 @@ export function LessonTrack({ l, h, done }) {
           />
         ))}
       </div>
-      <span class="shrink-0 text-caption font-semibold text-muted" aria-hidden="true">
+      <span dir="ltr" class="shrink-0 text-caption font-semibold text-muted" aria-hidden="true">
         {faNum(h)}/{faNum(lessons.length)}
       </span>
     </div>

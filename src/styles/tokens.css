@@ -1,0 +1,243 @@
+/*
+  Shared design tokens: fonts, @theme, dark theme, base element styles, reduced motion.
+  Imported by the app (app.css) and by the public site pages (site.css), after @import "tailwindcss".
+*/
+
+/* ───────────── Fonts (bundled locally) ───────────── */
+@font-face {
+  font-family: "IRANYekanX";
+  src:
+    url("/fonts/IRANYekanX/IRANYekanXVFaNumVF.woff2") format("woff2-variations"),
+    url("/fonts/IRANYekanX/IRANYekanXVFaNumVF.woff") format("woff-variations");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Arabic / Lebanese text — Tajrid (the user's licensed files). Only the two weights the UI uses. */
+@font-face {
+  font-family: "Tajrid";
+  src: url("/fonts/Tajrid/Tajrid-Regular.woff2") format("woff2");
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Tajrid";
+  src: url("/fonts/Tajrid/Tajrid-Bold.woff2") format("woff2");
+  font-weight: 600 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Dark mode follows data-theme on <html> (System / Light / Dark resolved in JS). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ───────────── Design tokens ───────────── */
+@theme {
+  /* Colors — surfaces & text */
+  --color-canvas: #f6efe2;
+  --color-surface: #fffbf3;
+  --color-sunken: #ede4d2;
+  --color-ink: #2a241c;
+  --color-muted: #74695a;
+  --color-line: #e8dcc6;
+  --color-line-strong: #d6c8aa;
+
+  /* Colors — brand (green), secondary (fresh green), accent (warm red), danger (errors only).
+     Same palette as the logo: olive arch on lajvard, one white dot. */
+  --color-brand: #1f7a57;
+  --color-brand-strong: #165c42;
+  --color-brand-edge: #0f4a34;    /* the lower "step" under a primary button */
+  --color-brand-soft: #dcefe4;
+  --color-on-brand: #ffffff;
+  --color-secondary: #5f9e2f;
+  --color-secondary-soft: #e5f0d6;
+  --color-gold: #a8741a;          /* brass of a dallah (coffee pot) */
+  --color-gold-soft: #f7ebcc;
+  --color-accent: #c0392b;
+  --color-accent-soft: #fbece8;
+  --color-danger: #b3261e;
+
+  /* Colors — hero surface */
+  --color-hero: #1d6e50;
+  --color-hero-ink: #ffffff;
+  --color-hero-muted: #bfe3d2;
+  --color-on-hero-btn: #1d6e50;
+
+  /* Typography */
+  /* Two typographic roles: Persian/UI = IRANYekanX, Arabic/Lebanese = Tajrid. */
+  --font-sans: "IRANYekanX", Tahoma, system-ui, sans-serif;
+  --font-arabic: "Tajrid", "IRANYekanX", Tahoma, sans-serif;
+
+  --text-label: 0.75rem;          /* 12px — nav labels only */
+  --text-label--line-height: 1.3;
+  --text-caption: 0.8125rem;      /* 13px */
+  --text-caption--line-height: 1.6;
+  --text-body: 0.9375rem;         /* 15px */
+  --text-body--line-height: 1.85;
+  --text-body-lg: 1.0625rem;      /* 17px */
+  --text-body-lg--line-height: 1.85;
+  --text-h3: 1.1875rem;           /* 19px */
+  --text-h3--line-height: 1.55;
+  --text-h2: 1.375rem;            /* 22px */
+  --text-h2--line-height: 1.5;
+  --text-h1: 1.75rem;             /* 28px */
+  --text-h1--line-height: 1.4;
+  --text-display: 2.125rem;       /* 34px */
+  --text-display--line-height: 1.3;
+  /* Arabic scale (Tajrid has a generous x-height, so it runs a touch smaller than Naskh did) */
+  --text-ar-sm: 0.9375rem;        /* 15px Arabic examples / chips */
+  --text-ar-sm--line-height: 1.9;
+  --text-ar: 1.125rem;             /* 18px Arabic body */
+  --text-ar--line-height: 1.95;
+  --text-ar-lg: 1.375rem;         /* 22px Arabic headword */
+  --text-ar-lg--line-height: 1.7;
+  --text-ar-xl: 2.125rem;         /* 34px Flashcard / word detail */
+  --text-ar-xl--line-height: 1.5;
+
+  /* Radius (5 steps only) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  /* Shadows — soft and controlled */
+  --shadow-xs: 0 1px 2px rgb(24 20 14 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(24 20 14 / 0.04), 0 2px 8px rgb(24 20 14 / 0.05);
+  --shadow-md: 0 2px 4px rgb(24 20 14 / 0.04), 0 8px 24px rgb(24 20 14 / 0.08);
+  --shadow-focus: 0 0 0 3px rgb(31 78 150 / 0.18);
+  /* "Step" shadows: a solid ledge under a button. Pressing the button sinks it onto the ledge. */
+  --shadow-step-brand: 0 3px 0 0 var(--color-brand-edge);
+  --shadow-step-line: 0 3px 0 0 var(--color-line-strong);
+  --shadow-step-dark: 0 3px 0 0 rgb(0 0 0 / 0.22);
+
+  /* Layout */
+  --container-reading: 42rem;
+  --container-app: 72rem;
+  --spacing-nav: 4.5rem;          /* bottom nav height */
+  --spacing-rail: 15rem;          /* desktop side rail width */
+  --spacing-13: 3.25rem;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 220ms var(--ease-soft) both;
+  --animate-pop: pop 260ms var(--ease-soft) both;
+  --animate-sheet-up: sheet-up 280ms var(--ease-soft) both;
+  --animate-fade-in: fade-in 200ms ease-out both;
+  --animate-shake: shake 300ms ease-in-out;
+  --animate-rise: rise 560ms var(--ease-soft) both;
+  --animate-drop: drop 220ms var(--ease-soft) both;
+  --animate-float: float 4.5s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.6); }
+    70% { opacity: 1; transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes sheet-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+}
+
+/* Dark theme: the same tokens, re-assigned. Designed, not just inverted. */
+@layer base {
+  :root[data-theme="dark"] {
+    --color-canvas: #14130f;
+    --color-surface: #1e1c17;
+    --color-sunken: #181611;
+    --color-ink: #f3efe6;
+    --color-muted: #aaa395;
+    --color-line: #35322a;
+    --color-line-strong: #48443a;
+
+    --color-brand: #5fc79a;
+    --color-brand-strong: #8fdab8;
+    --color-brand-edge: #2d8a65;
+    --color-brand-soft: #14291f;
+    --color-on-brand: #06211a;
+    --color-secondary: #8fcf5f;
+    --color-secondary-soft: #1f2b14;
+    --color-gold: #e3b24d;
+    --color-gold-soft: #2f2612;
+    --color-accent: #ff8a6b;
+    --color-accent-soft: #35211b;
+    --color-danger: #ff8a7a;
+
+    --color-hero: #14503b;
+    --color-hero-ink: #f2faf5;
+    --color-hero-muted: #a6d6c0;
+    --color-on-hero-btn: #14503b;
+
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 8px rgb(0 0 0 / 0.25);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    --shadow-focus: 0 0 0 3px rgb(127 166 232 / 0.3);
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  /* Typography rule: every Arabic/Lebanese string carries lang="ar" and gets Tajrid from here. */
+  [lang="ar"] {
+    font-family: var(--font-arabic);
+    font-feature-settings: "kern";
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

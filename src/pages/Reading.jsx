@@ -7,11 +7,11 @@ import { bookById, bookProgress, BOOKS, hasChapter, SHELVES } from '../lib/books
 import { faNum } from '../lib/text.js';
 import Chapter from './Chapter.jsx';
 
-/** Reading & Listening: shelves stacked top to bottom, each with its books standing in a row. */
+/** Reading: shelves stacked top to bottom, each with its books standing in a row. */
 function Shelves() {
   return (
     <Page>
-      <TopBar back="/" title="خواندن و شنیدن" subtitle="قفسه‌ها" />
+      <TopBar back="/" title="خواندن" subtitle="داستان‌ها و کتاب‌ها" />
       <div class="space-y-8">
         {SHELVES.map((sh) => {
           const books = BOOKS.filter((b) => b.shelf === sh.id);
@@ -85,7 +85,7 @@ export default function Reading({ book: id, ch }) {
   if (!book)
     return (
       <Page>
-        <TopBar back="/reading" title="خواندن و شنیدن" />
+        <TopBar back="/reading" title="خواندن" />
         <EmptyState title="این کتاب پیدا نشد." />
       </Page>
     );

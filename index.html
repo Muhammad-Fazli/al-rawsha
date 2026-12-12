@@ -1,39 +1,198 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>الروشه — آموزش لهجه لبنانی برای فارسی‌زبانان</title>
-    <meta name="description" content="آموزش لهجه لبنانی برای فارسی‌زبانان: ۳۰ درس در سه سطح، بیش از ۴۰۰۰ واژه و جمله با معنی فارسی، گرامر، مکالمه و فلش‌کارت. بدون اینترنت هم کار می‌کند." />
-    <meta name="theme-color" content="#1F4E96" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12305F" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
-    <!-- canonical: add <link rel="canonical" href="https://YOUR-DOMAIN/"> when the production domain is known -->
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fa_IR" />
-    <meta property="og:title" content="الروشه — لهجه لبنانی برای فارسی‌زبانان" />
-    <meta property="og:description" content="درس، واژه، گرامر و فلش‌کارت لهجه لبنانی با ترجمه فارسی." />
-    <meta property="og:image" content="./icons/icon-512.png" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <link rel="preload" href="./fonts/IRANYekanX/IRANYekanXVFaNumVF.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="./fonts/Tajrid/Tajrid-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <script>
-      // Apply the saved theme before first paint to avoid a flash.
-      (function () {
-        try {
-          var p = JSON.parse(localStorage.getItem('sf:prefs') || '{}').theme || 'system';
-          var dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        } catch (e) {}
-      })();
-    </script>
+    <!-- @include head -->
+    <title>الروشه — آموزش لهجه‌ی لبنانی برای فارسی‌زبان‌ها</title>
+    <meta name="description" content="لهجه‌ی لبنانی را از صفر یاد بگیر: ۳۰ درس در سه سطح، بیش از ۴۰۰۰ واژه و جمله با معنی فارسی و تلفظ، قواعد ساده و مرور لایتنر." />
+    <link rel="canonical" href="https://raouche.ir/" />
+    <meta property="og:url" content="https://raouche.ir/" />
+    <meta property="og:title" content="الروشه — لهجه‌ی لبنانی برای فارسی‌زبان‌ها" />
+    <meta property="og:description" content="درس، واژه، قواعد و مرور لهجه‌ی لبنانی با ترجمه‌ی فارسی." />
+    <link rel="preload" as="image" href="/images/site/hero-raouche.webp" fetchpriority="high" />
+    <script type="module" src="/src/site/site.js"></script>
   </head>
   <body>
-    <div id="app"></div>
-    <noscript>برای استفاده از الروشه، جاوااسکریپت مرورگر را فعال کنید.</noscript>
-    <script type="module" src="/src/main.jsx"></script>
+    <!-- @include header -->
+
+    <main id="main">
+      <!-- ───── Hero ───── -->
+      <section class="relative isolate overflow-hidden bg-hero text-hero-ink" aria-labelledby="hero-title">
+        <div class="mx-auto grid max-w-site items-center gap-10 px-4 pt-10 pb-20 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pt-16 lg:pb-28">
+          <div>
+            <h1 id="hero-title" class="text-headline font-black lg:text-headline-lg">
+              لهجه‌ی لبنانی رو
+              <span class="block text-hero-accent">مثل بیروتی‌ها</span>
+              یاد بگیر!
+            </h1>
+            <p class="mt-5 max-w-xl text-body-lg text-hero-muted">
+              ۳۰ درس در سه سطح، بیش از ۴۰۰۰ واژه و جمله با معنی فارسی و تلفظ، قواعد به زبان ساده و مرور لایتنر.
+            </p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href="%DOWNLOAD_PATH%" class="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-hero-ink px-6 text-body-lg font-black text-on-hero-btn shadow-md transition hover:-translate-y-0.5">
+                <svg class="size-5" aria-hidden="true"><use href="/icons/site.svg#download" /></svg>
+                دانلود و نصب الروشه
+              </a>
+              <a href="%DOWNLOAD_PATH%" class="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl px-6 text-body-lg font-bold text-hero-ink ring-1 ring-hero-ink/40 transition hover:bg-hero-ink/10">
+                <svg class="size-5" aria-hidden="true"><use href="/icons/site.svg#download" /></svg>
+                دانلود اپلیکیشن
+              </a>
+            </div>
+          </div>
+
+          <!-- Visual: the Raouché rock framed in an arch — the brand's own motif. -->
+          <div class="relative mx-auto w-full max-w-sm lg:max-w-md">
+            <div class="aspect-[4/5] overflow-hidden rounded-t-full rounded-b-2xl ring-8 ring-hero-ink/10">
+              <img src="/images/site/hero-raouche.webp" alt="صخره‌ی روشه در ساحل بیروت" class="size-full object-cover" width="720" height="900" fetchpriority="high" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───── Numbers ───── -->
+      <section aria-label="الروشه در یک نگاه" class="relative z-10 mx-auto -mt-10 max-w-site px-4 sm:px-6">
+        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-line shadow-md md:grid-cols-4">
+          <div class="flex flex-col bg-surface p-5 text-center"><dt class="text-caption text-muted">درس</dt><dd class="order-first text-h1 font-black text-brand">۳۰</dd></div>
+          <div class="flex flex-col bg-surface p-5 text-center"><dt class="text-caption text-muted">سطح، از صفر</dt><dd class="order-first text-h1 font-black text-brand">۳</dd></div>
+          <div class="flex flex-col bg-surface p-5 text-center"><dt class="text-caption text-muted">واژه و جمله</dt><dd class="order-first text-h1 font-black text-brand">+۴۰۰۰</dd></div>
+          <div class="flex flex-col bg-surface p-5 text-center"><dt class="text-caption text-muted">مرور هوشمند</dt><dd class="order-first text-h1 font-black text-brand">لایتنر</dd></div>
+        </dl>
+      </section>
+
+      <!-- ───── Features ───── -->
+      <section id="features" class="mx-auto max-w-site px-4 py-20 sm:px-6" aria-labelledby="features-title">
+        <div class="max-w-2xl">
+          <p class="text-caption font-bold text-brand">امکانات</p>
+          <h2 id="features-title" class="mt-2 text-h1 font-black">هرچیزی که برای حرف زدن لازم داری</h2>
+          <p class="mt-3 text-body-lg text-muted">از اولین «مرحبا» تا گفتگوی روزمره؛ قدم‌به‌قدم و به زبان فارسی.</p>
+        </div>
+        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#cap" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">درس‌های گام‌به‌گام</h3>
+            <p class="mt-1 text-body text-muted">۳۰ درس در سه سطح؛ هر درس یک موقعیت واقعی از زندگی روزمره‌ی بیروت.</p>
+          </li>
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#languages" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">واژه‌نامه با معنی فارسی</h3>
+            <p class="mt-1 text-body text-muted">بیش از ۴۰۰۰ واژه و جمله، دسته‌بندی‌شده و قابل جست‌وجو؛ هرکدام با معنی و مثال.</p>
+          </li>
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#volume" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">تلفظ و شنیدن</h3>
+            <p class="mt-1 text-body text-muted">هر واژه و جمله را بشنو و تکرار کن تا لهجه‌ات طبیعی شود.</p>
+          </li>
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#pen-line" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">قواعد به زبان ساده</h3>
+            <p class="mt-1 text-body text-muted">قاعده‌ها کوتاه، با جدول و مثال؛ همان‌قدر که برای حرف زدن لازم است.</p>
+          </li>
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#layers" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">مرور با جعبه‌ی لایتنر</h3>
+            <p class="mt-1 text-body text-muted">هر واژه درست وقتی که دارد فراموش می‌شود دوباره جلوی چشمت می‌آید.</p>
+          </li>
+          <li class="rounded-2xl border border-line bg-surface p-6">
+            <span class="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><svg class="size-6"><use href="/icons/site.svg#book-open" /></svg></span>
+            <h3 class="mt-4 text-h3 font-bold">داستان‌خوانی</h3>
+            <p class="mt-1 text-body text-muted">کتاب‌های کوتاه لبنانی، فصل‌به‌فصل با واژه‌ها و پرسش‌های هر فصل.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ───── One lesson, four steps ───── -->
+      <section id="lesson" class="border-y border-line bg-surface" aria-labelledby="lesson-title">
+        <div class="mx-auto grid max-w-site gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+          <div>
+            <p class="text-caption font-bold text-brand">هر درس چطور است</p>
+            <h2 id="lesson-title" class="mt-2 text-h1 font-black">هر درس، چهار قدم کوتاه</h2>
+            <p class="mt-3 text-body-lg text-muted">هر قدم وقتی باز می‌شود که قدم قبلی را تمام کرده باشی؛ این‌طوری چیزی جا نمی‌ماند.</p>
+          </div>
+          <ol class="grid gap-3 sm:grid-cols-2">
+            <li class="rounded-2xl bg-canvas p-5">
+              <span class="grid size-9 place-items-center rounded-full bg-brand text-body font-black text-on-brand">۱</span>
+              <h3 class="mt-3 text-h3 font-bold">واژگان</h3>
+              <p class="mt-1 text-body text-muted">واژه‌های تازه‌ی درس را با تلفظ و معنی یاد بگیر.</p>
+            </li>
+            <li class="rounded-2xl bg-canvas p-5">
+              <span class="grid size-9 place-items-center rounded-full bg-brand text-body font-black text-on-brand">۲</span>
+              <h3 class="mt-3 text-h3 font-bold">گفتگو</h3>
+              <p class="mt-1 text-body text-muted">همان واژه‌ها را در یک گفتگوی واقعی بشنو و بخوان.</p>
+            </li>
+            <li class="rounded-2xl bg-canvas p-5">
+              <span class="grid size-9 place-items-center rounded-full bg-brand text-body font-black text-on-brand">۳</span>
+              <h3 class="mt-3 text-h3 font-bold">آزمون</h3>
+              <p class="mt-1 text-body text-muted">با چند پرسش کوتاه ببین چقدر یادت مانده.</p>
+            </li>
+            <li class="rounded-2xl bg-canvas p-5">
+              <span class="grid size-9 place-items-center rounded-full bg-brand text-body font-black text-on-brand">۴</span>
+              <h3 class="mt-3 text-h3 font-bold">املا</h3>
+              <p class="mt-1 text-body text-muted">بشنو و بنویس تا شکل نوشتاری واژه‌ها هم در ذهنت بماند.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ───── People of the stories ───── -->
+      <section class="mx-auto max-w-site px-4 py-20 sm:px-6" aria-labelledby="people-title">
+        <div class="max-w-2xl">
+          <p class="text-caption font-bold text-brand">شخصیت‌های داستان‌ها</p>
+          <h2 id="people-title" class="mt-2 text-h1 font-black">با شخصیت‌های داستان‌های الروشه آشنا شو</h2>
+          <p class="mt-3 text-body-lg text-muted">درس‌ها و داستان‌ها را شخصیت‌هایی خیالی روایت می‌کنند که در موقعیت‌های روزمره‌ی بیروت حرف می‌زنند؛ از کافه و تاکسی تا خانه و بازار.</p>
+        </div>
+        <ul class="mt-10 grid grid-cols-3 gap-4 sm:grid-cols-6">
+          <li class="text-center"><img src="/images/people/rana.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p class="mt-2 text-body font-bold">رنا</p></li>
+          <li class="text-center"><img src="/images/people/jad.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p class="mt-2 text-body font-bold">جاد</p></li>
+          <li class="text-center"><img src="/images/people/sahar.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p class="mt-2 text-body font-bold">سحر</p></li>
+          <li class="text-center"><img src="/images/people/tarek.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p class="mt-2 text-body font-bold">طارق</p></li>
+          <li class="text-center"><img src="/images/people/maya.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p lang="ar" class="mt-2 text-ar-sm font-bold">مايا</p></li>
+          <li class="text-center"><img src="/images/people/abufadi.jpg" alt="" class="mx-auto aspect-square w-full max-w-28 rounded-full object-cover ring-4 ring-surface shadow-sm" width="112" height="112" loading="lazy" /><p lang="ar" class="mt-2 text-ar-sm font-bold">أبو فادي</p></li>
+        </ul>
+      </section>
+
+      <!-- ───── Get the app ───── -->
+      <section class="mx-auto max-w-site px-4 sm:px-6" aria-labelledby="get-title">
+        <div class="relative overflow-hidden rounded-2xl bg-hero px-6 py-12 text-hero-ink sm:px-12 lg:flex lg:items-center lg:justify-between lg:gap-10">
+          <div class="max-w-xl">
+            <h2 id="get-title" class="text-h1 font-black">الروشه، هرجا که باشی</h2>
+            <p class="mt-3 text-body-lg text-hero-muted">روی اندروید، آیفون و کامپیوتر نصب می‌شود و پیشرفتت همه‌جا با تو می‌آید.</p>
+          </div>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:shrink-0">
+            <a href="%DOWNLOAD_PATH%" class="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl bg-hero-ink px-6 text-body-lg font-black text-on-hero-btn shadow-md transition hover:-translate-y-0.5">
+              <svg class="size-5" aria-hidden="true"><use href="/icons/site.svg#download" /></svg>
+              صفحه‌ی دانلود
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───── FAQ (native <details>, no JS) ───── -->
+      <section id="faq" class="mx-auto max-w-reading px-4 py-20 sm:px-6" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="text-center text-h1 font-black">سؤال‌های پرتکرار</h2>
+        <div class="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          <details class="group px-5">
+            <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-body-lg font-bold">الروشه برای چه کسانی است؟<svg class="faq-chevron size-5 shrink-0 text-muted" aria-hidden="true"><use href="/icons/site.svg#chevron-down" /></svg></summary>
+            <p class="pb-5 text-body text-muted">برای فارسی‌زبان‌هایی که می‌خواهند عربیِ لبنانی را برای سفر، کار، دوستی یا تماشای فیلم و سریال یاد بگیرند؛ از صفر.</p>
+          </details>
+          <details class="group px-5">
+            <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-body-lg font-bold">لازم است عربی فصیح بلد باشم؟<svg class="faq-chevron size-5 shrink-0 text-muted" aria-hidden="true"><use href="/icons/site.svg#chevron-down" /></svg></summary>
+            <p class="pb-5 text-body text-muted">نه. درس‌ها از صفر شروع می‌شوند و هر واژه و جمله معنی فارسی دارد.</p>
+          </details>
+          <details class="group px-5">
+            <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-body-lg font-bold">بدون اینترنت هم کار می‌کند؟<svg class="faq-chevron size-5 shrink-0 text-muted" aria-hidden="true"><use href="/icons/site.svg#chevron-down" /></svg></summary>
+            <p class="pb-5 text-body text-muted">بله. بعد از اولین بار باز کردن، درس‌ها و واژه‌ها روی دستگاهت ذخیره می‌شوند و تلفظ هر واژه هم بعد از اولین پخش.</p>
+          </details>
+          <details class="group px-5">
+            <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-body-lg font-bold">روی آیفون چطور نصبش کنم؟<svg class="faq-chevron size-5 shrink-0 text-muted" aria-hidden="true"><use href="/icons/site.svg#chevron-down" /></svg></summary>
+            <p class="pb-5 text-body text-muted">صفحه‌ی دانلود را در Safari باز کن، دکمه‌ی اشتراک‌گذاری را بزن و «Add to Home Screen» را انتخاب کن؛ الروشه مثل یک اپ کنار بقیه‌ی برنامه‌ها می‌نشیند.</p>
+          </details>
+          <details class="group px-5">
+            <summary class="flex min-h-14 items-center justify-between gap-4 py-4 text-body-lg font-bold">نسخه‌ی اندروید کی می‌آید؟<svg class="faq-chevron size-5 shrink-0 text-muted" aria-hidden="true"><use href="/icons/site.svg#chevron-down" /></svg></summary>
+            <p class="pb-5 text-body text-muted">به‌زودی. فایل نصبی از <a href="%DOWNLOAD_PATH%" class="font-bold text-brand underline-offset-4 hover:underline">صفحه‌ی دانلود</a> در دسترس خواهد بود؛ تا آن موقع می‌توانی نسخه‌ی وب را از همان صفحه نصب کنی.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- @include footer -->
   </body>
 </html>

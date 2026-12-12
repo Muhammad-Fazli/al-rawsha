@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { CheckCheck, RotateCcw, SendHorizontal } from 'lucide-preact';
+import { ArrowRight, CheckCheck, RotateCcw, SendHorizontal } from 'lucide-preact';
 import { CAST, chatCast } from '../lib/cast.js';
 import { faNum } from '../lib/text.js';
 import { CastAvatar } from './CastAvatar.jsx';
@@ -28,8 +28,9 @@ const Name = ({ id, class: c }) => <span lang={CAST[id].ar ? 'ar' : undefined} c
  * A dialogue as a Telegram-style chat. The learner taps to get the next message: when the other person
  * is about to write, their name shows «در حال تایپ…» in the header for two seconds, then the message arrives.
  * The learner's own lines (Nima) are sent at once.
+ * `full`: the chat fills the screen like the Telegram app, with a back button (`onBack`) in its header.
  */
-export function ChatDialogue({ lines, cast, showFa }) {
+export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title }) {
   const { ids, me, speaker } = chatCast(cast);
   const [n, setN] = useState(0); // messages shown
   const [typing, setTyping] = useState(null); // speaker index while «typing»
@@ -76,8 +77,17 @@ export function ChatDialogue({ lines, cast, showFa }) {
   const group = ids.length > 2;
 
   return (
-    <div class="overflow-hidden rounded-2xl border border-[#2a3646] bg-[#0f1822] text-white shadow-sm" role="group" aria-label="گفتگو">
-      <div class="flex items-center gap-3 bg-[#17212d] px-4 py-2.5">
+    <div
+      class={cx('flex flex-col overflow-hidden bg-[#0f1822] text-white', full ? 'fixed inset-0 z-50' : 'rounded-2xl border border-[#2a3646] shadow-sm')}
+      role="group"
+      aria-label={title ? `گفتگو: ${title}` : 'گفتگو'}
+    >
+      <div class={cx('flex shrink-0 items-center gap-3 bg-[#17212d] py-2.5', full ? 'px-2 pt-[max(0.625rem,env(safe-area-inset-top))]' : 'px-4')}>
+        {full && (
+          <button type="button" onClick={onBack} aria-label="بازگشت به درس" class={cx('grid size-10 shrink-0 place-items-center rounded-full text-white/80 hover:bg-white/10', PRESS)}>
+            <ArrowRight size={22} aria-hidden="true" />
+          </button>
+        )}
         <CastAvatar id={cid} size="size-10" />
         <div class="min-w-0 flex-1">
           <p class="truncate text-body font-bold leading-tight"><Name id={cid} /></p>
@@ -99,7 +109,7 @@ export function ChatDialogue({ lines, cast, showFa }) {
       </div>
 
       <div
-        class="min-h-56 space-y-2 px-3 py-4"
+        class={cx('space-y-2 px-3 py-4', full ? 'flex-1 overflow-y-auto md:px-[max(0.75rem,calc((100%-42rem)/2))]' : 'min-h-56')}
         style={{ backgroundImage: 'radial-gradient(rgba(255,255,255,.05) 1.2px, transparent 1.2px)', backgroundSize: '18px 18px' }}
       >
         {n === 0 && typing === null && <p class="py-12 text-center text-caption text-white/45">برای دیدن اولین پیام، پایین را بزن</p>}
@@ -137,7 +147,7 @@ export function ChatDialogue({ lines, cast, showFa }) {
         <div ref={end} />
       </div>
 
-      <div class="flex items-center gap-2 bg-[#17212d] px-3 py-2.5">
+      <div class={cx('flex shrink-0 items-center gap-2 bg-[#17212d] px-3 py-2.5', full && 'pb-[max(0.625rem,env(safe-area-inset-bottom))]')}>
         {done ? (
           <button type="button" onClick={restart} class={cx('flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 text-body font-semibold', PRESS)}>
             <RotateCcw size={18} aria-hidden="true" /> گفتگو تمام شد؛ از اول

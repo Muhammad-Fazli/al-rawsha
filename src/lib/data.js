@@ -19,12 +19,28 @@ export const topicBySlug = (slug) => TOPICS.find((t) => t.slug === slug);
 /** Words and verbs (expressions and sentences have their own section); items waiting for a later lesson (`to`) excluded. */
 export const isVocab = (d) => (d.s === 'word' || d.s === 'verb') && !d.to;
 
-/** Count of vocabulary items per key, e.g. countVocab(items, (d) => d.tp). */
-export function countVocab(items, keyOf) {
+/**
+ * A word the Words section lists. A repeat of another word, or another form of a verb, names that word in `u`
+ * (D-53): it stays in its lesson but is shown under its head word, not as an entry of its own.
+ */
+export const isHeadword = (d) => isVocab(d) && !d.u;
+
+/** head word id → its other forms (repeats, conjugations), for showing under the head word. */
+export function formsByHead(items) {
   const out = {};
-  for (const d of items || []) if (isVocab(d)) out[keyOf(d)] = (out[keyOf(d)] || 0) + 1;
+  for (const d of items || []) if (isVocab(d) && d.u) (out[d.u] ||= []).push(d);
   return out;
 }
+
+/** Count of head words per key, e.g. countVocab(items, (d) => d.tp). `where` narrows what is counted (e.g. only learned words). */
+export function countVocab(items, keyOf, where = () => true) {
+  const out = {};
+  for (const d of items || []) if (isHeadword(d) && where(d)) out[keyOf(d)] = (out[keyOf(d)] || 0) + 1;
+  return out;
+}
+
+/** The section for words of a topic that name no sub-topic (each topic has `subs`: [{ slug, t }]). */
+export const OTHER_SUB = { slug: '', t: 'سایر' };
 
 /* ───────────── Lazy datasets ───────────── */
 

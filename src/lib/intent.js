@@ -1,6 +1,6 @@
 // D-10: a guest's personal action ⇒ login ⇒ the same action continues (ARCHITECTURE §13).
 // The action is kept in sessionStorage (survives the login page and a reload, not a new tab).
-import { navigate } from './router.js';
+import { currentRoute, navigate } from './router.js';
 
 const KEY = 'sf:intent';
 const handlers = {};
@@ -12,7 +12,7 @@ export function onIntent(type, fn) {
 
 /** Remember `{ type, … }` plus the current page, then go to login. */
 export function requireLogin(intent) {
-  const path = location.pathname + location.search || '/';
+  const path = currentRoute();
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ ...intent, path }));
   } catch {

@@ -1,4 +1,4 @@
-import { House, GraduationCap, Languages, Layers, User, Ellipsis, ArrowRight } from 'lucide-preact';
+import { House, GraduationCap, Search, Layers, User, Ellipsis, ArrowRight } from 'lucide-preact';
 import { cx, IconButton, PRESS } from './ui.jsx';
 import { Logo } from './Brand.jsx';
 import { titleLang } from '../lib/text.js';
@@ -7,14 +7,18 @@ import { goBack } from '../lib/router.js';
 export const TABS = [
   { key: 'home', path: '/', label: 'خانه', icon: House },
   { key: 'learn', path: '/learn', label: 'یادگیری', icon: GraduationCap },
-  { key: 'words', path: '/words', label: 'واژه‌ها', icon: Languages },
+  // «واژه‌ها» is the dictionary lookup (search only); the word-learning section (واژه‌آموزی) is reached from Home.
+  { key: 'search', path: '/search', label: 'واژه‌ها', icon: Search },
   { key: 'practice', path: '/practice', label: 'تمرین', icon: Layers },
   { key: 'profile', path: '/profile', label: 'پروفایل', icon: User },
   { key: 'more', path: '/more', label: 'سایر', icon: Ellipsis },
 ];
 
-// Bottom bar, right to left (RTL): پروفایل، خانه، واژه‌ها، سایر. «یادگیری» and «تمرین» are reached from Home («درس‌نامه‌ها» / the quick-access box).
-const BOTTOM = ['profile', 'home', 'words', 'more'].map((k) => TABS.find((t) => t.key === k));
+// One set of main sections on every screen size. Bottom bar, right to left (RTL): پروفایل، خانه، واژه‌ها، سایر;
+// the desktop rail lists the same four, top to bottom. «یادگیری» and «تمرین» are reached from Home
+// («درس‌نامه‌ها» and the «لایتنر» tile), so they are not separate tabs anywhere.
+const BOTTOM = ['profile', 'home', 'search', 'more'].map((k) => TABS.find((t) => t.key === k));
+const RAIL = ['home', 'search', 'profile', 'more'].map((k) => TABS.find((t) => t.key === k));
 
 /** Mobile: fixed bottom bar. Desktop (lg): side rail on the inline-start (right in RTL). */
 export function Navigation({ active, hideOnMobile }) {
@@ -29,7 +33,7 @@ export function Navigation({ active, hideOnMobile }) {
       >
         <ul class="mx-auto grid h-nav max-w-lg grid-cols-4 px-1">
           {BOTTOM.map((t) => {
-            const on = t.key === active || (t.key === 'words' && active === 'practice') || (t.key === 'home' && active === 'learn');
+            const on = t.key === active || (t.key === 'home' && (active === 'learn' || active === 'practice'));
             const Icon = t.icon;
             return (
               <li key={t.key} class="flex">
@@ -55,8 +59,8 @@ export function Navigation({ active, hideOnMobile }) {
         </a>
         <nav aria-label="ناوبری اصلی">
           <ul class="space-y-1">
-            {TABS.map((t) => {
-              const on = t.key === active;
+            {RAIL.map((t) => {
+              const on = t.key === active || (t.key === 'home' && (active === 'learn' || active === 'practice'));
               const Icon = t.icon;
               return (
                 <li key={t.key}>
@@ -81,17 +85,19 @@ export function Navigation({ active, hideOnMobile }) {
   );
 }
 
-/** Sticky page header with an explicit Back affordance and title. */
+/**
+ * Sticky page header with a way out at the start (right, in RTL): Back when the page has a parent,
+ * otherwise Home, so no screen leaves the learner wondering how to get back to the start.
+ */
 export function TopBar({ title, subtitle, back, actions }) {
   return (
     <header class="sticky top-0 z-20 -mx-4 mb-2 border-b border-transparent bg-canvas/90 px-2 backdrop-blur-md lg:mx-0 lg:px-0">
       <div class="flex h-14 items-center gap-1">
-        {back && (
-          <IconButton label="بازگشت" onClick={() => goBack(back)}>
-            <ArrowRight size={22} />
-          </IconButton>
-        )}
-        <div class={cx('min-w-0 flex-1', !back && 'ps-2 lg:ps-0')}>
+        {/* Every page has a way back: to the given parent, else to the page before (Home when there is none). */}
+        <IconButton label="بازگشت" onClick={() => goBack(back || '/')}>
+          <ArrowRight size={22} />
+        </IconButton>
+        <div class="min-w-0 flex-1">
           <h1 lang={typeof title === 'string' ? titleLang(title) : undefined} class="truncate text-body-lg font-extrabold leading-tight">{title}</h1>
           {subtitle && <p lang={typeof subtitle === 'string' ? titleLang(subtitle) : undefined} class="truncate text-caption text-muted">{subtitle}</p>}
         </div>

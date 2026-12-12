@@ -6,6 +6,7 @@ const src = (f) => `/images/beirut/${f}`;
 export const PHOTOS = {
   raouche: {
     src: src('raouche.jpg'),
+    lite: '/images/site/hero-raouche.webp', // the same photo, light enough for phones
     alt: 'صخره‌های روشه در ساحل بیروت',
     place: 'صخره‌های روشه، بیروت',
     author: 'Peripitus',

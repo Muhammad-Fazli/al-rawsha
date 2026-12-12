@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { ArrowLeft, ChevronDown, CircleCheckBig, Flag, MessagesSquare, ScrollText, FileText } from 'lucide-preact';
+import { ArrowLeft, ChevronDown, ChevronLeft, CircleCheckBig, Flag, MessagesSquare, ScrollText, FileText } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { CastAvatar } from '../components/CastAvatar.jsx';
 import { ChatDialogue } from '../components/ChatDialogue.jsx';
 import { LessonCompleteSheet, LessonTrack } from '../components/LessonComplete.jsx';
 import { LockedState, StepGateState } from '../components/Locked.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
-import { Badge, Button, CARD, cx } from '../components/ui.jsx';
+import { Badge, Button, CARD, cx, PRESS } from '../components/ui.jsx';
 import { WordPager } from '../components/WordPager.jsx';
 import { canUse, stepOpen } from '../lib/access.js';
+import { CAST, chatCast } from '../lib/cast.js';
 import { allLessons, lessonOf, loadLesson, meta, useAsync, useItems } from '../lib/data.js';
 import { lessonItems, lessonWordCount } from '../lib/exercises.js';
 import { href, navigate } from '../lib/router.js';
@@ -63,6 +65,36 @@ function SectionItem({ sec, i, open, onToggle, showFa }) {
   );
 }
 
+/**
+ * One dialogue as a row of a Telegram-style chat list (avatar, title, first line, message count).
+ * It opens the dialogue on its own full screen (Chat.jsx), one at a time.
+ */
+function ChatRow({ l, h, sec, i }) {
+  const { ids, me } = chatCast(sec.cast);
+  const others = ids.filter((_, k) => k !== me);
+  return (
+    <li>
+      <a href={href(`/learn/${l}/${h}/chat/${i}`)} class={cx('flex items-center gap-3 px-4 py-3 hover:bg-sunken/60', PRESS)}>
+        <span class="relative shrink-0">
+          <CastAvatar id={others[0] || ids[0]} size="size-12" />
+          {others.length > 1 && <span class="absolute -bottom-1 -end-1 rounded-full border-2 border-surface"><CastAvatar id={others[1]} size="size-6" /></span>}
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="flex items-baseline justify-between gap-2">
+            <span class="truncate font-bold">{sec.t}</span>
+            <span class="shrink-0 text-caption text-muted">{faNum(sec.lines.length)} پیام</span>
+          </span>
+          <span class="block truncate text-caption text-muted">
+            {others.map((id) => CAST[id].name).join('، ')}
+            {sec.lines[0] && <> · <span lang="ar">{sec.lines[0].ar}</span></>}
+          </span>
+        </span>
+        <ChevronLeft size={18} class="shrink-0 text-muted" aria-hidden="true" />
+      </a>
+    </li>
+  );
+}
+
 /* ───────────── Words tab ───────────── */
 
 /** One word per screen (item 6). Reaching the last word counts as «واژگان» done. */
@@ -92,7 +124,6 @@ export default function Lesson({ l, h, query }) {
   // From lesson 2 on, the lesson notes need a subscription; the word list never does (D-24).
   const locked = !!lesson && !canUse(l, h, 'lesson');
   const startSec = query.s !== undefined ? +query.s : 0;
-  const [open, setOpen] = useState(() => ({ [startSec]: true }));
   const [finish, setFinish] = useState(null); // { points, before, after } while the success sheet is open
   // Locked notes are never fetched (the API would answer 401/403 anyway).
   const { state, data, retry } = useAsync(() => (locked ? Promise.resolve(null) : loadLesson(l, h)), [l, h, locked]);
@@ -101,7 +132,6 @@ export default function Lesson({ l, h, query }) {
 
   useEffect(() => {
     if (!lesson || locked) return;
-    setOpen({ [startSec]: true });
     setFinish(null);
     openLesson(l, h, startSec);
   }, [l, h]);
@@ -131,10 +161,6 @@ export default function Lesson({ l, h, query }) {
     const before = courseProgress(allLessons.length);
     const points = await finishOnAccount(l, h);
     setFinish({ points, before, after: courseProgress(allLessons.length) });
-  };
-  const toggleSec = (i) => {
-    setOpen((o) => ({ ...o, [i]: !o[i] }));
-    if (!open[i]) openLesson(l, h, i);
   };
 
   return (
@@ -184,11 +210,11 @@ export default function Lesson({ l, h, query }) {
           {state === 'error' && <ErrorState onRetry={retry} />}
           {state !== 'error' && !ready && <CardListSkeleton rows={3} />}
           {ready && (dialogues.length ? (
-            <div class="space-y-3">
+            <ul class={cx(CARD, 'divide-y divide-line overflow-hidden')} aria-label="گفتگوهای این درس">
               {dialogues.map(({ sec, i }) => (
-                <SectionItem key={`${l}-${h}-${i}`} sec={sec} i={i} open={!!open[i]} onToggle={() => toggleSec(i)} showFa={showFa} />
+                <ChatRow key={`${l}-${h}-${i}`} l={l} h={h} sec={sec} i={i} />
               ))}
-            </div>
+            </ul>
           ) : (
             <EmptyState icon={MessagesSquare} title="گفتگوی این درس به‌زودی اضافه می‌شود." />
           ))}

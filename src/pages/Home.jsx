@@ -1,81 +1,52 @@
-import { ArrowLeft, BookOpen, Bookmark, Flame, Headphones, Languages, Layers, ScrollText } from 'lucide-preact';
-import { Logo, ArchPattern } from '../components/Brand.jsx';
-import { AvatarButton } from '../components/AvatarCircle.jsx';
+import { ArrowLeft, Bookmark, Layers } from 'lucide-preact';
+import { HomeHeader } from '../components/HomeCards.jsx';
 import { Page } from '../components/AppShell.jsx';
 import { Button, CARD, cx, PRESS, ProgressBar, TONE_SOFT } from '../components/ui.jsx';
-import { allLessons, lessonOf, meta } from '../lib/data.js';
+import { Cedar, Dallah, Oud, OpenBook, TileStar } from '../components/LebanonArt.jsx';
+import { allLessons, lessonOf } from '../lib/data.js';
 import { canUse } from '../lib/access.js';
+import { grammarProgress, LESSONS } from '../lib/grammar.js';
 import { PHOTOS } from '../lib/photos.js';
-import { BOOKS } from '../lib/books.js';
 import { href } from '../lib/router.js';
-import { courseProgress, dueIds, streak, useStore } from '../lib/store.js';
+import { courseProgress, dueIds, learnedCount, useCards, useStore } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
-import { faNum, greetingAr, LEVELS, titleLang } from '../lib/text.js';
+import { faNum, LEVELS, titleLang } from '../lib/text.js';
 
-// Layout: phones keep the compact, single-column home (unchanged).
-// From md (tablet) up the home becomes a photo-led page: a Raouché hero with the greeting inside,
-// review + word of the day side by side, and learning paths as photo cards of Beirut.
+// Layout: one column on phones. From md (tablet) up, the continue card is a wide Raouché hero and the paths sit in three columns.
 
-/* ───────────── Header & greeting ───────────── */
+/** The first-time visitor: nothing opened, nothing finished. Review and saved words wait until there is something in them. */
+const isNewLearner = (progress) => !progress.last && !Object.keys(progress.done || {}).length;
 
-function HomeHeader() {
-  const prefs = useStore('prefs');
-  const account = useStore('account');
-  const profile = useStore('profile');
-  const photo = account.phone ? profile.photo_url : null;
-  return (
-    <header class="flex h-16 items-center justify-between md:h-20">
-      <div class="lg:hidden">
-        <Logo />
-      </div>
-      <div class="hidden lg:block" />
-      <div class="flex items-center gap-1">
-        <AvatarButton avatar={prefs.avatar} photo={photo} />
-      </div>
-    </header>
-  );
-}
+/* ───────────── Continue learning (hero) ───────────── */
 
-/** The greeting sits above the hero on every screen: one bold Arabic word, no Persian line. */
-function Greeting() {
-  const days = streak();
-  return (
-    <section class="pt-2 pb-5" aria-labelledby="greet">
-      <h1 id="greet" lang="ar" class="text-ar-lg font-black text-ink md:text-display">{greetingAr()}</h1>
-      {days > 0 && (
-        <p class="mt-1 flex items-center gap-1.5 text-muted">
-          <Flame size={18} class="text-accent" aria-hidden="true" />
-          {faNum(days)} روز پشت سر هم تمرین کردی. ادامه بده!
-        </p>
-      )}
-    </section>
-  );
-}
-
-/** Wide screens only: the Raouché rocks behind the hero, fading into lajvard where the text sits. */
+/** The Raouché rocks behind the hero. On phones they fade into lajvard from the bottom (where the text sits); on wide screens, from the end side. */
 function HeroPhoto() {
   const p = PHOTOS.raouche;
   return (
     <>
-      <img
-        src={p.src}
-        alt=""
-        width="1920"
-        height="1149"
-        fetchpriority="high"
-        decoding="async"
-        class="absolute inset-0 hidden size-full object-cover object-[15%_55%] md:block"
+      {/* Phones get the light portrait crop; wide screens the full landscape photo. */}
+      <picture>
+        <source media="(min-width: 768px)" srcset={p.src} />
+        <img
+          src={p.lite}
+          alt=""
+          width="720"
+          height="900"
+          fetchpriority="high"
+          decoding="async"
+          class="absolute inset-0 size-full object-cover object-top md:object-[15%_55%]"
+        />
+      </picture>
+      <div
+        aria-hidden="true"
+        class="absolute inset-0 bg-linear-to-t from-hero from-50% via-hero/60 via-66% to-hero/0 md:bg-linear-to-l md:from-35% md:via-hero/70 md:via-60%"
       />
-      <div aria-hidden="true" class="absolute inset-0 hidden bg-linear-to-l from-hero from-35% via-hero/70 via-60% to-hero/0 md:block" />
     </>
   );
 }
 
-/* ───────────── Continue learning (hero) ───────────── */
-
-const HERO = 'relative overflow-hidden bg-hero text-hero-ink rounded-2xl shadow-md';
-const HERO_PATTERN = 'pointer-events-none absolute inset-y-0 end-0 h-full w-3/5 text-white/10 md:hidden';
-const HERO_BODY = 'relative p-5 sm:p-6 md:flex md:min-h-104 md:max-w-lg md:flex-col md:justify-center md:p-10 lg:max-w-xl lg:p-12';
+const HERO = 'relative animate-rise overflow-hidden bg-hero text-hero-ink rounded-2xl [animation-delay:140ms]';
+const HERO_BODY = 'relative px-5 pb-5 pt-52 sm:px-6 sm:pb-6 md:flex md:min-h-104 md:max-w-lg md:flex-col md:justify-center md:p-10 lg:max-w-xl lg:p-12';
 
 /** The best next lesson: the last one opened, or the next unfinished one if that's already done. */
 function nextLesson(progress) {
@@ -96,7 +67,6 @@ function ContinueCard() {
   if (!nx) {
     return (
       <section class={HERO}>
-        <ArchPattern class={HERO_PATTERN} />
         <HeroPhoto />
         <div class={HERO_BODY}>
           <p class="text-caption font-bold text-hero-muted">دوره تمام شد</p>
@@ -111,7 +81,6 @@ function ContinueCard() {
   const lesson = lessonOf(nx.l, nx.h);
   return (
     <section aria-labelledby="continue-title" class={HERO}>
-      <ArchPattern class={HERO_PATTERN} />
       <HeroPhoto />
       <div class={HERO_BODY}>
         <p class="text-caption font-bold text-hero-muted">{nx.resume ? 'ادامه یادگیری' : started ? 'درس بعدی تو' : 'شروع یادگیری'}</p>
@@ -133,10 +102,10 @@ function ContinueCard() {
           href={canUse(nx.l, nx.h, 'lesson') ? href(`/learn/${nx.l}/${nx.h}`, nx.resume && nx.s ? { s: nx.s } : undefined) : href('/learn', { l: nx.l, open: nx.h })}
           variant="onHero"
           size="lg"
-          class="mt-5 w-full sm:w-auto md:self-start"
+          class="group mt-5 w-full sm:w-auto md:self-start"
         >
           {nx.resume ? 'ادامه درس' : started ? 'شروع درس بعدی' : 'شروع اولین درس'}
-          <ArrowLeft size={20} aria-hidden="true" />
+          <ArrowLeft size={20} class="transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
         </Button>
       </div>
     </section>
@@ -145,71 +114,45 @@ function ContinueCard() {
 
 /* ───────────── Learning paths ───────────── */
 
-/** Phones: compact icon cards. */
-function PathCard({ to, icon: Icon, tone, title, meta: m, wide, children }) {
+/** A path as a card: a Lebanese mark on a tinted tile, the title, a line of status, and (where there is data) a progress bar. */
+function PathCard({ to, title, sub, Art, tone, progress, i, wide, soon }) {
   return (
-    <a href={to} class={cx(CARD, 'flex gap-3 p-4 hover:border-line-strong hover:shadow-sm', wide ? 'col-span-2 items-center' : 'flex-col', PRESS)}>
-      <span class={cx('grid size-11 shrink-0 place-items-center rounded-md', TONE_SOFT[tone])}>
-        <Icon size={22} strokeWidth={1.8} />
+    <a
+      href={to}
+      style={{ animationDelay: `${240 + i * 70}ms` }}
+      class={cx(CARD, 'group flex animate-rise flex-col gap-3 rounded-2xl p-4 hover:-translate-y-0.5 hover:border-line-strong', wide && 'col-span-2 md:col-span-1', PRESS)}
+    >
+      <span class={cx('grid size-14 place-items-center rounded-2xl transition-transform duration-300 ease-[var(--ease-soft)] group-hover:-rotate-6 group-hover:scale-110', TONE_SOFT[tone])}>
+        <Art class="size-10" />
       </span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-body-lg font-extrabold">{title}</span>
-        <span class="block text-caption text-muted">{m}</span>
-      </span>
-      {children}
-    </a>
-  );
-}
-
-/** Tablet/desktop: photo cards — a Beirut scene on top, the path underneath. */
-function PhotoPathCard({ to, icon: Icon, tone, title, meta: m, photo }) {
-  return (
-    <a href={to} class={cx(CARD, 'group flex flex-col overflow-hidden hover:border-line-strong hover:shadow-md', PRESS)}>
-      <span class="relative block aspect-16/10 overflow-hidden bg-sunken">
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          loading="lazy"
-          decoding="async"
-          class="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-        />
-        <span aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/45 to-transparent" />
-      </span>
-      <span class="flex items-start gap-3 p-4">
-        <span class={cx('grid size-10 shrink-0 place-items-center rounded-md', TONE_SOFT[tone])}>
-          <Icon size={20} strokeWidth={1.8} />
+      <span class="block">
+        <span class="flex items-center gap-2">
+          <span class="text-body-lg font-black leading-tight">{title}</span>
+          {soon && <span class="rounded-full bg-sunken px-2 py-0.5 text-label font-bold text-muted">به‌زودی</span>}
         </span>
-        <span class="min-w-0 flex-1">
-          <span class="block text-body-lg font-extrabold">{title}</span>
-          <span class="block text-caption text-muted">{m}</span>
-        </span>
+        <span class="mt-0.5 block text-caption text-muted">{sub}</span>
       </span>
+      {progress && <ProgressBar value={progress.value} max={progress.max} tone={tone} label={`پیشرفت ${title}`} class="mt-auto" />}
     </a>
   );
 }
 
 function LearningPaths() {
-  const grammarCount = allLessons.reduce((a, ls) => a + ls.secs.filter((s) => s.k === 'g').length, 0);
-  const paths = {
-    words: { to: '#/words', icon: Languages, tone: 'brand', title: 'واژه‌آموزی', meta: `${faNum(meta.total)} واژه، عبارت و جمله؛ بر اساس موضوع و درس`, photo: PHOTOS.gemmayzeh },
-    learn: { to: '#/learn', icon: BookOpen, tone: 'secondary', title: 'درس‌نامه‌ها', meta: `${faNum(allLessons.length)} درس در ۳ سطح`, photo: PHOTOS.oldHouse },
-    grammar: { to: '#/grammar', icon: ScrollText, tone: 'accent', title: 'گرامر', meta: `${faNum(grammarCount)} نکته‌ی کوتاه`, photo: PHOTOS.shutters },
-    reading: { to: '#/reading', icon: Headphones, tone: 'neutral', title: 'خواندن و شنیدن', meta: `${faNum(BOOKS.length)} کتاب داستانی با متن، واژه و آزمون`, photo: PHOTOS.corniche },
-  };
+  const lessons = courseProgress(allLessons.length);
+  const learned = learnedCount();
+  const grammarDone = Object.keys(grammarProgress()).length;
+  const cards = [
+    { to: href('/learn'), title: 'درسنامه', sub: `${faNum(lessons.pct)}٪ پیشرفت · ${faNum(allLessons.length)} درس`, Art: Cedar, tone: 'secondary', progress: { value: lessons.pct, max: 100 }, wide: true },
+    { to: href('/words'), title: 'واژه‌آموزی', sub: learned ? `${faNum(learned)} واژه یاد گرفتی` : 'واژه، عبارت و جمله', Art: Dallah, tone: 'gold' },
+    { to: href('/grammar'), title: 'گرامر', sub: `${faNum(grammarDone)} از ${faNum(LESSONS.length)} درس`, Art: TileStar, tone: 'brand', progress: { value: grammarDone, max: LESSONS.length } },
+    { to: href('/reading'), title: 'خواندن', sub: 'کتاب‌های کوتاه', Art: OpenBook, tone: 'secondary' },
+    { to: href('/listening'), title: 'شنیدن', sub: 'گوش دادن به لهجه', Art: Oud, tone: 'accent', soon: true },
+  ];
   return (
-    <section aria-label="مسیرهای یادگیری">
-      <div class="grid grid-cols-2 gap-3 md:hidden">
-        <PathCard {...paths.learn} />
-        <PathCard {...paths.words} />
-        <PathCard {...paths.grammar} />
-        <PathCard {...paths.reading} />
-      </div>
-      <div class="hidden gap-5 md:grid md:grid-cols-2 xl:grid-cols-4">
-        <PhotoPathCard {...paths.learn} />
-        <PhotoPathCard {...paths.words} />
-        <PhotoPathCard {...paths.grammar} />
-        <PhotoPathCard {...paths.reading} />
-      </div>
+    <section aria-label="مسیرهای یادگیری" class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+      {cards.map((c, i) => (
+        <PathCard key={c.to} {...c} i={i} />
+      ))}
     </section>
   );
 }
@@ -219,37 +162,42 @@ function LearningPaths() {
 function QuickAccess() {
   const due = dueIds().length;
   const saved = Object.keys(useSavedIds()).length;
-  const Item = ({ to, icon: Icon, tone, title, sub }) => (
-    <a href={to} class={cx('flex flex-1 items-center gap-3 p-4', PRESS)}>
-      <span class={cx('grid size-11 shrink-0 place-items-center rounded-md', TONE_SOFT[tone])}>
-        <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+  const Item = ({ to, icon: Icon, tone, title, sub, i }) => (
+    <a
+      href={to}
+      style={{ animationDelay: `${i * 70}ms` }}
+      class={cx(CARD, 'group flex animate-rise items-center gap-2.5 rounded-2xl p-3 hover:border-line-strong sm:gap-3 sm:p-4', PRESS)}
+    >
+      <span class={cx('grid size-10 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-[var(--ease-soft)] group-hover:-rotate-8 group-hover:scale-110 sm:size-11', TONE_SOFT[tone])}>
+        <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
       </span>
-      <span class="min-w-0">
-        <span class="block font-extrabold">{title}</span>
-        <span class="block text-caption text-muted">{sub}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-extrabold leading-tight">{title}</span>
+        <span class="mt-0.5 block text-caption leading-snug text-muted">{sub}</span>
       </span>
     </a>
   );
   return (
-    <section aria-label="دسترسی سریع" class={cx(CARD, 'flex divide-x divide-x-reverse divide-line')}>
-      <Item to="#/practice/session?deck=due" icon={Layers} tone="accent" title="لایتنر" sub={due ? `${faNum(due)} کلمه برای مرور` : 'مرور روزانه'} />
-      <Item to="#/saved" icon={Bookmark} tone="brand" title="کلمات من" sub={saved ? `${faNum(saved)} کلمه` : 'کلمه‌های ذخیره‌شده'} />
+    <section aria-label="دسترسی سریع" class="grid grid-cols-2 gap-3">
+      <Item i={0} to="#/practice/session?deck=due" icon={Layers} tone="accent" title="لایتنر" sub={due ? `${faNum(due)} کلمه برای مرور` : 'مرور روزانه'} />
+      <Item i={1} to="#/saved" icon={Bookmark} tone="brand" title="کلمات من" sub={saved ? `${faNum(saved)} کلمه` : 'ذخیره‌شده‌ها'} />
     </section>
   );
 }
 
 /* ───────────── Screen ───────────── */
-// Calm home: greeting, continue-learning hero, the four paths, and quick access to Leitner + My Words at the bottom.
+// Greeting, the continue-learning hero, quick access to Leitner + My Words, and the learning paths.
 
 export default function Home() {
+  const isNew = isNewLearner(useStore('progress'));
+  useCards();
   return (
     <Page wide class="pb-6 md:pb-10">
-      <HomeHeader />
-      <Greeting />
+      <HomeHeader isNew={isNew} />
       <div class="space-y-4 md:space-y-6">
         <ContinueCard />
+        {!isNew && <QuickAccess />}
         <LearningPaths />
-        <QuickAccess />
       </div>
     </Page>
   );

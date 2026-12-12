@@ -50,7 +50,7 @@ export async function refreshAccount() {
  * Throws ApiError if the server could not be reached or queued changes could not be sent.
  */
 export async function signOut() {
-  // Data this device never moved into the account (import «بعداً») is the guest's own: keep it.
+  // Data this device could not yet move into the account (the server was unreachable) is still the guest's own: keep it.
   const ownedByAccount = apiEnabled && !importPending();
   if (apiEnabled) {
     await flush();

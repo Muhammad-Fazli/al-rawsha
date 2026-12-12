@@ -1,7 +1,9 @@
 import { useState } from 'preact/hooks';
 import { ChevronLeft, Eye, Monitor, Moon, Sun, Trash2, Volume2 } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
+import { ProfileDetails } from '../components/ProfileDetails.jsx';
 import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
+import { apiEnabled } from '../lib/api.js';
 import { savePrefs } from '../lib/me.js';
 import { resetAll, useStore } from '../lib/store.js';
 import { DEFAULT_VOICE, useSpeech, VOICE_CHOICE, VOICES } from '../lib/speech.js';
@@ -32,8 +34,11 @@ const THEMES = [
   ['dark', 'تیره', Moon],
 ];
 
-export default function Settings() {
+export default function Settings({ query = {} }) {
   const prefs = useStore('prefs');
+  const account = useStore('account');
+  // The learner's details live on the server, so only a signed-in learner sees them. ?edit=1 comes from «تکمیل پروفایل».
+  const showDetails = apiEnabled && !!account.phone;
   const [confirm, setConfirm] = useState(false);
   const { speak } = useSpeech();
   const voice = VOICES.some((v) => v.id === prefs.voice) ? prefs.voice : DEFAULT_VOICE;
@@ -46,7 +51,9 @@ export default function Settings() {
     <Page>
       <TopBar back="/more" title="تنظیمات" />
 
-      <section class="mt-2" aria-labelledby="look">
+      {showDetails && <ProfileDetails startEditing={query.edit === '1'} />}
+
+      <section class={showDetails ? 'mt-6' : 'mt-2'} aria-labelledby="look">
         <h2 id="look" class="mb-2 px-1 text-caption font-bold text-muted">ظاهر و نمایش</h2>
         <div class={cx(CARD, 'divide-y divide-line')}>
           <div class="p-4">
