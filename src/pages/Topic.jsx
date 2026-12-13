@@ -1,12 +1,12 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { IncrementalList } from '../components/IncrementalList.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
-import { VocabularyCard } from '../components/VocabularyCard.jsx';
+import { WordPager } from '../components/WordPager.jsx';
 import { CARD, cx, IconTile, PRESS, ProgressBar, toneAt } from '../components/ui.jsx';
-import { formsByHead, isHeadword, isVocab, OTHER_SUB, topicBySlug, useItems } from '../lib/data.js';
+import { isHeadword, isVocab, OTHER_SUB, topicBySlug, useItems } from '../lib/data.js';
 import { markSectionSeen } from '../lib/recent.js';
+import { navigate } from '../lib/router.js';
 import { LEARNED_BOX, useCards } from '../lib/store.js';
 import { faNum } from '../lib/text.js';
 
@@ -15,7 +15,7 @@ const keyOf = (s) => (s.slug === OTHER_SUB.slug ? '' : s.slug);
 const segOf = (s) => s.slug || 'other';
 
 /**
- * One vocabulary topic: a card per sub-topic (like the lesson levels), and inside a sub-topic its words.
+ * One vocabulary topic: a card per sub-topic, and inside a sub-topic its words one at a time (like a lesson's words).
  * Route: #/words/topic/<topic>          → the cards
  *        #/words/topic/<topic>/<sub>    → the words of that sub-topic
  */
@@ -44,15 +44,14 @@ export default function Topic({ slug, sub }) {
 
   if (current) {
     const list = byKey[keyOf(current)] || [];
-    const forms = formsByHead(all);
     return (
       <Page>
         <TopBar back={`/words/topic/${slug}`} title={current.t} subtitle={state === 'ready' ? `${faNum(list.length)} واژه · ${tp.t}` : undefined} />
         {state === 'error' && <ErrorState onRetry={retry} />}
-        {state === 'loading' && <CardListSkeleton />}
+        {state === 'loading' && <CardListSkeleton rows={1} />}
         {state === 'ready' &&
           (list.length ? (
-            <IncrementalList items={list} resetKey={keyOf(current)} render={(d) => <VocabularyCard key={d.id} item={d} forms={forms[d.id]} />} />
+            <WordPager key={`${slug}-${sub}`} items={list} onDone={() => navigate(`/words/topic/${slug}`)} doneLabel="بازگشت به دسته‌ها" />
           ) : (
             <EmptyState title="هنوز واژه‌ای اینجا نیست." />
           ))}
