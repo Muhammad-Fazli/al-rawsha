@@ -20,7 +20,10 @@ export class ApiError extends Error {
 
 const xsrf = () => decodeURIComponent(document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] || '');
 
-async function request(url, { method = 'GET', body, timeout = 8000 } = {}) {
+const REQUEST_TIMEOUT_MS = 8000;
+const UPLOAD_TIMEOUT_MS = 30000; // slow networks need longer for a photo
+
+async function request(url, { method = 'GET', body, timeout = REQUEST_TIMEOUT_MS } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
   const headers = { Accept: 'application/json' };
@@ -55,9 +58,9 @@ async function send(method, path, body, timeout) {
 }
 
 /** POST/PATCH/DELETE `/api/v1{path}` (fetch the CSRF cookie first when needed). Return `data`. Throw ApiError. */
-export const apiPost = (path, body) => send('POST', path, body);
+export const apiPost = (path, body, timeout) => send('POST', path, body, timeout);
 export const apiPatch = (path, body) => send('PATCH', path, body);
 export const apiPut = (path, body) => send('PUT', path, body);
 export const apiDelete = (path) => send('DELETE', path);
 /** Multipart upload (a FormData body); slow networks get more time. */
-export const apiUpload = (path, form) => send('POST', path, form, 30000);
+export const apiUpload = (path, form) => send('POST', path, form, UPLOAD_TIMEOUT_MS);
