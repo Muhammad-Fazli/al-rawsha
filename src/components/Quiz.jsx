@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import { Button, CARD, cx, PRESS } from './ui.jsx';
+import { Button, CARD, cardOf, cx, PRESS } from './ui.jsx';
 import { faNum } from '../lib/text.js';
 
 /** Arabic script without Persian-only letters: such options are set in the Arabic font. */
@@ -48,7 +48,7 @@ export function Quiz({ build, onFinish, end }) {
               type="button"
               onClick={() => answer(k)}
               lang={isAr(o) ? 'ar' : undefined}
-              class={cx('flex min-h-12 w-full items-center rounded-lg border border-line bg-surface px-4 text-start', state, pick === null && 'hover:border-line-strong', PRESS)}
+              class={cx(cardOf('rounded-lg'), 'flex min-h-12 w-full items-center px-4 text-start', state, pick === null && 'hover:border-line-strong', PRESS)}
             >
               {o}
             </button>

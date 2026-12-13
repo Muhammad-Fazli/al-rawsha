@@ -58,3 +58,8 @@ export function ArchPattern({ class: c }) {
     </svg>
   );
 }
+
+/** The tile pattern as a faint corner decoration: position, size and opacity come from `class`. */
+export function CornerTile({ class: c }) {
+  return <TilePattern class={`pointer-events-none absolute corner-fade ${c}`} />;
+}

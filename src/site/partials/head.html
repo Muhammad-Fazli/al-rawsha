@@ -12,6 +12,7 @@
     <link rel="preload" href="/fonts/IRANYekanX/IRANYekanXVFaNumVF.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Same saved theme as the app (sf:prefs), applied before first paint to avoid a flash.
+      // This script cannot import JS: 'sf:prefs' must match sliceKey('prefs') in src/lib/keys.js.
       (function () {
         try {
           var p = JSON.parse(localStorage.getItem('sf:prefs') || '{}').theme || 'system';

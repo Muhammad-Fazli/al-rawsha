@@ -23,24 +23,10 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "src" / "data"
-VOCAB = ROOT / "content" / "vocab"
+from _paths import DATA, ROOT, VOCAB, load_json as load, save_data as save
+from arabic import norm_vocab as norm
 NEW_PREFIX = "v"  # ids of the new items; the bank's ids are digits + base36 and never start with a letter
 KINDS = ("word", "idiom", "sentence", "verb")
-HARAKAT = re.compile(r"[ً-ْٰـ]")
-
-
-def load(path):
-    return json.loads(Path(path).read_text(encoding="utf8"))
-
-
-def save(name, data):
-    (DATA / name).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-
-
-def norm(a):
-    return re.sub(r"\s+", " ", HARAKAT.sub("", a)).strip()
 
 
 taxonomy = load(VOCAB / "taxonomy.json")

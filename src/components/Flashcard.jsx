@@ -1,6 +1,6 @@
 import { useRef } from 'preact/hooks';
 import { SpeakButton } from './SpeakButton.jsx';
-import { cx } from './ui.jsx';
+import { cardOf, cx } from './ui.jsx';
 
 /**
  * Big, tappable flashcard. Tap / Space / Enter = flip.
@@ -19,7 +19,7 @@ export function Flashcard({ item, flipped, onFlip, onSwipe }) {
     else if (Math.abs(dx) < 8 && Math.abs(dy) < 8) onFlip();
   };
 
-  const face = 'flip-face absolute inset-0 flex flex-col items-center justify-center p-6 text-center border border-line bg-surface rounded-2xl shadow-md';
+  const face = cx(cardOf('rounded-2xl'), 'flip-face absolute inset-0 flex flex-col items-center justify-center p-6 text-center shadow-md');
   return (
     <div class="flip-scene">
       <div
@@ -49,7 +49,7 @@ export function Flashcard({ item, flipped, onFlip, onSwipe }) {
           <p class="mt-1 text-h2 font-black text-secondary">{item.m}</p>
           {item.e[0] && (
             <div class="mt-5 w-full max-w-md text-start">
-              <p class="mb-1 text-caption font-semibold text-muted">در جمله</p>
+              <p class="eyebrow mb-1">در جمله</p>
               <p lang="ar" class="border-s-2 border-secondary bg-sunken px-3 py-2 text-ar-sm rounded-sm">{item.e[0]}</p>
             </div>
           )}

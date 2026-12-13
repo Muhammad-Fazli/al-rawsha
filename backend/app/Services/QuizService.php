@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\QuizSource;
+use App\Enums\ScoreReason;
 use App\Models\Item;
 use App\Models\Lesson;
+use App\Models\QuizResult;
 use App\Models\User;
 use App\Support\TextNorm;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +17,7 @@ class QuizService
 {
     public const MAX_QUESTIONS = 20;
 
-    public function __construct(private ScoreService $score) {}
+    public function __construct(private ScoreService $score, private ActivityService $activity) {}
 
     /**
      * @param  list<array{item: string, dir: string, choice: string}>  $answers
@@ -23,7 +26,7 @@ class QuizService
     public function grade(User $user, Lesson $lesson, string $eventId, array $answers): array
     {
         return DB::transaction(function () use ($user, $lesson, $eventId, $answers) {
-            $done = DB::table('quiz_results')->where(['user_id' => $user->id, 'client_event_id' => $eventId])->first();
+            $done = QuizResult::where(['user_id' => $user->id, 'client_event_id' => $eventId])->first();
             if ($done) {
                 return $this->answer($user, $lesson, $done, 0);
             }
@@ -46,14 +49,13 @@ class QuizService
             $total = count($answers);
             $score = (int) round($correct / $total * 100);
             $day = ActivityService::today();
-            DB::table('quiz_results')->insert([
+            $row = QuizResult::create([
                 'user_id' => $user->id, 'lesson_id' => $lesson->id, 'client_event_id' => $eventId,
-                'score' => $score, 'correct' => $correct, 'total' => $total, 'source' => 'app',
-                'wrong_items' => json_encode($wrong), 'created_at' => now(),
+                'score' => $score, 'correct' => $correct, 'total' => $total, 'source' => QuizSource::App->value,
+                'wrong_items' => $wrong,
             ]);
-            $row = DB::table('quiz_results')->where(['user_id' => $user->id, 'client_event_id' => $eventId])->first();
             $points = $score >= config('learning.quiz_pass') ? $this->firstPass($user, $lesson, $day) : 0;
-            DB::table('activity_days')->insertOrIgnore(['user_id' => $user->id, 'day' => $day, 'reviews' => 0]);
+            $this->activity->markActive($user->id, $day);
 
             return $this->answer($user, $lesson, $row, $points);
         });
@@ -62,7 +64,7 @@ class QuizService
     /** Points once per lesson, on the first passing quiz (the once_key does the rest). */
     private function firstPass(User $user, Lesson $lesson, string $day): int
     {
-        return $this->score->award($user, 'quiz', "quiz:{$lesson->key()}", $day);
+        return $this->score->award($user, ScoreReason::Quiz, $lesson->key(), $day);
     }
 
     /** Exactly min(20, items of the lesson) distinct questions, all from this lesson. */
@@ -82,9 +84,9 @@ class QuizService
         }
     }
 
-    private function answer(User $user, Lesson $lesson, object $row, int $points): array
+    private function answer(User $user, Lesson $lesson, QuizResult $row, int $points): array
     {
-        $best = (int) DB::table('quiz_results')->where(['user_id' => $user->id, 'lesson_id' => $lesson->id])->max('score');
+        $best = (int) QuizResult::where(['user_id' => $user->id, 'lesson_id' => $lesson->id])->max('score');
 
         return [
             'score' => (int) $row->score,
@@ -93,7 +95,7 @@ class QuizService
             'passed' => (int) $row->score >= config('learning.quiz_pass'),
             'best' => $best,
             'points' => $points,
-            'wrong' => json_decode($row->wrong_items ?? '[]', true),
+            'wrong' => $row->wrong_items ?? [],
         ];
     }
 }

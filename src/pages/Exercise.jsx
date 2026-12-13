@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, Check, Ear, Play, RotateCcw, Sparkles, X } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { LockedState, StepGateState } from '../components/Locked.jsx';
+import { useKey } from '../hooks/useKey.js';
 import { SpeakButton } from '../components/SpeakButton.jsx';
-import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
+import { CardListSkeleton, EmptyState, ErrorState, LessonGuard, LessonNotFound } from '../components/States.jsx';
 import { Button, CARD, cx, PRESS, ProgressBar } from '../components/ui.jsx';
 import { canUse, prevStep, stepOpen } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
@@ -11,11 +11,13 @@ import { dictationItems, quizQuestions, reverseQuestions, sameText, verbQuestion
 import { submitQuiz } from '../lib/progress.js';
 import { markActive, markStep, QUIZ_PASS, useStore } from '../lib/store.js';
 import { useSpeech } from '../lib/speech.js';
+import { STR } from '../lib/strings.js';
 import { faNum } from '../lib/text.js';
 
 // One page for the four lesson exercises (D-28 … D-31): reverse translation, verbs, dictation, quiz.
 
 const TITLES = { reverse: 'ترجمه‌ی معکوس', verbs: 'افعال', dictation: 'املا', quiz: 'آزمون درس' };
+const AUDIO_WAIT_MS = 1500; // dictation: how long to wait for the list of recorded clips
 const BUILD = { reverse: reverseQuestions, verbs: verbQuestions, quiz: quizQuestions };
 
 /* ───────────── Multiple choice ───────────── */
@@ -25,19 +27,15 @@ function ChoiceQuestion({ q, onDone }) {
   const answered = pick !== null;
   const choose = (o) => !answered && setPick(o);
 
-  useEffect(() => {
-    const on = (e) => {
-      if (!answered && /^[1-4]$/.test(e.key) && q.options[+e.key - 1]) choose(q.options[+e.key - 1]);
-      else if (answered && e.key === 'Enter') onDone(pick === q.answer, pick);
-    };
-    addEventListener('keydown', on);
-    return () => removeEventListener('keydown', on);
+  useKey((e) => {
+    if (!answered && /^[1-4]$/.test(e.key) && q.options[+e.key - 1]) choose(q.options[+e.key - 1]);
+    else if (answered && e.key === 'Enter') onDone(pick === q.answer, pick);
   });
 
   return (
     <>
       <section class={cx(CARD, 'p-5 text-center')} aria-live="polite">
-        <p class="text-caption font-bold text-muted">{q.ask}</p>
+        <p class="eyebrow">{q.ask}</p>
         <div class="mt-3 flex items-center justify-center gap-2">
           <p lang={q.pLang === 'ar' ? 'ar' : undefined} class={q.pLang === 'ar' ? 'text-ar-lg font-bold' : 'text-h2 font-black'}>
             {q.prompt}
@@ -105,7 +103,7 @@ function DictationQuestion({ item, onDone }) {
   return (
     <form onSubmit={check}>
       <section class={cx(CARD, 'flex flex-col items-center p-6 text-center')}>
-        <p class="text-caption font-bold text-muted">بشنو و به عربی بنویس</p>
+        <p class="eyebrow">بشنو و به عربی بنویس</p>
         <button
           type="button"
           onClick={() => speak(item.a, 'dict')}
@@ -180,7 +178,7 @@ function Summary({ kind, l, h, correct, total, points, onAgain }) {
           <RotateCcw size={18} aria-hidden="true" /> {kind === 'quiz' ? 'آزمون دوباره' : 'یک دور دیگر'}
         </Button>
         <Button as="a" href={`#/learn?l=${l}&open=${h}`} variant="ghost" size="lg">
-          بازگشت به گام‌های درس
+          {STR.backToLessonSteps}
         </Button>
       </div>
     </section>
@@ -208,7 +206,7 @@ function ExerciseScreen({ l, h, kind }) {
 
   // Dictation needs to know which clips exist; don't wait forever on devices without a speech engine.
   useEffect(() => {
-    const t = setTimeout(() => setWaited(true), 1500);
+    const t = setTimeout(() => setWaited(true), AUDIO_WAIT_MS);
     return () => clearTimeout(t);
   }, []);
   const audioKnown = kind !== 'dictation' || ready || waited;
@@ -219,19 +217,28 @@ function ExerciseScreen({ l, h, kind }) {
     return BUILD[kind](data, l, h);
   }, [data, round, audioKnown]);
 
-  if (!lesson) return <EmptyState title="این درس پیدا نشد." action={<Button as="a" href="#/learn">بازگشت به درس‌ها</Button>} />;
+  if (!lesson) return <LessonNotFound />;
 
   const top = <TopBar back={back} title={TITLES[kind]} subtitle={lesson.t} />;
-  if (!canUse(l, h, kind)) return <Page>{top}<LockedState back={`#${back}`} backLabel="بازگشت به گام‌های درس" /></Page>;
-  if (!stepOpen(l, h, kind)) {
-    const prev = prevStep(kind);
-    return <Page>{top}<StepGateState back={prev.href(l, h)} backLabel={`برو به «${prev.title}»`} /></Page>;
+  const locked = !canUse(l, h, kind);
+  const gated = !locked && !stepOpen(l, h, kind);
+  if (locked || gated) {
+    const prev = gated && prevStep(kind);
+    return (
+      <Page>
+        {top}
+        <LessonGuard
+          locked={locked && { back: `#${back}`, label: STR.backToLessonSteps }}
+          gated={gated && { back: prev.href(l, h), label: `برو به «${prev.title}»` }}
+        />
+      </Page>
+    );
   }
   if (state === 'error') return <Page>{top}<ErrorState onRetry={retry} /></Page>;
   if (!questions) return <Page>{top}<CardListSkeleton rows={2} /></Page>;
   if (!questions.length) {
     const text = kind === 'dictation' ? 'برای واژه‌های این درس صدایی روی این دستگاه پیدا نشد.' : kind === 'verbs' ? 'این درس فعلی ندارد.' : 'این درس موردی برای تمرین ندارد.';
-    return <Page>{top}<EmptyState icon={Ear} title={text} action={<Button as="a" href={`#${back}`} variant="secondary">بازگشت به گام‌های درس</Button>} /></Page>;
+    return <Page>{top}<EmptyState icon={Ear} title={text} action={<Button as="a" href={`#${back}`} variant="secondary">{STR.backToLessonSteps}</Button>} /></Page>;
   }
 
   const total = questions.length;
@@ -268,7 +275,7 @@ function ExerciseScreen({ l, h, kind }) {
         <>
           <div class="mb-4 flex items-center gap-3">
             <ProgressBar value={i} max={total} label="پیشرفت این دور" />
-            <span class="shrink-0 text-caption font-semibold text-muted">
+            <span class="eyebrow shrink-0">
               {faNum(i + 1)} / {faNum(total)}
             </span>
           </div>

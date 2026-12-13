@@ -2,10 +2,10 @@
 
 namespace App\Services\Content;
 
+use App\Enums\ItemKind;
 use App\Enums\WordRole;
 use App\Models\Book;
 use App\Models\GrammarCategory;
-use App\Models\Item;
 use App\Models\Level;
 use App\Models\PhraseCategory;
 use App\Models\Shelf;
@@ -38,7 +38,7 @@ class CategoryExport
             'topics' => Topic::query()->published()->orderBy('position')->get()->map->only('slug', 'title', 'icon'),
             'phrase_categories' => PhraseCategory::query()->published()->orderBy('position')->get()->map->only('slug', 'title'),
             'grammar_categories' => GrammarCategory::query()->published()->orderBy('position')->get()->map->only('number', 'title'),
-            'item_kinds' => Item::KINDS,
+            'item_kinds' => ItemKind::values(),
             'word_roles' => collect(WordRole::cases())->map(fn (WordRole $r) => ['key' => $r->value, 'title' => $r->getLabel()]),
             'section_kinds' => FrontendContent::SECTION_TYPES,
             'shelves' => Shelf::query()->published()->orderBy('position')->get()->map->only('slug', 'title'),

@@ -1,5 +1,41 @@
-# Phrase-category scenes (عبارت‌ها و اصطلاحات). Exec'd inside build-topic-art.py, so its helpers and palette are in scope.
+# Phrase-category scenes (عبارت‌ها و اصطلاحات). Imports its helpers and palette from topic_art.base.
 # These show at 48px, so each scene keeps to one or two bold subjects.
+# Before the split into modules this file defined its own flat-triangle cedar(), but topics.py (loaded later into the
+# same namespace) redefined cedar() and that is the one the road/proverb scenes were rendered with; keep it.
+from topic_art.topics import cedar
+from topic_art.base import (
+    BG,
+    BLUE,
+    BLUE_D,
+    BLUSH,
+    BRASS,
+    BRASS_D,
+    BRASS_L,
+    CORAL,
+    CREAM,
+    GOLD,
+    GREEN,
+    HAIR_BROWN,
+    HAIR_DARK,
+    INK,
+    LEAF,
+    LEAF_D,
+    LEMON,
+    PHRASE_SCENES,
+    RED,
+    SAND,
+    SKIN,
+    backdrop,
+    dallah_small,
+    f,
+    finjan,
+    heart,
+    math,
+    meet,
+    person,
+    svg,
+)
+
 
 BG.update({
     "ph-greet": "#fbe3da", "ph-meet": "#dcefe4", "ph-polite": "#f7ebcc", "ph-wish": "#e3e6f5",
@@ -161,13 +197,6 @@ def ph_shop():
         b += f'<ellipse cx="44" cy="{166 - i * 6}" rx="13" ry="4.5" fill="{BRASS_D}"/><ellipse cx="44" cy="{164 - i * 6}" rx="13" ry="4.5" fill="{BRASS_L}"/>'
     b += f'<circle cx="164" cy="160" r="11" fill="{BRASS_L}"/><circle cx="164" cy="160" r="7.5" fill="none" stroke="{BRASS}" stroke-width="1.6"/>'
     return svg(b, label="خرید و چانه‌زنی")
-
-
-def cedar(cx, by, s, col=LEAF_D):
-    out = f'<rect x="{f(cx - 2.5 * s)}" y="{f(by - 14 * s)}" width="{f(5 * s)}" height="{f(14 * s)}" fill="#7a4a2a"/>'
-    for i, (w, y) in enumerate([(26, 12), (20, 24), (14, 35), (8, 44)]):
-        out += f'<path d="M{f(cx - w * s)} {f(by - y * s)} Q{f(cx)} {f(by - (y + 12) * s)} {f(cx + w * s)} {f(by - y * s)} Z" fill="{col if i % 2 == 0 else GREEN}"/>'
-    return out
 
 
 def ph_road():

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check } from 'lucide-preact';
-import { TilePattern } from './Brand.jsx';
+import { CornerTile } from './Brand.jsx';
 import { Button, cx, PRESS, ProgressBar, TONE_SOFT } from './ui.jsx';
 import { hasGrammarLesson } from '../lib/grammar.js';
 import { href } from '../lib/router.js';
@@ -22,7 +22,7 @@ export function lessonStates(lessons, done) {
 export function CourseSummary({ finished, total, next }) {
   return (
     <section aria-labelledby="g-summary" class="relative mt-3 overflow-hidden rounded-2xl bg-brand-soft p-5 text-brand">
-      <TilePattern class="pointer-events-none absolute -top-4 -end-4 size-36 opacity-20 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
+      <CornerTile class="-top-4 -end-4 size-36 opacity-20" />
       <p class="relative text-caption font-bold">دوره‌ی گرامر · {faNum(total)} درس</p>
       <h2 id="g-summary" class="relative mt-1 text-h3 font-black text-ink">
         {next ? (finished ? `ادامه با درس ${faNum(next.n)}` : 'از درس اول شروع کن') : 'همه‌ی درس‌های آماده را خواندی'}

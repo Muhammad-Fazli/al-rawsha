@@ -5,14 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\SendOtpRequest;
 use App\Http\Requests\Auth\VerifyOtpRequest;
-use App\Http\Resources\UserResource;
-use App\Models\User;
+use App\Services\LoginService;
 use App\Services\OtpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /** Phone login (API.md §3.2, D-19, G1-03, G1-04). */
@@ -29,30 +27,14 @@ class AuthController extends Controller
         ]]);
     }
 
-    public function verifyOtp(VerifyOtpRequest $request, OtpService $otp): JsonResponse
+    public function verifyOtp(VerifyOtpRequest $request, LoginService $login): JsonResponse
     {
-        $device = $request->validated('device_name');
-        if (! $device && ! $request->hasSession()) {
-            // Not a browser on an allowed origin: a token client must name its device.
-            throw ValidationException::withMessages(['device_name' => 'برای ورود بدون مرورگر، نام دستگاه لازم است.']);
-        }
-
-        $otp->verify($request->validated('phone'), 'login', $request->validated('code'));
-
-        $user = User::firstOrCreate(['phone' => $request->validated('phone')]);
-        $user->phone_verified_at ??= now();
-        $user->last_login_at = now(); // shown to admins (D-46)
-        $user->save();
-
-        $data = ['user' => new UserResource($user), 'created' => $user->wasRecentlyCreated];
-        if ($device) {
-            $data['token'] = $user->createToken($device)->plainTextToken;
-        } else {
-            Auth::guard('web')->login($user, remember: true);
-            $request->session()->regenerate();
-        }
-
-        return response()->json(['data' => $data]);
+        return response()->json(['data' => $login->login(
+            $request,
+            $request->validated('phone'),
+            $request->validated('code'),
+            $request->validated('device_name'),
+        )]);
     }
 
     public function logout(Request $request): Response

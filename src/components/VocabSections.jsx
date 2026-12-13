@@ -39,7 +39,7 @@ export function VocabSections({ items, groups, groupOf, label }) {
         ))}
       </Scroller>
       <h2 class="mb-3 mt-5 flex items-baseline justify-between text-h3 font-extrabold">
-        {current.t} <span class="text-caption font-semibold text-muted">{faNum(list.length)} واژه</span>
+        {current.t} <span class="eyebrow">{faNum(list.length)} واژه</span>
       </h2>
       <IncrementalList items={list} resetKey={current.key} render={(d) => <VocabularyCard key={d.id} item={d} forms={forms[d.id]} />} />
     </>

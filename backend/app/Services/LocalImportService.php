@@ -2,6 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\QuizSource;
+use App\Enums\ScoreReason;
+use App\Models\ActivityDay;
+use App\Models\LessonProgress;
+use App\Models\LocalImport;
+use App\Models\QuizResult;
+use App\Models\SavedItem;
+use App\Models\SrsCard;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
@@ -24,12 +32,12 @@ class LocalImportService
     public function import(User $user, array $data): array
     {
         return DB::transaction(function () use ($user, $data) {
-            User::whereKey($user->id)->lockForUpdate()->first(); // one import per user at a time
-            $done = DB::table('local_imports')->where(['user_id' => $user->id, 'import_id' => $data['import_id']])->value('summary');
+            User::lockFor($user); // one import per user at a time
+            $done = LocalImport::where(['user_id' => $user->id, 'import_id' => $data['import_id']])->value('summary');
             if ($done) {
-                return json_decode($done, true);
+                return $done;
             }
-            $first = ! DB::table('local_imports')->where('user_id', $user->id)->exists();
+            $first = ! LocalImport::where('user_id', $user->id)->exists();
             $this->skipped = 0;
 
             $summary = [
@@ -45,10 +53,7 @@ class LocalImportService
             $this->rebuildScore($user);
             $summary += ['skipped' => $this->skipped, 'score' => $this->score->total($user)];
 
-            DB::table('local_imports')->insert([
-                'user_id' => $user->id, 'import_id' => $data['import_id'],
-                'summary' => json_encode($summary), 'created_at' => now(),
-            ]);
+            LocalImport::create(['user_id' => $user->id, 'import_id' => $data['import_id'], 'summary' => $summary]);
 
             return $summary;
         });
@@ -57,7 +62,7 @@ class LocalImportService
     private function saved(User $user, array $ids): int
     {
         $items = $this->itemIds($ids);
-        DB::table('saved_items')->insertOrIgnore(array_map(
+        SavedItem::insertOrIgnore(array_map(
             fn ($id) => ['user_id' => $user->id, 'item_id' => $id, 'created_at' => now()], array_values($items),
         ));
 
@@ -67,11 +72,11 @@ class LocalImportService
     private function cards(User $user, array $cards): int
     {
         $items = $this->itemIds(array_keys($cards));
-        $existing = DB::table('srs_cards')->where('user_id', $user->id)->whereIn('item_id', $items)->get()->keyBy('item_id');
+        $existing = SrsCard::where('user_id', $user->id)->whereIn('item_id', $items)->get()->keyBy('item_id');
         $rows = [];
         foreach ($items as $pid => $itemId) {
             $c = $cards[$pid];
-            $box = max(1, min(5, (int) ($c['b'] ?? 1)));
+            $box = max(1, min((int) config('learning.boxes'), (int) ($c['b'] ?? 1)));
             $reviews = max(0, (int) ($c['r'] ?? 0));
             $old = $existing[$itemId] ?? null;
             if ($old && ((int) $old->reviews > $reviews || ((int) $old->reviews === $reviews && (int) $old->box >= $box))) {
@@ -83,7 +88,7 @@ class LocalImportService
                 'created_at' => now(), 'updated_at' => now()];
         }
         foreach (array_chunk($rows, 500) as $chunk) {
-            DB::table('srs_cards')->upsert($chunk, ['user_id', 'item_id'], ['box', 'reviews', 'due_at', 'learned_at', 'updated_at']);
+            SrsCard::query()->toBase()->upsert($chunk, ['user_id', 'item_id'], ['box', 'reviews', 'due_at', 'learned_at', 'updated_at']);
         }
 
         return count($items);
@@ -97,15 +102,22 @@ class LocalImportService
         $done = $this->lessonIds($p['done'] ?? []);
         $all = $this->lessonIds(array_merge($p['visited'] ?? [], array_keys($done), $lastKey ? [$lastKey] : []));
 
+        $existing = LessonProgress::where('user_id', $user->id)->whereIn('lesson_id', array_values($all))->get()->keyBy('lesson_id');
+        $rows = [];
         foreach ($all as $key => $lessonId) {
-            $row = DB::table('lesson_progress')->where(['user_id' => $user->id, 'lesson_id' => $lessonId])->first();
-            $values = ['completed_at' => $row?->completed_at ?? (isset($done[$key]) ? now() : null), 'updated_at' => now()];
+            $row = $existing[$lessonId] ?? null;
+            $lastOpened = $row?->last_opened_at;
+            $section = $row?->last_section ?? 0;
             $at = $key === $lastKey ? $this->time($last['at'] ?? null) : null;
-            if ($at && (! $row?->last_opened_at || $at->gt(CarbonImmutable::parse($row->last_opened_at, 'UTC')))) {
-                $values += ['last_opened_at' => $at, 'last_section' => max(0, (int) ($last['s'] ?? 0))];
+            if ($at && (! $lastOpened || $at->gt($lastOpened))) {
+                [$lastOpened, $section] = [$at, max(0, (int) ($last['s'] ?? 0))];
             }
-            $row ? DB::table('lesson_progress')->where('id', $row->id)->update($values)
-                : DB::table('lesson_progress')->insert($values + ['user_id' => $user->id, 'lesson_id' => $lessonId, 'created_at' => now()]);
+            $rows[] = ['user_id' => $user->id, 'lesson_id' => $lessonId, 'last_section' => $section, 'last_opened_at' => $lastOpened,
+                'completed_at' => $row?->completed_at ?? (isset($done[$key]) ? now() : null),
+                'created_at' => $row?->created_at ?? now(), 'updated_at' => now()];
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            LessonProgress::query()->toBase()->upsert($chunk, ['user_id', 'lesson_id'], ['last_section', 'last_opened_at', 'completed_at', 'updated_at']);
         }
 
         return count($done);
@@ -114,10 +126,14 @@ class LocalImportService
     private function quiz(User $user, array $best): int
     {
         $lessons = $this->lessonIds(array_keys($best));
+        $rows = [];
         foreach ($lessons as $key => $lessonId) {
-            DB::table('quiz_results')->insert(['user_id' => $user->id, 'lesson_id' => $lessonId,
+            $rows[] = ['user_id' => $user->id, 'lesson_id' => $lessonId,
                 'client_event_id' => (string) Str::uuid(), 'score' => max(0, min(100, (int) $best[$key])),
-                'source' => 'import', 'created_at' => now()]);
+                'source' => QuizSource::Import->value, 'created_at' => now()];
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            QuizResult::query()->toBase()->insert($chunk);
         }
 
         return count($lessons);
@@ -133,8 +149,8 @@ class LocalImportService
 
                 continue;
             }
-            $old = DB::table('activity_days')->where(['user_id' => $user->id, 'day' => $day])->value('reviews');
-            DB::table('activity_days')->upsert(
+            $old = ActivityDay::where(['user_id' => $user->id, 'day' => $day])->value('reviews');
+            ActivityDay::query()->toBase()->upsert(
                 [['user_id' => $user->id, 'day' => $day, 'reviews' => max((int) $old, min(65535, max(0, (int) $reviews)))]],
                 ['user_id', 'day'], ['reviews'],
             );
@@ -162,16 +178,16 @@ class LocalImportService
         $keys = fn ($q) => $q->join('lessons', 'lessons.id', '=', 'lesson_id')->join('levels', 'levels.id', '=', 'lessons.level_id')
             ->selectRaw("CONCAT(levels.number, '-', lessons.number) as k")->distinct()->pluck('k');
 
-        foreach ($keys(DB::table('lesson_progress')->where('user_id', $user->id)->whereNotNull('completed_at')) as $k) {
-            $this->score->award($user, 'lesson', "lesson:$k");
+        foreach ($keys(LessonProgress::where('user_id', $user->id)->whereNotNull('completed_at')) as $k) {
+            $this->score->award($user, ScoreReason::Lesson, $k);
         }
-        foreach ($keys(DB::table('quiz_results')->where('user_id', $user->id)->where('score', '>=', config('learning.quiz_pass'))) as $k) {
-            $this->score->award($user, 'quiz', "quiz:$k");
+        foreach ($keys(QuizResult::where('user_id', $user->id)->where('score', '>=', config('learning.quiz_pass'))) as $k) {
+            $this->score->award($user, ScoreReason::Quiz, $k);
         }
-        $learned = DB::table('srs_cards')->where('srs_cards.user_id', $user->id)->where('box', '>=', config('learning.learned_box'))
+        $learned = SrsCard::where('srs_cards.user_id', $user->id)->where('box', '>=', config('learning.learned_box'))
             ->join('items', 'items.id', '=', 'srs_cards.item_id')->pluck('items.public_id');
         foreach ($learned as $pid) {
-            $this->score->award($user, 'word', "word:$pid");
+            $this->score->award($user, ScoreReason::Word, $pid);
         }
     }
 

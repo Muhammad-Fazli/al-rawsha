@@ -25,26 +25,11 @@ import re
 import sys
 from pathlib import Path
 
+from _paths import CONTENT as CONTENT_DIR, DATA, ROOT, load_data as load, save_data as save
+from arabic import norm_level as norm  # harakat/tatweel stripped, letters unified, punctuation dropped
+
 LEVEL = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "src" / "data"
-CONTENT = json.loads((ROOT / "content" / f"level{LEVEL}.json").read_text(encoding="utf8"))
-
-
-def load(name):
-    return json.loads((DATA / name).read_text(encoding="utf8"))
-
-
-def save(name, obj):
-    (DATA / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
-
-
-def norm(s):
-    """Same idea as src/lib/text.js norm(): no harakat, unified letters, no punctuation."""
-    s = re.sub("[ً-ْٰـ‌‏‎]", "", str(s))
-    s = re.sub("[يى]", "ی", s).replace("ك", "ک")
-    s = re.sub("[أإآٱ]", "ا", s).replace("ة", "ه")
-    return re.sub(r"[؟?!.,،:؛\"«»()\-…]", "", s).strip()
+CONTENT = json.loads((CONTENT_DIR / f"level{LEVEL}.json").read_text(encoding="utf8"))
 
 
 def hash36(s):

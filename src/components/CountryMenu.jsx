@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { cx, PRESS } from './ui.jsx';
+import { useKey } from '../hooks/useKey.js';
+import { cardOf, cx, PRESS } from './ui.jsx';
 
 // Round flags. Lebanon and Iraq use the official artwork (public/images/flag-*.png); Jordan and the Emirates are
 // minimal SVG until they are implemented.
@@ -23,6 +24,7 @@ const SVG_FLAGS = {
   ),
 };
 const IMG_FLAGS = new Set(['lb', 'iq']);
+const SOON_HINT_MS = 1800; // how long «به‌زودی» stays highlighted after a tap
 
 export function Flag({ k, size = 'size-8' }) {
   if (IMG_FLAGS.has(k))
@@ -56,17 +58,13 @@ export function CountryMenu() {
   useEffect(() => {
     if (!open) return;
     const away = (e) => !box.current?.contains(e.target) && setOpen(false);
-    const esc = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('pointerdown', away);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('pointerdown', away);
-      document.removeEventListener('keydown', esc);
-    };
+    return () => document.removeEventListener('pointerdown', away);
   }, [open]);
+  useKey((e) => e.key === 'Escape' && setOpen(false), open);
   useEffect(() => {
     if (!soon) return;
-    const t = setTimeout(() => setSoon(null), 1800);
+    const t = setTimeout(() => setSoon(null), SOON_HINT_MS);
     return () => clearTimeout(t);
   }, [soon]);
 
@@ -85,7 +83,7 @@ export function CountryMenu() {
         </span>
       </button>
       {open && (
-        <div class="absolute end-0 top-13 z-30 w-48 origin-top animate-drop overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-sm" role="menu">
+        <div class={cx(cardOf('rounded-2xl'), 'absolute end-0 top-13 z-30 w-48 origin-top animate-drop overflow-hidden p-1.5 shadow-sm')} role="menu">
           {COUNTRIES.map((c, i) => {
             const current = c.k === 'lb';
             return (

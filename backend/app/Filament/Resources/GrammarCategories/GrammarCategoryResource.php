@@ -47,7 +47,6 @@ class GrammarCategoryResource extends ContentResource
     public static function getRelations(): array
     {
         return [
-
             SectionsRelationManager::class,
             RevisionsRelationManager::class,
         ];

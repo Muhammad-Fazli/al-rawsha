@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { ChevronLeft, CircleCheckBig, ClipboardCheck, Ear, Languages, Layers, Lock, MessagesSquare, Sparkles, X } from 'lucide-preact';
 import { LockedState, StepGateState } from './Locked.jsx';
-import { cx, IconButton, LevelBadge, PRESS } from './ui.jsx';
+import { cx, IconButton, LevelBadge, PRESS, Sheet } from './ui.jsx';
 import { canUse, hasSubscription, isFreeStep, PAYWALL_ENABLED, STEPS, stepDone, stepOpen } from '../lib/access.js';
 import { lessonOf, useItems } from '../lib/data.js';
 import { lessonItems, lessonWordCount } from '../lib/exercises.js';
 import { QUIZ_PASS, useCards, useStore } from '../lib/store.js';
-import { faNum, titleLang } from '../lib/text.js';
+import { faNum, titleLang } from '../lib/text.js';
+import { STR } from '../lib/strings.js';
 
 // The lesson's path, step by step (D-25): words → dialogue → quiz → dictation.
 // Steps are sequential: a step opens when the previous one is done.
@@ -58,18 +59,6 @@ export function LessonSteps({ l, h, onClose }) {
   const cards = useCards();
   const { data } = useItems();
   const [lockedView, setLockedView] = useState(false); // false | 'seq' | 'sub'
-  const box = useRef(null);
-
-  useEffect(() => {
-    box.current?.querySelector('a,button:not([disabled])')?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, []);
 
   const key = `${l}-${h}`;
   const ids = data ? lessonItems(data, l, h).map((d) => d.id) : [];
@@ -99,13 +88,11 @@ export function LessonSteps({ l, h, onClose }) {
   };
 
   return (
-    <div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="steps-title">
-      <div class="absolute inset-0 bg-ink/40 animate-fade-in" onClick={onClose} aria-hidden="true" />
-      <div ref={box} class="pb-safe relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden bg-canvas rounded-t-2xl shadow-md animate-sheet-up sm:rounded-2xl">
+    <Sheet onClose={onClose} labelledBy="steps-title" class="flex max-h-[92dvh] flex-col overflow-hidden bg-canvas">
         <header class="shrink-0 border-b border-line bg-surface px-5 pt-5 pb-4">
           <div class="flex items-start gap-3">
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 text-caption font-semibold text-muted">
+              <div class="eyebrow flex items-center gap-2">
                 <LevelBadge l={l} /> درس {faNum(h)}
               </div>
               <h2 id="steps-title" lang={titleLang(lesson.t)} class="mt-1 text-h3 font-black">{lesson.t}</h2>
@@ -134,9 +121,9 @@ export function LessonSteps({ l, h, onClose }) {
 
         <div class="overflow-y-auto px-5 py-5">
           {lockedView === 'seq' ? (
-            <StepGateState back={() => setLockedView(false)} backLabel="بازگشت به گام‌ها" class="py-4" />
+            <StepGateState back={() => setLockedView(false)} backLabel={STR.backToSteps} class="py-4" />
           ) : lockedView ? (
-            <LockedState title="این گام با اشتراک باز می‌شود" back={() => setLockedView(false)} backLabel="بازگشت به گام‌ها" class="py-4" />
+            <LockedState title={STR.lockedStep} back={() => setLockedView(false)} backLabel={STR.backToSteps} class="py-4" />
           ) : (
             <ol class="relative space-y-3" aria-label="گام‌های درس">
               <span aria-hidden="true" class="absolute inset-y-6 start-5.5 w-px bg-line-strong" />
@@ -144,7 +131,6 @@ export function LessonSteps({ l, h, onClose }) {
             </ol>
           )}
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }

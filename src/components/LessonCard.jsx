@@ -1,6 +1,6 @@
 import { STEPS } from '../lib/access.js';
 import { stepDone } from '../lib/store.js';
-import { cx, PRESS, TONE_SOFT } from './ui.jsx';
+import { cx, IconTile, PRESS } from './ui.jsx';
 import { faNum, LEVELS, titleLang } from '../lib/text.js';
 
 /** Four arcs around the lesson number, one per step; a finished step fills its arc. */
@@ -48,7 +48,7 @@ export function LessonCard({ l, lesson, done, current, onOpen }) {
     >
       <span class="relative grid size-14 shrink-0 place-items-center" aria-hidden="true">
         <StepRing steps={steps} />
-        <span class={cx('grid size-10 place-items-center rounded-full text-body-lg font-black', done ? 'bg-secondary text-canvas' : TONE_SOFT[tone])}>{faNum(lesson.h)}</span>
+        <IconTile tone={done ? 'bg-secondary text-canvas' : tone} size="size-10" radius="rounded-full" class="text-body-lg font-black">{faNum(lesson.h)}</IconTile>
       </span>
 
       <span class="flex min-w-0 flex-1 flex-col gap-1">

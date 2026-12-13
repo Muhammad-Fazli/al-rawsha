@@ -19,7 +19,7 @@ export function StripCard({ to, title, sub, art }) {
     <a href={to} class={cx(CARD, 'group flex min-h-24 w-40 shrink-0 snap-start flex-col justify-center gap-1 rounded-2xl p-4 hover:border-line-strong', PRESS)}>
       {art && (
         <img src={art} alt="" width="44" height="44" loading="lazy" decoding="async"
-          class="mb-1.5 size-11 transition-transform duration-300 ease-[var(--ease-soft)] group-hover:-rotate-6 group-hover:scale-110" />
+          class="mb-1.5 size-11 hover-wiggle" />
       )}
       <span class="line-clamp-2 block text-body font-extrabold leading-snug">{title}</span>
       {sub && <span class="block truncate text-caption text-muted">{sub}</span>}

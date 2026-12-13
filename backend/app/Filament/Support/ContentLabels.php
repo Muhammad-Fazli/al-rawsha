@@ -2,11 +2,12 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\ItemKind;
 use App\Enums\LessonStep;
+use App\Enums\SectionType;
 use App\Models\Item;
 use App\Models\Lesson;
-use App\Models\LessonSection;
-use Illuminate\Support\Arr;
+use Filament\Support\Contracts\HasLabel;
 
 /** Persian labels and shared HTML attributes for course content in the panel. */
 final class ContentLabels
@@ -19,45 +20,31 @@ final class ContentLabels
     /** Navigation group of the native reviewers' pages. */
     public const REVIEW_GROUP = 'بازبینی';
 
-    private const ITEM_KINDS = [
-        'word' => 'کلمه',
-        'idiom' => 'اصطلاح',
-        'sentence' => 'جمله',
-        'verb' => 'فعل',
-    ];
-
-    private const LESSON_STEPS = [
-        'words' => 'کلمه‌ها',
-        'lesson' => 'درس',
-        'flashcards' => 'فلش‌کارت',
-        'reverse' => 'معکوس',
-        'verbs' => 'فعل‌ها',
-        'dictation' => 'املا',
-        'quiz' => 'آزمون',
-    ];
-
-    private const SECTION_TYPES = [
-        'dialogue' => 'گفتگو',
-        'grammar' => 'نکته‌ی گرامری',
-        'passage' => 'متن',
-    ];
-
-    /** @return array<string, string> */
+    /** @return array<string, string> value => Persian label */
     public static function itemKinds(): array
     {
-        return Arr::only(self::ITEM_KINDS, Item::KINDS);
+        return self::options(ItemKind::cases());
     }
 
     /** @return array<string, string> */
     public static function sectionTypes(): array
     {
-        return Arr::only(self::SECTION_TYPES, LessonSection::TYPES);
+        return self::options(SectionType::cases());
     }
 
     /** @return array<string, string> */
     public static function lessonSteps(): array
     {
-        return Arr::only(self::LESSON_STEPS, LessonStep::values());
+        return self::options(LessonStep::cases());
+    }
+
+    /**
+     * @param  list<HasLabel&\BackedEnum>  $cases
+     * @return array<string, string>
+     */
+    private static function options(array $cases): array
+    {
+        return array_column(array_map(fn ($c) => [$c->value, $c->getLabel()], $cases), 1, 0);
     }
 
     /** "1-2 — سلام"; the lesson's level must be loaded. */

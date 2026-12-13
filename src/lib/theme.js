@@ -2,7 +2,7 @@ import { getState, update } from './store.js';
 
 const mq = matchMedia('(prefers-color-scheme: dark)');
 
-export function resolvedTheme(pref = getState().prefs.theme) {
+function resolvedTheme(pref = getState().prefs.theme) {
   return pref === 'dark' || (pref === 'system' && mq.matches) ? 'dark' : 'light';
 }
 
@@ -15,11 +15,6 @@ export function applyTheme() {
 export function setTheme(theme) {
   update('prefs', () => ({ theme }));
   applyTheme();
-}
-
-/** Quick toggle used in headers: flips the *visible* theme. */
-export function toggleTheme() {
-  setTheme(resolvedTheme() === 'dark' ? 'light' : 'dark');
 }
 
 mq.addEventListener?.('change', () => getState().prefs.theme === 'system' && applyTheme());

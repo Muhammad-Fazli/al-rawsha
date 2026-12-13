@@ -15,7 +15,7 @@ const sample = (list, n) => shuffle(list).slice(0, n);
 // A lesson teaches at most 15 words. A rewritten lesson (level 1, see content/) marks its own
 // words with `c` (their order in the «واژه» step; short phrases included). Older lessons take
 // their first words + verbs; the rest of a lesson's items stay in the dictionary (واژه‌نامه) only.
-export const WORDS_PER_LESSON = 15;
+const WORDS_PER_LESSON = 15;
 export function lessonItems(items, l, h) {
   const mine = items.filter((d) => d.l === +l && d.h === +h);
   const core = mine.filter((d) => d.c).sort((a, b) => a.c - b.c);
@@ -57,7 +57,7 @@ export function reverseQuestions(items, l, h, n = 10) {
 }
 
 /** The preposition patterns clean enough to quiz on (the rest of the dataset's notes are free-form). */
-export const PREPS = ['مفعول مستقیم (بدون حرف جر)', 'ع (به/روی)', 'ب (با/در)', 'مع (با)', 'ل (برای/به)', 'من (از)', 'عن (از)'];
+const PREPS = ['مفعول مستقیم (بدون حرف جر)', 'ع (به/روی)', 'ب (با/در)', 'مع (با)', 'ل (برای/به)', 'من (از)', 'عن (از)'];
 
 /** Verbs (D-29): verb ↔ meaning, and «which preposition?» for verbs that have a clean pattern. */
 export function verbQuestions(items, l, h, n = 10) {

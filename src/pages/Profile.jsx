@@ -5,7 +5,7 @@ import { AVATARS, Avatar } from '../components/AvatarCircle.jsx';
 import { fullName } from '../components/ProfileDetails.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { WeekChart } from '../components/WeekChart.jsx';
-import { Button, CARD, cx, TONE_SOFT } from '../components/ui.jsx';
+import { Button, CARD, cx, IconTile } from '../components/ui.jsx';
 import { apiEnabled } from '../lib/api.js';
 import { grammarProgress } from '../lib/grammar.js';
 import { moveDeviceDataToAccount, savePrefs } from '../lib/me.js';
@@ -18,7 +18,7 @@ import { faNum } from '../lib/text.js';
 function AvatarPicker({ current, onPicked }) {
   return (
     <div id="avatars" class={cx(CARD, 'mt-3 animate-fade-up rounded-2xl p-4')}>
-      <p class="mb-3 text-caption font-bold text-muted">یک آواتار انتخاب کن</p>
+      <p class="eyebrow mb-3">یک آواتار انتخاب کن</p>
       <div role="radiogroup" aria-label="انتخاب آواتار" class="grid grid-cols-5 gap-2 sm:grid-cols-7">
         {AVATARS.map((a) => {
           const on = current.k === a.k;
@@ -96,9 +96,9 @@ function Identity({ current }) {
 function StatTile({ icon: Icon, tone, value, label }) {
   return (
     <div class={cx(CARD, 'flex items-center gap-3 rounded-2xl p-3.5')}>
-      <span class={cx('grid size-11 shrink-0 place-items-center rounded-xl', TONE_SOFT[tone])}>
+      <IconTile tone={tone} class="shrink-0">
         <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-      </span>
+      </IconTile>
       <div class="flex min-w-0 flex-col-reverse">
         <dt class="truncate text-caption text-muted">{label}</dt>
         <dd class="text-h3 font-black leading-tight">{faNum(value)}</dd>

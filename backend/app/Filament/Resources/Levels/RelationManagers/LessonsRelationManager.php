@@ -18,7 +18,6 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class LessonsRelationManager extends RelationManager
 {
@@ -39,7 +38,7 @@ class LessonsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('title')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['draft', 'level']))
+            ->modifyQueryUsing(ContentColumns::withDraft(['level']))
             ->columns([
                 TextColumn::make('position')->label('ترتیب'),
                 LessonsTable::keyColumn(),

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\InboxEntries\Tables;
 use App\Enums\InboxEntryKind;
 use App\Enums\ReviewStatus;
 use App\Filament\Resources\InboxEntries\Actions\InboxActions;
+use App\Filament\Support\ContentColumns;
 use App\Filament\Support\ContentLabels;
 use App\Filament\Support\Format;
 use App\Filament\Support\InboxPresenter;
@@ -46,10 +47,7 @@ class InboxEntriesTable
                 TextColumn::make('batch.created_at')
                     ->label('تاریخ بارگذاری')
                     ->formatStateUsing(fn ($state) => Format::moment($state)),
-                TextColumn::make('reviewer.name')
-                    ->label('بررسی‌کننده')
-                    ->state(fn (InboxEntry $record) => $record->reviewer?->getFilamentName())
-                    ->placeholder('—'),
+                ContentColumns::reviewer(),
             ])
             ->filters([
                 SelectFilter::make('status')->label('وضعیت')->options(ReviewStatus::class)->default(ReviewStatus::Pending->value),

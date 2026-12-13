@@ -2,14 +2,13 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\SubscriptionSource;
 use App\Models\Plan;
 use App\Models\Subscription;
 
 /** Persian labels for plans and subscription rows in the panel. */
 final class SubscriptionLabels
 {
-    private const SOURCES = ['admin' => 'مدیر'];
-
     /** "یک‌ماهه — 30 روز — 300,000 تومان" (the price is left out when the plan has none). */
     public static function plan(Plan $plan): string
     {
@@ -19,7 +18,7 @@ final class SubscriptionLabels
 
     public static function source(string $source): string
     {
-        return self::SOURCES[$source] ?? $source;
+        return SubscriptionSource::tryFrom($source)?->getLabel() ?? $source;
     }
 
     /** Label and badge colour of each status key. */

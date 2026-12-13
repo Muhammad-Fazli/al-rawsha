@@ -5,7 +5,7 @@ import { CastAvatar } from '../components/CastAvatar.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState } from '../components/States.jsx';
 import { Quiz, QuizResult } from '../components/Quiz.jsx';
-import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
+import { Button, CARD, cardOf, cx, PRESS } from '../components/ui.jsx';
 import { hasChapter, loadChapter, saveChapterScore } from '../lib/books.js';
 import { CAST } from '../lib/cast.js';
 import { faNum } from '../lib/text.js';
@@ -69,7 +69,7 @@ function TextTab({ ch }) {
 
 function WordsTab({ ch }) {
   return (
-    <ul class="divide-y divide-line overflow-hidden border border-line bg-surface rounded-lg">
+    <ul class={cx(cardOf('rounded-lg'), 'divide-y divide-line overflow-hidden')}>
       {ch.words.map((w) => (
         <li key={w.a} class="flex min-h-14 items-center gap-3 px-4 py-2">
           <span lang="ar" class="min-w-0 flex-1 text-ar font-bold">{w.a}</span>

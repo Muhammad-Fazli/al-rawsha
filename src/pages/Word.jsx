@@ -2,16 +2,18 @@ import { useEffect } from 'preact/hooks';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
 import { Button } from '../components/ui.jsx';
-import { WordBody, WordHero } from '../components/WordPager.jsx';
+import { WordBody } from '../components/word/WordBody.jsx';
+import { WordHero } from '../components/word/WordHero.jsx';
 import { useItems } from '../lib/data.js';
 import { removeCard } from '../lib/leitner.js';
 import { markSeen } from '../lib/recent.js';
 import { useCards } from '../lib/store.js';
 import { KIND } from '../lib/text.js';
+import { daysFromNow } from '../lib/time.js';
 
 const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
 function when(ts) {
-  const d = Math.round((ts - Date.now()) / 86400000);
+  const d = daysFromNow(ts);
   if (ts <= Date.now()) return 'امروز';
   if (d < 1) return 'امروز، کمی بعد';
   return rtf.format(d, 'day');

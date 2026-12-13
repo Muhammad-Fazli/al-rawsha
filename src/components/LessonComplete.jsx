@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { ArrowLeft, Check, Sparkles } from 'lucide-preact';
-import { Button, cx, ProgressBar } from './ui.jsx';
+import { Button, cx, IconTile, ProgressBar, Sheet } from './ui.jsx';
 import { lessonOf, meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { faNum, LEVELS, titleLang } from '../lib/text.js';
@@ -25,7 +25,7 @@ export function LessonTrack({ l, h, done }) {
           />
         ))}
       </div>
-      <span dir="ltr" class="shrink-0 text-caption font-semibold text-muted" aria-hidden="true">
+      <span dir="ltr" class="eyebrow shrink-0" aria-hidden="true">
         {faNum(h)}/{faNum(lessons.length)}
       </span>
     </div>
@@ -39,28 +39,17 @@ export function LessonTrack({ l, h, done }) {
 export function LessonCompleteSheet({ l, h, points, before, after, onClose }) {
   const next = lessonOf(l, h + 1) ? [l, h + 1] : lessonOf(l + 1, 1) ? [l + 1, 1] : null;
   const [pct, setPct] = useState(before.pct);
-  const box = useRef(null);
 
   useEffect(() => {
     const t = setTimeout(() => setPct(after.pct), 250);
-    box.current?.querySelector('[data-primary]')?.focus();
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      clearTimeout(t);
-      removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
+    return () => clearTimeout(t);
   }, []);
 
   return (
-    <div class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="done-title">
-      <div class="absolute inset-0 bg-ink/40 animate-fade-in" onClick={onClose} aria-hidden="true" />
-      <div ref={box} class="pb-safe relative w-full max-w-md bg-surface px-5 pt-6 text-center rounded-t-2xl shadow-md animate-sheet-up sm:rounded-2xl sm:pb-0">
-        <span class="mx-auto grid size-16 place-items-center bg-secondary text-canvas rounded-full animate-pop">
+    <Sheet onClose={onClose} labelledBy="done-title" focus="[data-primary]" class="bg-surface px-5 pt-6 text-center sm:pb-0">
+        <IconTile tone="bg-secondary text-canvas" size="size-16" radius="rounded-full" class="mx-auto animate-pop">
           <Check size={34} strokeWidth={3} aria-hidden="true" />
-        </span>
+        </IconTile>
         <h2 id="done-title" class="mt-4 text-h2 font-black">درس تمام شد 🎉</h2>
         <p lang={titleLang(lessonOf(l, h).t)} class="mt-1 text-muted">{lessonOf(l, h).t}</p>
 
@@ -74,7 +63,7 @@ export function LessonCompleteSheet({ l, h, points, before, after, onClose }) {
 
         <div class="mt-5 bg-sunken p-4 text-start rounded-lg">
           <div class="mb-2 flex items-baseline justify-between">
-            <span class="text-caption font-semibold text-muted">پیشرفت دوره</span>
+            <span class="eyebrow">پیشرفت دوره</span>
             <span class="text-body-lg font-black">{faNum(pct)}٪</span>
           </div>
           <ProgressBar value={pct} max={100} tone="secondary" track="bg-line" label="پیشرفت دوره" class="h-2" />
@@ -98,7 +87,6 @@ export function LessonCompleteSheet({ l, h, points, before, after, onClose }) {
             بازگشت به مسیر یادگیری
           </Button>
         </div>
-      </div>
-    </div>
+    </Sheet>
   );
 }

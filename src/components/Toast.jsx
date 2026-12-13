@@ -2,6 +2,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { CircleCheck } from 'lucide-preact';
 import { cx, PRESS } from './ui.jsx';
 
+const TOAST_MS = 3000;
+const ACTION_TOAST_MS = 6000; // a toast with a button stays longer
+
 /**
  * One short, quiet confirmation at a time (newest replaces the old one).
  * toast({ text, action?: { label, run?, href? }, ms? })
@@ -24,14 +27,14 @@ export function Toaster() {
   }, []);
   useEffect(() => {
     if (!t || hold) return;
-    const timer = setTimeout(() => setT(null), t.ms || (t.action ? 6000 : 3000));
+    const timer = setTimeout(() => setT(null), t.ms || (t.action ? ACTION_TOAST_MS : TOAST_MS));
     return () => clearTimeout(timer);
   }, [t, hold]);
 
   return (
     <div
       aria-live="polite"
-      class="pointer-events-none fixed inset-x-0 bottom-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+0.75rem)] z-40 flex justify-center px-4 lg:bottom-6 lg:ps-rail"
+      class="pointer-events-none fixed inset-x-0 bottom-above-nav z-40 flex justify-center px-4 lg:bottom-6 lg:ps-rail"
     >
       {t && (
         <div

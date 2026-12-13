@@ -1,15 +1,12 @@
 // «اخیراً دیده شده»: the last words the learner opened, newest first. Kept on the account when signed in
 // (API.md §3.4a) so the list follows the learner to another device; local only for guests / without a backend.
+import { KEYS, migrateKeys } from './keys.js';
 import { useEffect, useState } from 'preact/hooks';
 import { apiEnabled } from './api.js';
 import { enqueue, pendingOps } from './outbox.js';
-import { getState, update, useStore } from './store.js';
+import { getState, update } from './store.js';
 
-export const RECENT_MAX = 20;
-
-export function useRecentIds() {
-  return useStore('recent').ids;
-}
+const RECENT_MAX = 20;
 
 /** Remember that `id` was just opened. */
 export function markSeen(id) {
@@ -32,7 +29,8 @@ export function applyServerRecent(list) {
 
 // «اخیراً دیده شده» on the Words hub shows recently opened sections (a level, a topic, a phrase category…),
 // not words. Local only; tiny list of {to, title, kind}, newest first.
-const SECTIONS_KEY = 'sf.recentSections';
+const SECTIONS_KEY = KEYS.recentSections;
+migrateKeys(); // «sf.recentSections» was renamed to «sf:recentSections»
 const SECTIONS_MAX = 10;
 const SECTIONS_EVENT = 'sf-recent-sections';
 

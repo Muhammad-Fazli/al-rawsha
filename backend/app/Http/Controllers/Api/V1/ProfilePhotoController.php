@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Me\ProfilePhotoRequest;
 use App\Services\ProfilePhoto;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -12,16 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** The user's own uploaded photo (D-37). Stored privately; only its owner can fetch it. */
 class ProfilePhotoController extends Controller
 {
-    public function store(Request $request, ProfilePhoto $photo): Response
+    public function store(ProfilePhotoRequest $request, ProfilePhoto $photo): Response
     {
-        $request->validate(
-            ['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=64,min_height=64,max_width=6000,max_height=6000']],
-            [
-                'photo.mimes' => 'فقط عکس jpg، png یا webp.',
-                'photo.max' => 'حجم عکس حداکثر ۲ مگابایت است.',
-                'photo.dimensions' => 'عکس باید دست‌کم ۶۴ و حداکثر ۶۰۰۰ پیکسل باشد.',
-            ],
-        );
         $photo->store($request->user(), $request->file('photo'));
 
         return response()->noContent();

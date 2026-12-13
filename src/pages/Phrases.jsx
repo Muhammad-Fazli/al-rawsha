@@ -12,14 +12,14 @@ import { markSectionSeen } from '../lib/recent.js';
 import { faNum } from '../lib/text.js';
 
 /** A category card: name and count. Used here and on the Words hub. */
-export function PhraseCatTile({ cat, count }) {
+function PhraseCatTile({ cat, count }) {
   return (
     <CategoryCard to={`#/phrases/${cat.slug}`} title={cat.t} sub={count !== undefined ? `${faNum(count)} مورد` : undefined}
       lead={<img src={phraseArt(cat.slug, 'disc')} alt="" width="48" height="48" loading="lazy" decoding="async" class="size-12 shrink-0" />} />
   );
 }
 
-export function PhraseCatGrid({ items }) {
+function PhraseCatGrid({ items }) {
   const counts = useMemo(() => (items ? phraseCounts(items) : null), [items]);
   return (
     <div class="space-y-3">

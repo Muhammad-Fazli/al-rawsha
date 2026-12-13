@@ -4,14 +4,10 @@ with keys normalised (all vowel marks + shadda stripped) — speech.js normalise
 import asyncio, json, re
 from pathlib import Path
 import edge_tts
-here = Path(__file__).parent
-pub = here / "../../public/audio"
-M = re.compile("[ً-ْٰ]")
-norm = lambda s: M.sub("", s).strip()
-resp = lambda t: t.replace("ق","ء").replace("ث","ت").replace("ذ","د").replace("ظ","ض")
+from common import HERE as here, PUB as pub, MANIFEST, ITEMS, norm, respell as resp
 tash = json.loads((here / "tashkeel/all.json").read_text(encoding="utf-8"))
-items = json.loads((here / "../../src/data/items.json").read_text(encoding="utf-8"))
-old = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+items = json.loads((ITEMS).read_text(encoding="utf-8"))
+old = json.loads((MANIFEST).read_text(encoding="utf-8"))
 man = {}
 for k, i in old.items(): man.setdefault(norm(k), i)
 oldids = set(old.values())
@@ -35,7 +31,7 @@ async def one(v, i, t):
 def write_manifest():
     # Only keys whose clip is finished in BOTH voices (old keys already were).
     ok = {k: i for k, i in man.items() if i in oldids or all((v, i) in finished for v in V)}
-    (pub / "manifest.json").write_text(json.dumps(ok, ensure_ascii=False), encoding="utf-8")
+    (MANIFEST).write_text(json.dumps(ok, ensure_ascii=False), encoding="utf-8")
     return ok
 async def ticker():
     while True:

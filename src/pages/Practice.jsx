@@ -2,30 +2,22 @@ import { Bookmark, ChevronLeft, CircleCheckBig, Layers, RotateCcw } from 'lucide
 import { ArchPattern } from '../components/Brand.jsx';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { toast } from '../components/Toast.jsx';
-import { Button, CARD, cx, PRESS, SectionHeader, TONE_SOFT } from '../components/ui.jsx';
+import { Button, CARD, cx, IconTile, PRESS, SectionHeader } from '../components/ui.jsx';
 import { meta } from '../lib/data.js';
 import { href } from '../lib/router.js';
 import { requireLogin } from '../lib/intent.js';
 import { addCards } from '../lib/leitner.js';
 import { dueIds, LEARNED_BOX, nextDueAt, personalLocked, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
+import { relativeTime } from '../lib/time.js';
 import { faNum, LEVELS } from '../lib/text.js';
-
-const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
-function fromNow(ts) {
-  const m = Math.round((ts - Date.now()) / 60000);
-  if (m < 60) return rtf.format(Math.max(1, m), 'minute');
-  const h = Math.round(m / 60);
-  if (h < 24) return rtf.format(h, 'hour');
-  return rtf.format(Math.round(h / 24), 'day');
-}
 
 function DeckRow({ to, icon: Icon, tone, title, sub }) {
   return (
     <a href={to} class={cx(CARD, 'flex min-h-16 items-center gap-3 p-3 hover:border-line-strong', PRESS)}>
-      <span class={cx('grid size-11 shrink-0 place-items-center rounded-md', TONE_SOFT[tone])}>
+      <IconTile tone={tone} radius="rounded-md" class="shrink-0">
         <Icon size={20} />
-      </span>
+      </IconTile>
       <span class="min-w-0 flex-1">
         <span class="block font-bold">{title}</span>
         <span class="block text-caption text-muted">{sub}</span>
@@ -57,7 +49,7 @@ function TodayHero({ cards, savedIds }) {
   } else if (inBox) {
     label = 'مرور امروز';
     title = 'امروز همه را مرور کردی';
-    text = next ? `مرور بعدی ${fromNow(next)}. تا آن موقع می‌توانی واژه‌ی تازه اضافه کنی.` : 'واژه‌ی تازه اضافه کن تا مرور بعدی آماده شود.';
+    text = next ? `مرور بعدی ${relativeTime(next)}. تا آن موقع می‌توانی واژه‌ی تازه اضافه کنی.` : 'واژه‌ی تازه اضافه کن تا مرور بعدی آماده شود.';
     cta = <Button as="a" href="#/words" variant="onHero" size="lg" class="mt-5 w-full sm:w-auto">پیدا کردن واژه‌ی تازه</Button>;
   } else {
     label = 'لایتنر';

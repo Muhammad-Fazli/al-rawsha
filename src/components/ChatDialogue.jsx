@@ -78,11 +78,11 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
 
   return (
     <div
-      class={cx('flex flex-col overflow-hidden bg-[#0f1822] text-white', full ? 'fixed inset-0 z-50' : 'rounded-2xl border border-[#2a3646] shadow-sm')}
+      class={cx('flex flex-col overflow-hidden bg-chat-bg text-white', full ? 'fixed inset-0 z-50' : 'rounded-2xl border border-chat-line shadow-sm')}
       role="group"
       aria-label={title ? `گفتگو: ${title}` : 'گفتگو'}
     >
-      <div class={cx('flex shrink-0 items-center gap-3 bg-[#17212d] py-2.5', full ? 'px-2 pt-[max(0.625rem,env(safe-area-inset-top))]' : 'px-4')}>
+      <div class={cx('flex shrink-0 items-center gap-3 bg-chat-bar py-2.5', full ? 'px-2 pt-safe-min-2.5' : 'px-4')}>
         {full && (
           <button type="button" onClick={onBack} aria-label="بازگشت به درس" class={cx('grid size-10 shrink-0 place-items-center rounded-full text-white/80 hover:bg-white/10', PRESS)}>
             <ArrowRight size={22} aria-hidden="true" />
@@ -91,7 +91,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
         <CastAvatar id={cid} size="size-10" />
         <div class="min-w-0 flex-1">
           <p class="truncate text-body font-bold leading-tight"><Name id={cid} /></p>
-          <p class={cx('flex items-center gap-1.5 text-caption', typing !== null ? 'text-[#7cc5ff]' : 'text-white/50')} aria-live="polite">
+          <p class={cx('flex items-center gap-1.5 text-caption', typing !== null ? 'text-chat-typing' : 'text-white/50')} aria-live="polite">
             {typing !== null ? (
               <>
                 در حال تایپ <Dots />
@@ -121,7 +121,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
           return (
             <div key={i} class={cx('flex items-end gap-2 animate-fade-up', !mine && 'flex-row-reverse')}>
               {!mine && (first ? <CastAvatar id={id} size="size-8" /> : <span class="size-8 shrink-0" aria-hidden="true" />)}
-              <div class={cx('min-w-0 max-w-[80%] px-3.5 py-2 rounded-2xl', mine ? 'bg-[#5b5fd6] rounded-se-md' : 'bg-[#2a3441] rounded-ss-md')}>
+              <div class={cx('min-w-0 max-w-[80%] px-3.5 py-2 rounded-2xl', mine ? 'bg-chat-mine rounded-se-md' : 'bg-chat-bubble rounded-ss-md')}>
                 {group && !mine && first && <Name id={id} class="mb-0.5 block text-caption font-bold" />}
                 <div class="flex items-start gap-1.5">
                   <p lang="ar" class="flex-1 text-ar font-semibold">{ln.ar}</p>
@@ -139,7 +139,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
         {typing !== null && (
           <div class="flex items-end gap-2 flex-row-reverse" aria-hidden="true">
             <CastAvatar id={ids[typing]} size="size-8" />
-            <div class="rounded-2xl rounded-ss-md bg-[#2a3441] px-4 py-3 text-white/70">
+            <div class="rounded-2xl rounded-ss-md bg-chat-bubble px-4 py-3 text-white/70">
               <Dots />
             </div>
           </div>
@@ -147,7 +147,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
         <div ref={end} />
       </div>
 
-      <div class={cx('flex shrink-0 items-center gap-2 bg-[#17212d] px-3 py-2.5', full && 'pb-[max(0.625rem,env(safe-area-inset-bottom))]')}>
+      <div class={cx('flex shrink-0 items-center gap-2 bg-chat-bar px-3 py-2.5', full && 'pb-safe-min-2.5')}>
         {done ? (
           <button type="button" onClick={restart} class={cx('flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white/10 text-body font-semibold', PRESS)}>
             <RotateCcw size={18} aria-hidden="true" /> گفتگو تمام شد؛ از اول
@@ -158,7 +158,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
               type="button"
               onClick={next}
               disabled={typing !== null}
-              class={cx('flex h-11 flex-1 items-center rounded-full bg-[#0f1822] px-4 text-start text-body text-white/45 ring-1 ring-white/10', PRESS)}
+              class={cx('flex h-11 flex-1 items-center rounded-full bg-chat-bg px-4 text-start text-body text-white/45 ring-1 ring-white/10', PRESS)}
             >
               {typing !== null ? 'منتظر پیام…' : 'پیام بعدی…'}
             </button>
@@ -170,7 +170,7 @@ export function ChatDialogue({ lines, cast, showFa, full = false, onBack, title 
               onClick={next}
               disabled={typing !== null}
               aria-label="پیام بعدی"
-              class={cx('grid size-11 shrink-0 place-items-center rounded-full bg-[#5b5fd6] text-white disabled:opacity-50', PRESS)}
+              class={cx('grid size-11 shrink-0 place-items-center rounded-full bg-chat-mine text-white disabled:opacity-50', PRESS)}
             >
               <SendHorizontal size={20} class="-scale-x-100" aria-hidden="true" />
             </button>

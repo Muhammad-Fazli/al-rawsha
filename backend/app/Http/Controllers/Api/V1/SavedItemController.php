@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Item;
+use App\Services\SavedItemService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 /**
  * «کلمات من» (API.md §3.4). Both verbs are idempotent, so the offline queue (sf:outbox) can resend
@@ -14,20 +14,16 @@ use Illuminate\Support\Facades\DB;
  */
 class SavedItemController extends Controller
 {
-    public function store(Request $request, Item $item): Response
+    public function store(Request $request, Item $item, SavedItemService $saved): Response
     {
-        DB::table('saved_items')->insertOrIgnore([
-            'user_id' => $request->user()->id,
-            'item_id' => $item->id,
-            'created_at' => now(),
-        ]);
+        $saved->save($request->user(), $item);
 
         return response()->noContent();
     }
 
-    public function destroy(Request $request, Item $item): Response
+    public function destroy(Request $request, Item $item, SavedItemService $saved): Response
     {
-        DB::table('saved_items')->where(['user_id' => $request->user()->id, 'item_id' => $item->id])->delete();
+        $saved->remove($request->user(), $item);
 
         return response()->noContent();
     }

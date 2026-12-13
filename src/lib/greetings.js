@@ -2,7 +2,7 @@
 // so the first thing they read is the dialect itself (Arabic with its Persian pronunciation and meaning).
 
 /** Sorted by `from` (hour of the day, 0–23). The last entry also covers the small hours, before the first `from`. */
-export const GREETINGS = [
+const GREETINGS = [
   { from: 5, ar: 'صباح الخير', pr: 'صَباح الخیر', fa: 'صبح بخیر' },
   { from: 12, ar: 'نهارك سعيد', pr: 'نَهارَك سَعید', fa: 'روزت خوش' },
   { from: 17, ar: 'مسا الخير', pr: 'مَسا الخیر', fa: 'عصر بخیر' },

@@ -20,7 +20,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class ChaptersRelationManager extends RelationManager
 {
@@ -64,7 +63,7 @@ class ChaptersRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('title')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('draft'))
+            ->modifyQueryUsing(ContentColumns::withDraft())
             ->columns([
                 TextColumn::make('number')->label('شماره'),
                 TextColumn::make('title')->label('عنوان'),

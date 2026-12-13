@@ -17,7 +17,6 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class SectionsRelationManager extends RelationManager
 {
@@ -38,7 +37,7 @@ class SectionsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('title')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('draft'))
+            ->modifyQueryUsing(ContentColumns::withDraft())
             ->columns([
                 TextColumn::make('position')->label('ترتیب'),
                 TextColumn::make('title')->label('عنوان'),

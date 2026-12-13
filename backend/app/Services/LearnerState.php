@@ -2,6 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\ScoreReason;
+use App\Models\LessonProgress;
+use App\Models\SavedItem;
+use App\Models\ScoreEvent;
+use App\Models\SrsCard;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +18,7 @@ class LearnerState
 
     public function stats(User $user): array
     {
-        $cards = DB::table('srs_cards')->where('user_id', $user->id);
+        $cards = SrsCard::where('user_id', $user->id);
         $total = $this->score->total($user);
         $next = (clone $cards)->where('due_at', '>', now())->min('due_at');
 
@@ -25,8 +30,8 @@ class LearnerState
             'due' => (clone $cards)->where('due_at', '<=', now())->count(),
             'next_due_at' => $next ? CarbonImmutable::parse($next)->toIso8601ZuluString() : null,
             'active_today' => $this->activity->isActiveToday($user),
-            'lessons_done' => DB::table('lesson_progress')->where('user_id', $user->id)->whereNotNull('completed_at')->count(),
-            'saved' => DB::table('saved_items')->where('user_id', $user->id)->count(),
+            'lessons_done' => LessonProgress::where('user_id', $user->id)->whereNotNull('completed_at')->count(),
+            'saved' => SavedItem::where('user_id', $user->id)->count(),
         ];
     }
 
@@ -60,7 +65,7 @@ class LearnerState
                 ->groupBy('k')->selectRaw("CONCAT(levels.number, '-', lessons.number) as k, MAX(score) as best")
                 ->pluck('best', 'k')->map(fn ($v) => (int) $v)->all()],
             'activity' => (object) DB::table('activity_days')->where('user_id', $uid)
-                ->where('day', '>=', CarbonImmutable::now(config('learning.timezone'))->subDays(89)->toDateString())
+                ->where('day', '>=', CarbonImmutable::now(config('learning.timezone'))->subDays((int) config('learning.activity_window_days') - 1)->toDateString())
                 ->orderBy('day')->pluck('reviews', 'day')->map(fn ($v) => (int) $v)->all(),
             'score' => ['total' => $this->score->total($user), 'today' => $this->roundsToday($uid)],
         ];
@@ -69,11 +74,14 @@ class LearnerState
     /** Scored review and practice rounds today (Tehran day), for the daily cap (D-34). */
     public function roundsToday(int $uid): array
     {
-        $counts = DB::table('score_events')->where(['user_id' => $uid, 'day' => ActivityService::today()])
-            ->whereIn('reason', ['review_round', 'practice_round'])->groupBy('reason')
+        $counts = ScoreEvent::where(['user_id' => $uid, 'day' => ActivityService::today()])
+            ->whereIn('reason', [ScoreReason::ReviewRound->value, ScoreReason::PracticeRound->value])->groupBy('reason')
             ->selectRaw('reason, COUNT(*) as n')->pluck('n', 'reason');
 
-        return ['review_rounds' => (int) ($counts['review_round'] ?? 0), 'practice_rounds' => (int) ($counts['practice_round'] ?? 0)];
+        return [
+            'review_rounds' => (int) ($counts[ScoreReason::ReviewRound->value] ?? 0),
+            'practice_rounds' => (int) ($counts[ScoreReason::PracticeRound->value] ?? 0),
+        ];
     }
 
     private function iso(?string $time): ?string

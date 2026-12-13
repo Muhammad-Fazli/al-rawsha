@@ -64,6 +64,19 @@
   --color-hero-ink: #ffffff;
   --color-hero-muted: #bfe3d2;
   --color-on-hero-btn: #1d6e50;
+  --color-hero-accent: #ecdcae;   /* warm sand highlight on the green hero (public site) */
+
+  /* Colors — word hero (olive gradient behind the word pager) */
+  --color-word-hero-from: #788a50;
+  --color-word-hero-to: #93a169;
+
+  /* Colors — Telegram-style chat (dark in both themes) */
+  --color-chat-bg: #0f1822;
+  --color-chat-bar: #17212d;
+  --color-chat-line: #2a3646;
+  --color-chat-bubble: #2a3441;
+  --color-chat-mine: #5b5fd6;
+  --color-chat-typing: #7cc5ff;
 
   /* Typography */
   /* Two typographic roles: Persian/UI = IRANYekanX, Arabic/Lebanese = Tajrid. */
@@ -95,6 +108,8 @@
   --text-ar-lg--line-height: 1.7;
   --text-ar-xl: 2.125rem;         /* 34px Flashcard / word detail */
   --text-ar-xl--line-height: 1.5;
+  --text-ar-word: 2.6rem;         /* 41.6px Arabic headword on the word hero */
+  --text-ar-word--line-height: 1.25;
 
   /* Radius (5 steps only) */
   --radius-sm: 8px;
@@ -239,5 +254,49 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ───────────── Shared utilities (usable with variants such as md:) ───────────── */
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+@utility pt-safe { padding-top: env(safe-area-inset-top); }
+/* pt-safe-min-2.5: at least 2.5 spacing steps, or the safe-area inset if that is larger. */
+@utility pt-safe-min-* { padding-top: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-top)); }
+@utility pb-safe-min-* { padding-bottom: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-bottom)); }
+/* Clear the bottom nav (plus the safe area) and a gap. */
+@utility pb-above-nav { padding-bottom: calc(var(--spacing-nav) + env(safe-area-inset-bottom) + 1.5rem); }
+@utility bottom-above-nav { bottom: calc(var(--spacing-nav) + env(safe-area-inset-bottom) + 0.75rem); }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Small label above a section or beside a count. */
+@utility eyebrow {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* Decorative corner pattern: fades out towards its edge. */
+@utility corner-fade { mask-image: radial-gradient(circle at center, black, transparent 70%); }
+
+/* Icon tile that tilts and grows when its parent (.group) is hovered. */
+@utility hover-wiggle {
+  transition-property: transform, translate, scale, rotate;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-soft);
+  @media (hover: hover) {
+    :where(.group):hover & { rotate: -6deg; scale: 1.1; }
+  }
+}
+@utility hover-wiggle-lg {
+  transition-property: transform, translate, scale, rotate;
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-soft);
+  @media (hover: hover) {
+    :where(.group):hover & { rotate: -8deg; scale: 1.1; }
   }
 }

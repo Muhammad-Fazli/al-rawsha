@@ -3,14 +3,11 @@ then merges them into public/audio/manifest.json (normalised keys). Run AFTER ed
 import asyncio, glob, json, re
 from pathlib import Path
 import edge_tts
-here = Path(__file__).parent; pub = here / "../../public/audio"
-M = re.compile("[ً-ْٰ]")
-norm = lambda s: M.sub("", s).strip()
-resp = lambda t: t.replace("ق","ء").replace("ث","ت").replace("ذ","د").replace("ظ","ض")
+from common import HERE as here, PUB as pub, MANIFEST, ITEMS, TASHKEEL_ARCHIVE, norm, respell as resp
 tash = {}
-for f in sorted(glob.glob(str(here / "tashkeel/out/lessons*.json"))): tash.update(json.load(open(f, encoding="utf-8")))
+for f in sorted(glob.glob(str(TASHKEEL_ARCHIVE / "out/lessons*.json"))): tash.update(json.load(open(f, encoding="utf-8")))
 src = {}
-for f in sorted(glob.glob(str(here / "tashkeel/in/lessons*.json"))):
+for f in sorted(glob.glob(str(TASHKEEL_ARCHIVE / "in/lessons*.json"))):
     for x in json.load(open(f, encoding="utf-8")): src[x["id"]] = x["a"]
 V = {"layla": "ar-LB-LaylaNeural", "rami": "ar-LB-RamiNeural"}
 sem = asyncio.Semaphore(4); fails = []
@@ -25,9 +22,9 @@ async def one(v, i, t):
 async def main():
     print(len(src), "lesson lines,", len(tash), "vowelled", flush=True)
     await asyncio.gather(*(one(v, i, resp(tash.get(i, a))) for v in V for i, a in src.items()))
-    man = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+    man = json.loads((MANIFEST).read_text(encoding="utf-8"))
     for i, a in src.items():
         if all((pub / v / f"{i}.mp3").exists() for v in V): man.setdefault(norm(a), i)
-    (pub / "manifest.json").write_text(json.dumps(man, ensure_ascii=False), encoding="utf-8")
+    (MANIFEST).write_text(json.dumps(man, ensure_ascii=False), encoding="utf-8")
     print("done; failed", len(fails), "manifest", len(man), flush=True)
 asyncio.run(main())

@@ -9,12 +9,14 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class BooksTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('shelf'))
             ->columns([
                 TextColumn::make('title')->label('عنوان')->searchable(),
                 TextColumn::make('title_fa')->label('عنوان فارسی')->searchable(),

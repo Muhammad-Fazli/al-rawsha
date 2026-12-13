@@ -6,6 +6,7 @@ use App\Filament\Actions\ContentActions;
 use App\Filament\Concerns\ReordersThroughReorderer;
 use App\Filament\Resources\Items\Schemas\ItemForm;
 use App\Filament\Resources\Items\Tables\ItemsTable;
+use App\Filament\Support\ContentColumns;
 use App\Models\Item;
 use App\Services\Content\ContentPublisher;
 use Filament\Actions\ActionGroup;
@@ -16,7 +17,6 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class ItemsRelationManager extends RelationManager
 {
@@ -37,7 +37,7 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('arabic')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('draft'))
+            ->modifyQueryUsing(ContentColumns::withDraft())
             ->columns([
                 TextColumn::make('position')->label('ترتیب'),
                 ...ItemsTable::columns(),

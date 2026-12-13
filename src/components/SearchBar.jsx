@@ -1,9 +1,9 @@
 import { Search, X } from 'lucide-preact';
-import { cx } from './ui.jsx';
+import { cardOf, cx } from './ui.jsx';
 
 /** Search field. As a link (`href`) it acts as an entry point to the search screen. */
 export function SearchBar({ value = '', onInput, href, autoFocus, placeholder = 'واژه، عبارت یا جمله را جستجو کن...', class: c, inputRef }) {
-  const shell = 'flex h-12 w-full items-center gap-2 px-4 border border-line bg-surface rounded-lg shadow-xs transition-shadow duration-150';
+  const shell = cx(cardOf('rounded-lg', true), 'flex h-12 w-full items-center gap-2 px-4 transition-shadow duration-150');
   if (href) {
     return (
       <a href={href} class={cx(shell, 'text-muted hover:border-line-strong', c)}>

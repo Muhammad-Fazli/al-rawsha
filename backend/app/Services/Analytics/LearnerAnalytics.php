@@ -4,6 +4,7 @@ namespace App\Services\Analytics;
 
 use App\Models\Item;
 use App\Models\Lesson;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -132,7 +133,7 @@ final class LearnerAnalytics
 
     private function learners(): Builder
     {
-        return DB::table('users')->whereNull('panel_role');
+        return User::query()->learners()->toBase();
     }
 
     /** Rows of a per-user table that belong to learners. */

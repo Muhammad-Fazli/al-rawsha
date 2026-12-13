@@ -54,7 +54,7 @@ export default function Settings({ query = {} }) {
       {showDetails && <ProfileDetails startEditing={query.edit === '1'} />}
 
       <section class={showDetails ? 'mt-6' : 'mt-2'} aria-labelledby="look">
-        <h2 id="look" class="mb-2 px-1 text-caption font-bold text-muted">ظاهر و نمایش</h2>
+        <h2 id="look" class="eyebrow mb-2 px-1">ظاهر و نمایش</h2>
         <div class={cx(CARD, 'divide-y divide-line')}>
           <div class="p-4">
             <p class="mb-2 font-semibold">حالت نمایش</p>
@@ -89,7 +89,7 @@ export default function Settings({ query = {} }) {
       </section>
 
       {VOICE_CHOICE && <section class="mt-6" aria-labelledby="voice">
-        <h2 id="voice" class="mb-2 px-1 text-caption font-bold text-muted">صدای تلفظ</h2>
+        <h2 id="voice" class="eyebrow mb-2 px-1">صدای تلفظ</h2>
         <div class={cx(CARD, 'p-4')}>
           <p class="mb-2 flex items-center gap-2 font-semibold">
             <Volume2 size={20} class="text-muted" aria-hidden="true" /> صدای لبنانی کلمات

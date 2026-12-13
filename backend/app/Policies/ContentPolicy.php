@@ -13,12 +13,12 @@ abstract class ContentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->panel_role !== null;
+        return $user->hasPanelRole();
     }
 
     public function view(User $user, Model $record): bool
     {
-        return $user->panel_role !== null;
+        return $user->hasPanelRole();
     }
 
     public function create(User $user): bool

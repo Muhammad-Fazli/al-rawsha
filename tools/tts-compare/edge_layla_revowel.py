@@ -3,9 +3,7 @@ Only ids whose output keeps the source letters; finished ids go in out3/_done.js
 import asyncio, glob, json, re
 from pathlib import Path
 import edge_tts
-here = Path(__file__).parent; pub = here / "../../public/audio"; d = here / "tashkeel"
-M = re.compile("[ً-ْٰ]"); s = lambda t: M.sub("", t)
-resp = lambda t: t.replace("ق","ء").replace("ث","ت").replace("ذ","د").replace("ظ","ض")
+from common import HERE as here, PUB as pub, TASHKEEL_ARCHIVE as d, strip_marks as s, respell as resp
 donef = d / "out3/_done.json"; done = set(json.load(open(donef))) if donef.exists() else set()
 jobs = {}
 for f in sorted(glob.glob(str(d / "out3/[ws][0-9]*.json"))):

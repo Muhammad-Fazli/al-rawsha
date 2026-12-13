@@ -6,6 +6,7 @@ use App\Models\ContentRevision;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Read-only change history of a content row (D-43). Attach to any resource of a Publishable model. */
 class RevisionsRelationManager extends RelationManager
@@ -22,6 +23,7 @@ class RevisionsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('user'))
             ->columns([
                 TextColumn::make('created_at')->label('زمان')->dateTime('Y-m-d H:i'),
                 TextColumn::make('user.name')->label('توسط')->placeholder('سیستم'),

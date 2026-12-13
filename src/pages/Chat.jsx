@@ -1,13 +1,13 @@
 import { useEffect } from 'preact/hooks';
 import { Page, TopBar } from '../components/AppShell.jsx';
 import { ChatDialogue } from '../components/ChatDialogue.jsx';
-import { LockedState, StepGateState } from '../components/Locked.jsx';
-import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.jsx';
+import { CardListSkeleton, EmptyState, ErrorState, LessonGuard, LessonNotFound } from '../components/States.jsx';
 import { canUse, stepOpen } from '../lib/access.js';
 import { lessonOf, loadLesson, useAsync } from '../lib/data.js';
 import { openLesson } from '../lib/progress.js';
 import { goBack } from '../lib/router.js';
 import { markStep, useStore } from '../lib/store.js';
+import { STR } from '../lib/strings.js';
 
 /**
  * One lesson dialogue on its own full screen, like a Telegram chat (/learn/:l/:h/chat/:i).
@@ -36,17 +36,14 @@ export default function Chat({ l, h, i }) {
     <Page>
       <TopBar back={back} title={lesson?.t || 'گفتگو'} />
       {!lesson ? (
-        <EmptyState title="این درس پیدا نشد." />
-      ) : locked ? (
-        <LockedState title="گفتگوی این درس با اشتراک باز می‌شود" back={`#${back}?tab=words`} backLabel="رفتن به واژگان" />
-      ) : gated ? (
-        <StepGateState back={`#${back}?tab=words`} backLabel="برو به «واژگان»" />
-      ) : state === 'error' ? (
-        <ErrorState onRetry={retry} />
-      ) : state !== 'ready' ? (
-        <CardListSkeleton rows={1} />
+        <LessonNotFound action={false} />
       ) : (
-        <EmptyState title="این گفتگو پیدا نشد." />
+        <LessonGuard
+          locked={locked && { title: STR.lockedChat, back: `#${back}?tab=words`, label: STR.goToWords }}
+          gated={gated && { back: `#${back}?tab=words`, label: STR.gotoWordsStep }}
+        >
+          {state === 'error' ? <ErrorState onRetry={retry} /> : state !== 'ready' ? <CardListSkeleton rows={1} /> : <EmptyState title="این گفتگو پیدا نشد." />}
+        </LessonGuard>
       )}
     </Page>
   );

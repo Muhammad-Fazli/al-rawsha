@@ -3,12 +3,13 @@
 // corrupted value never wipes the rest.
 import { useEffect, useState } from 'preact/hooks';
 import { apiEnabled } from './api.js';
+import { sliceKey } from './keys.js';
+import { DAY, MIN } from './time.js';
 
-const PREFIX = 'sf:';
 
 function read(key, fallback) {
   try {
-    const raw = localStorage.getItem(PREFIX + key);
+    const raw = localStorage.getItem(sliceKey(key));
     return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
   } catch {
     return fallback;
@@ -16,7 +17,7 @@ function read(key, fallback) {
 }
 function write(key, value) {
   try {
-    localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    localStorage.setItem(sliceKey(key), JSON.stringify(value));
   } catch {
     /* storage full / private mode: keep working in memory */
   }
@@ -49,7 +50,7 @@ const state = {};
 const listeners = new Set();
 let hadScore = true;
 try {
-  hadScore = localStorage.getItem(PREFIX + 'score') !== null;
+  hadScore = localStorage.getItem(sliceKey('score')) !== null;
 } catch {}
 for (const k of Object.keys(defaults)) state[k] = read(k, defaults[k]);
 
@@ -107,15 +108,6 @@ export function setLastLesson(l, h, s = 0) {
     visited: { ...p.visited, [`${l}-${h}`]: true },
   }));
 }
-export function toggleDone(l, h) {
-  update('progress', (p) => {
-    const done = { ...p.done };
-    const k = `${l}-${h}`;
-    if (done[k]) delete done[k];
-    else done[k] = Date.now();
-    return { done };
-  });
-}
 /** Mark a lesson finished (idempotent). Returns the points earned this time (0 if already awarded). */
 export function completeLesson(l, h) {
   const k = `${l}-${h}`;
@@ -149,7 +141,8 @@ export function stepDone(l, h, k) {
 
 /* Leitner intervals in days for boxes 1..5 */
 const INTERVALS = [0, 1, 3, 7, 16];
-const DAY = 86400000;
+/** A card the learner got wrong (or that sits in box 1) comes back after this long. */
+const RELEARN_DELAY = 10 * MIN;
 
 /** A card counts as "learned" once it reaches this box. */
 export const LEARNED_BOX = 3;
@@ -162,7 +155,7 @@ export function gradeCard(id, grade) {
   if (grade === 'know') b = Math.min(5, b + 1);
   else if (grade === 'review') b = Math.max(1, b);
   else b = 1;
-  const wait = grade === 'hard' ? 10 * 60000 : INTERVALS[b - 1] * DAY || 10 * 60000;
+  const wait = grade === 'hard' ? RELEARN_DELAY : INTERVALS[b - 1] * DAY || RELEARN_DELAY;
   update('srs', (s) => ({ cards: { ...s.cards, [id]: { b, d: Date.now() + wait, r: prev.r + 1 } } }));
   update('activity', (a) => {
     const t = today();
@@ -256,29 +249,6 @@ export function addPoints(n, onceKey) {
     awarded: onceKey ? { ...s.awarded, [onceKey]: Date.now() } : s.awarded,
   }));
   return n;
-}
-
-/**
- * Growth stages — the *learner's* growth, named «مرحله» so it never gets confused
- * with the course's «سطح ۱/۲/۳» (مبتدی/متوسط/پیشرفته).
- */
-export const STAGES = [
-  { min: 0, name: 'تازه‌کار' },
-  { min: 50, name: 'در مسیر' },
-  { min: 150, name: 'هم‌صحبت' },
-  { min: 300, name: 'آشنا با لهجه' },
-  { min: 500, name: 'روان' },
-  { min: 800, name: 'شامی‌دان' },
-];
-export function stageOf(total) {
-  let i = 0;
-  while (i + 1 < STAGES.length && total >= STAGES[i + 1].min) i++;
-  const next = STAGES[i + 1];
-  return {
-    n: i + 1,
-    name: STAGES[i].name,
-    next: next ? { n: i + 2, name: next.name, need: next.min - total, span: next.min - STAGES[i].min, into: total - STAGES[i].min } : null,
-  };
 }
 
 /** Course progress: finished lessons out of all lessons (30). */

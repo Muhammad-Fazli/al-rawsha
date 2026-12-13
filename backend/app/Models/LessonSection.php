@@ -14,8 +14,6 @@ class LessonSection extends Model
 {
     use HasFactory, Publishable;
 
-    public const TYPES = ['dialogue', 'grammar', 'passage'];
-
     protected const NON_EDITABLE = ['lesson_id', 'position'];
 
     protected static function booted(): void

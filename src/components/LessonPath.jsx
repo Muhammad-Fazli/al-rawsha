@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronLeft } from 'lucide-preact';
-import { TilePattern } from './Brand.jsx';
+import { CornerTile } from './Brand.jsx';
 import { Cedar } from './LebanonArt.jsx';
-import { Button, cx, PRESS, ProgressBar, TONE_BG, TONE_SOFT, TONE_TEXT } from './ui.jsx';
+import { Button, cx, IconTile, PRESS, ProgressBar, TONE_BG, TONE_SOFT, TONE_TEXT } from './ui.jsx';
 import { faNum, LEVELS } from '../lib/text.js';
 
 // «درسنامه» as a journey: a summary card with one «ادامه» button, the three levels as tinted cards with
@@ -55,9 +55,9 @@ export function LevelPathCard({ level, done, current }) {
       aria-label={`${short}: ${name} — ${faNum(finished)} از ${faNum(level.lessons.length)} درس`}
       class={cx('group relative block overflow-hidden rounded-2xl p-5 hover:-translate-y-0.5', TONE_SOFT[tone], PRESS)}
     >
-      <TilePattern class="pointer-events-none absolute -top-4 -end-4 size-32 opacity-20 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
+      <CornerTile class="-top-4 -end-4 size-32 opacity-20" />
       <span class="relative flex items-center gap-3">
-        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-surface text-h3 font-black shadow-xs">{faNum(level.l)}</span>
+        <IconTile tone="bg-surface shadow-xs" size="size-12" radius="rounded-2xl" class="shrink-0 text-h3 font-black">{faNum(level.l)}</IconTile>
         <span class="min-w-0 flex-1">
           <span class="block text-caption font-bold">{short}</span>
           <span class="block text-h3 font-black text-ink">{name}</span>
@@ -100,7 +100,7 @@ export function LevelHeader({ level, done }) {
   const finished = level.lessons.filter((ls) => done[keyOf(level.l, ls.h)]).length;
   return (
     <section class={cx('relative mt-2 overflow-hidden rounded-2xl p-5', TONE_SOFT[tone])} aria-label={`${short}: ${name}`}>
-      <TilePattern class="pointer-events-none absolute -top-4 -end-4 size-32 opacity-20 [mask-image:radial-gradient(circle_at_center,black,transparent_70%)]" />
+      <CornerTile class="-top-4 -end-4 size-32 opacity-20" />
       <p class="relative text-caption font-bold">{short}</p>
       <p class="relative text-h2 font-black text-ink">{name}</p>
       <div class="relative mt-3 flex items-center gap-3">

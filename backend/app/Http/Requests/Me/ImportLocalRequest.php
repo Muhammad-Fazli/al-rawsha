@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Me;
 
+use App\Models\Item;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -15,7 +16,7 @@ class ImportLocalRequest extends FormRequest
         return [
             'import_id' => ['required', 'uuid'],
             'saved' => ['sometimes', 'array', 'max:5000'],
-            'saved.*' => ['string', 'max:16'],
+            'saved.*' => ['string', 'max:'.Item::PUBLIC_ID_MAX_LENGTH],
             'cards' => ['sometimes', 'array', 'max:5000'],
             'cards.*.b' => ['integer', 'between:0,5'],
             'cards.*.d' => ['numeric'],

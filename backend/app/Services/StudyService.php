@@ -2,8 +2,16 @@
 
 namespace App\Services;
 
+use App\Enums\ReviewGrade;
+use App\Enums\RoundDeck;
+use App\Enums\RoundKind;
+use App\Enums\ScoreReason;
 use App\Models\Item;
 use App\Models\Lesson;
+use App\Models\ScoreEvent;
+use App\Models\SrsCard;
+use App\Models\SrsReview;
+use App\Models\StudyRound;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +25,7 @@ use Illuminate\Validation\ValidationException;
  */
 class StudyService
 {
-    public function __construct(private LeitnerScheduler $scheduler, private ScoreService $score) {}
+    public function __construct(private LeitnerScheduler $scheduler, private ScoreService $score, private ActivityService $activity) {}
 
     /** Add items to Leitner (box 1, due now); existing cards are left alone. Returns how many were new. */
     public function addCards(User $user, array $publicIds): int
@@ -25,7 +33,7 @@ class StudyService
         $ids = Item::whereIn('public_id', array_unique($publicIds))->pluck('id');
         $now = now();
 
-        return DB::table('srs_cards')->insertOrIgnore($ids->map(fn ($id) => [
+        return SrsCard::insertOrIgnore($ids->map(fn ($id) => [
             'user_id' => $user->id, 'item_id' => $id, 'box' => 1, 'due_at' => $now, 'reviews' => 0,
             'created_at' => $now, 'updated_at' => $now,
         ])->all());
@@ -33,7 +41,7 @@ class StudyService
 
     public function removeCard(User $user, Item $item): void
     {
-        DB::table('srs_cards')->where(['user_id' => $user->id, 'item_id' => $item->id])->delete();
+        SrsCard::where(['user_id' => $user->id, 'item_id' => $item->id])->delete();
     }
 
     /**
@@ -45,22 +53,23 @@ class StudyService
     public function review(User $user, array $r, ?Lesson $lesson): array
     {
         return DB::transaction(function () use ($user, $r, $lesson) {
-            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
+            User::lockFor($user);
             $item = Item::where('public_id', $r['item'])->firstOrFail();
 
-            $done = DB::table('srs_reviews')->where(['user_id' => $user->id, 'client_event_id' => $r['client_event_id']])->first();
+            $done = SrsReview::where(['user_id' => $user->id, 'client_event_id' => $r['client_event_id']])->first();
             if ($done) {
                 return $this->answer($user, $item, (int) $done->points);
             }
 
+            $grade = ReviewGrade::from($r['grade']);
             $roundId = $this->round($user, $r['round'], $lesson);
-            $card = DB::table('srs_cards')->where(['user_id' => $user->id, 'item_id' => $item->id])->first();
+            $card = SrsCard::where(['user_id' => $user->id, 'item_id' => $item->id])->first();
             $before = (int) ($card->box ?? 0);
-            [$box, $due] = $this->scheduler->schedule($before, $r['grade'], $r['at']);
+            [$box, $due] = $this->scheduler->schedule($before, $grade, $r['at']);
             $day = $r['at']->setTimezone(config('learning.timezone'))->toDateString();
             $learnedBox = config('learning.learned_box');
 
-            DB::table('srs_cards')->upsert([[
+            SrsCard::query()->toBase()->upsert([[
                 'user_id' => $user->id, 'item_id' => $item->id, 'box' => $box, 'due_at' => $due,
                 'reviews' => (int) ($card->reviews ?? 0) + 1,
                 'learned_at' => $card->learned_at ?? ($box >= $learnedBox ? $r['at'] : null),
@@ -69,17 +78,16 @@ class StudyService
 
             // "Learned" pays once per word, ever (the once_key makes it so even if the card drops and climbs again).
             $points = $before < $learnedBox && $box >= $learnedBox
-                ? $this->score->award($user, 'word', "word:{$item->public_id}", $day) : 0;
+                ? $this->score->award($user, ScoreReason::Word, $item->public_id, $day) : 0;
 
-            DB::table('srs_reviews')->insert([
+            SrsReview::create([
                 'user_id' => $user->id, 'item_id' => $item->id, 'study_round_id' => $roundId,
                 'client_event_id' => $r['client_event_id'], 'grade' => $r['grade'],
                 'box_before' => $before, 'box_after' => $box, 'points' => $points,
                 'reviewed_at' => $r['at'], 'day' => $day, 'created_at' => now(),
             ]);
-            DB::table('activity_days')->insertOrIgnore(['user_id' => $user->id, 'day' => $day, 'reviews' => 0]);
-            DB::table('activity_days')->where(['user_id' => $user->id, 'day' => $day])->increment('reviews');
-            DB::table('study_rounds')->where('id', $roundId)->increment('reviews_count');
+            $this->activity->recordReview($user->id, $day);
+            StudyRound::query()->toBase()->where('id', $roundId)->increment('reviews_count'); // no updated_at touch, as before
 
             return $this->answer($user, $item, $points);
         });
@@ -93,8 +101,8 @@ class StudyService
     public function finishRound(User $user, string $uuid, LearnerState $state): array
     {
         return DB::transaction(function () use ($user, $uuid, $state) {
-            DB::table('users')->where('id', $user->id)->lockForUpdate()->first();
-            $round = DB::table('study_rounds')->where(['user_id' => $user->id, 'uuid' => $uuid])->first();
+            User::lockFor($user);
+            $round = StudyRound::where(['user_id' => $user->id, 'uuid' => $uuid])->first();
             if (! $round || $round->reviews_count < 1) {
                 throw ValidationException::withMessages(['round' => 'این دور هیچ ارزیابی ثبت‌شده‌ای ندارد.']);
             }
@@ -102,12 +110,12 @@ class StudyService
             if ($round->finished_at) {
                 $points = (int) $round->points;
             } else {
-                $reason = "{$round->kind}_round";
+                $kind = RoundKind::from($round->kind);
                 $today = ActivityService::today();
-                $used = DB::table('score_events')->where(['user_id' => $user->id, 'reason' => $reason, 'day' => $today])->count();
-                $points = $used < config("learning.daily_round_cap.{$round->kind}")
-                    ? $this->score->award($user, $reason, "round:{$uuid}", $today) : 0;
-                DB::table('study_rounds')->where('id', $round->id)->update(['finished_at' => now(), 'points' => $points, 'updated_at' => now()]);
+                $used = ScoreEvent::where(['user_id' => $user->id, 'reason' => $kind->reason()->value, 'day' => $today])->count();
+                $points = $used < $kind->dailyCap()
+                    ? $this->score->award($user, $kind->reason(), $uuid, $today) : 0;
+                StudyRound::whereKey($round->id)->update(['finished_at' => now(), 'points' => $points, 'updated_at' => now()]);
             }
 
             return ['points' => $points, 'capped' => $points === 0, 'today' => $state->roundsToday($user->id)];
@@ -117,27 +125,27 @@ class StudyService
     /** The round a review belongs to, created by its first review. A known uuid keeps its first deck. */
     private function round(User $user, array $round, ?Lesson $lesson): int
     {
-        $found = DB::table('study_rounds')->where(['user_id' => $user->id, 'uuid' => $round['uuid']])->value('id');
+        $found = StudyRound::where(['user_id' => $user->id, 'uuid' => $round['uuid']])->value('id');
+        $deck = RoundDeck::from($round['deck']);
 
-        return $found ?? DB::table('study_rounds')->insertGetId([
+        return $found ?? StudyRound::create([
             'user_id' => $user->id,
             'uuid' => $round['uuid'],
-            'deck' => $round['deck'],
-            'kind' => $round['deck'] === 'due' ? 'review' : 'practice',
+            'deck' => $deck->value,
+            'kind' => $deck->kind()->value,
             'lesson_id' => $lesson?->id,
-            'level_number' => $round['deck'] === 'level' ? $round['level'] : null,
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
+            'level_number' => $deck === RoundDeck::Level ? $round['level'] : null,
+        ])->id;
     }
 
     private function answer(User $user, Item $item, int $points): array
     {
-        $card = DB::table('srs_cards')->where(['user_id' => $user->id, 'item_id' => $item->id])->first();
+        $card = SrsCard::where(['user_id' => $user->id, 'item_id' => $item->id])->first();
 
         return [
             'card' => $card ? [
                 'b' => (int) $card->box,
-                'd' => CarbonImmutable::parse($card->due_at, 'UTC')->toIso8601ZuluString(),
+                'd' => $card->due_at->utc()->toIso8601ZuluString(),
                 'r' => (int) $card->reviews,
             ] : null, // removed from Leitner since
             'learned' => $points > 0,

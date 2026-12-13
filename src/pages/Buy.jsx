@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
 import { Check, ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { Button, CARD, cx, PRESS } from '../components/ui.jsx';
+import { Button, CARD, cx, IconTile, PRESS } from '../components/ui.jsx';
 import { PLANS } from '../lib/site.js';
 import { faNum } from '../lib/text.js';
+import { STR } from '../lib/strings.js';
 
 const priceText = (p) => (p.price ? p.price : 'قیمت به‌زودی اعلام می‌شود');
 
@@ -16,7 +17,7 @@ export default function Buy({ query }) {
   if (step === 0 || !chosen) {
     return (
       <Page>
-        <TopBar back="/more" title="خرید اشتراک" subtitle="نسخه‌ی نمایشی؛ هنوز پرداختی انجام نمی‌شود" />
+        <TopBar back="/more" title={STR.buySubscription} subtitle="نسخه‌ی نمایشی؛ هنوز پرداختی انجام نمی‌شود" />
         <div class="mt-2 grid gap-4 md:grid-cols-2">
           {PLANS.map((p) => (
             <article key={p.k} class={cx(CARD, 'flex flex-col p-5')} aria-labelledby={`plan-${p.k}`}>
@@ -43,7 +44,7 @@ export default function Buy({ query }) {
 
   return (
     <Page>
-      <TopBar back="/more" title="خرید اشتراک" subtitle="نسخه‌ی نمایشی؛ هنوز پرداختی انجام نمی‌شود" />
+      <TopBar back="/more" title={STR.buySubscription} subtitle="نسخه‌ی نمایشی؛ هنوز پرداختی انجام نمی‌شود" />
 
       {step === 1 && (
         <>
@@ -62,9 +63,9 @@ export default function Buy({ query }) {
 
       {step === 2 && (
         <article class={cx(CARD, 'mt-2 flex flex-col items-center gap-3 p-6 text-center')}>
-          <span class="grid size-12 place-items-center rounded-full bg-secondary-soft text-secondary">
+          <IconTile tone="secondary" size="size-12" radius="rounded-full">
             <Check size={26} aria-hidden="true" />
-          </span>
+          </IconTile>
           <p class="text-h3 font-extrabold">پایان نسخه‌ی نمایشی</p>
           <p class="text-caption text-muted">هیچ پرداختی انجام نشد و اشتراکی فعال نشد.</p>
           <a href="#/more" class={cx('mt-2 font-bold text-brand', PRESS)}>بازگشت به سایر</a>

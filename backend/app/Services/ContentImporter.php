@@ -10,6 +10,7 @@ use App\Models\Item;
 use App\Models\LessonSection;
 use App\Models\PhraseCategory;
 use App\Models\Topic;
+use App\Services\Concerns\WritesImportRows;
 use App\Support\FrontendContent;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
@@ -28,10 +29,10 @@ use RuntimeException;
  */
 class ContentImporter
 {
+    use WritesImportRows;
+
     /** Only used for levels that don't exist yet; editable in the admin panel afterwards. */
     private const LEVEL_TITLES = [1 => 'مبتدی', 2 => 'متوسط', 3 => 'پیشرفته'];
-
-    private const CHUNK = 500;
 
     private ImportMode $mode = ImportMode::Insert;
 
@@ -219,21 +220,6 @@ class ContentImporter
                 ->where('revisionable_type', (new $model)->getMorphClass())
                 ->whereColumn('revisionable_id', "{$table}.id"))
             ->update(['status' => ContentStatus::Hidden->value, 'updated_at' => now()]);
-    }
-
-    /** Insert missing rows, or also overwrite the given columns of existing ones (update, sync). */
-    private function write(string $table, array $rows, array $keys, array $updatable): int
-    {
-        $now = now();
-        $rows = array_map(fn ($r) => $r + ['created_at' => $now, 'updated_at' => $now], $rows);
-        $total = 0;
-        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
-            $total += $this->mode->overwrites()
-                ? DB::table($table)->upsert($chunk, $keys, [...$updatable, 'updated_at'])
-                : DB::table($table)->insertOrIgnore($chunk);
-        }
-
-        return $total;
     }
 
     /** @return array<string, int> "l-h" => lesson id */

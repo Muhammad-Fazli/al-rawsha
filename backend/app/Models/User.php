@@ -10,6 +10,8 @@ use Filament\Models\Contracts\HasName;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +26,9 @@ class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    /** hasActiveSubscription() for the lifetime of this instance (a policy asks up to seven times per request). */
+    private ?bool $activeSubscription = null;
 
     /**
      * Get the attributes that should be cast.
@@ -45,7 +50,19 @@ class User extends Authenticatable implements FilamentUser, HasName
     /** Panel access (D-42): only users with a panel role; learners never enter /admin. */
     public function canAccessPanel(Panel $panel): bool
     {
+        return $this->hasPanelRole();
+    }
+
+    public function hasPanelRole(): bool
+    {
         return $this->panel_role !== null;
+    }
+
+    /** Learners are the users without a panel role (D-42). */
+    #[Scope]
+    protected function learners(Builder $query): void
+    {
+        $query->whereNull('panel_role');
     }
 
     public function getFilamentName(): string
@@ -58,6 +75,12 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function isPanelAdmin(): bool
     {
         return $this->panel_role === PanelRole::Admin;
+    }
+
+    /** Hold this user's row for the rest of the transaction, so two requests of the same user never interleave. */
+    public static function lockFor(self $user): void
+    {
+        static::whereKey($user->id)->lockForUpdate()->first();
     }
 
     public function province(): BelongsTo
@@ -75,10 +98,74 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $this->hasMany(Subscription::class);
     }
 
+    /** The learner's own state: cards, reviews, rounds, saved and recent words, progress, quizzes, activity, points. */
+    public function srsCards(): HasMany
+    {
+        return $this->hasMany(SrsCard::class);
+    }
+
+    public function srsReviews(): HasMany
+    {
+        return $this->hasMany(SrsReview::class);
+    }
+
+    public function studyRounds(): HasMany
+    {
+        return $this->hasMany(StudyRound::class);
+    }
+
+    public function savedItems(): HasMany
+    {
+        return $this->hasMany(SavedItem::class);
+    }
+
+    public function recentItems(): HasMany
+    {
+        return $this->hasMany(RecentItem::class);
+    }
+
+    public function lessonProgress(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    public function quizResults(): HasMany
+    {
+        return $this->hasMany(QuizResult::class);
+    }
+
+    public function activityDays(): HasMany
+    {
+        return $this->hasMany(ActivityDay::class);
+    }
+
+    public function scoreEvents(): HasMany
+    {
+        return $this->hasMany(ScoreEvent::class);
+    }
+
+    public function localImports(): HasMany
+    {
+        return $this->hasMany(LocalImport::class);
+    }
+
     /** Active subscription (D-24, D-46): one whose period covers now. Unlocks paid lesson steps. */
     public function hasActiveSubscription(): bool
     {
-        return $this->subscriptions()->activeAt()->exists();
+        return $this->activeSubscription ??= $this->subscriptions()->activeAt()->exists();
+    }
+
+    /** Drop the remembered answer of hasActiveSubscription(); call when this user's subscriptions change. */
+    public function forgetActiveSubscription(): void
+    {
+        $this->activeSubscription = null;
+    }
+
+    public function refresh(): static
+    {
+        $this->forgetActiveSubscription();
+
+        return parent::refresh();
     }
 
     /**

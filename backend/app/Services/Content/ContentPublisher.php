@@ -153,11 +153,6 @@ class ContentPublisher
         });
     }
 
-    public function hasPendingChanges(Model $record): bool
-    {
-        return $record->status === ContentStatus::Draft || $record->draft()->exists();
-    }
-
     private function changeStatus(Model $record, ContentStatus $to, RevisionAction $action, ?User $user): void
     {
         DB::transaction(function () use ($record, $to, $action, $user) {

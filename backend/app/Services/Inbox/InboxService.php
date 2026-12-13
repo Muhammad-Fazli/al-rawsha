@@ -228,6 +228,8 @@ class InboxService
     /** @return array<string, int> lesson id per "{level}-{lesson}" key */
     private function lessonIds(): array
     {
-        return Lesson::with('level')->get()->mapWithKeys(fn (Lesson $lesson) => [$lesson->key() => $lesson->id])->all();
+        return DB::table('lessons')->join('levels', 'levels.id', '=', 'lessons.level_id')
+            ->selectRaw("CONCAT(levels.number, '-', lessons.number) as k, lessons.id")->pluck('id', 'k')
+            ->map(fn ($id) => (int) $id)->all();
     }
 }

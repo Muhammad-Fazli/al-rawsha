@@ -47,7 +47,7 @@ export default function Welcome() {
 
   return (
     <div
-      class="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      class="mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-8 pb-safe-min-6"
       onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
       onTouchEnd={(e) => touchX !== null && onTouchEnd(e)}
     >

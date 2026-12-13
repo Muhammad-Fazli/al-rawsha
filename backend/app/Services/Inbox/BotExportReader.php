@@ -3,9 +3,9 @@
 namespace App\Services\Inbox;
 
 use App\Enums\InboxEntryKind;
+use App\Enums\ItemKind;
 use App\Exceptions\RuleViolation;
 use App\Models\Book;
-use App\Models\Item;
 use App\Models\PhraseCategory;
 use App\Models\Shelf;
 use App\Support\FrontendContent;
@@ -196,7 +196,7 @@ final class BotExportReader
     private function item(array $d): array
     {
         $item = FrontendContent::item($d);
-        if (! in_array($item['kind'], Item::KINDS, true) || blank($item['arabic']) || blank($item['meaning'])) {
+        if (! in_array($item['kind'], ItemKind::values(), true) || blank($item['arabic']) || blank($item['meaning'])) {
             $this->refuse("مدخل «{$item['arabic']}» ناقص است (نوع، متن عربی یا معنی).");
         }
 

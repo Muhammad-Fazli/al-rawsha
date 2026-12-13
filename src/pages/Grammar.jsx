@@ -5,7 +5,7 @@ import { ChapterPath, CourseSummary, lessonStates } from '../components/GrammarP
 import { Quiz, QuizResult } from '../components/Quiz.jsx';
 import { SpeakButton } from '../components/SpeakButton.jsx';
 import { CardListSkeleton, EmptyState } from '../components/States.jsx';
-import { Button, CARD, cx, TONE_SOFT, toneAt } from '../components/ui.jsx';
+import { Button, CARD, cx, IconTile, TONE_SOFT, toneAt } from '../components/ui.jsx';
 import { CHAPTERS, grammarLesson, grammarProgress, hasGrammarLesson, LESSONS, loadGrammarLesson, saveGrammarScore } from '../lib/grammar.js';
 import { href } from '../lib/router.js';
 import { faNum } from '../lib/text.js';
@@ -100,9 +100,9 @@ function Cell({ c }) {
 function Goal({ text }) {
   return (
     <section aria-label="هدف این درس" class="mt-3 flex gap-3 rounded-2xl bg-brand-soft p-4">
-      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface text-brand shadow-xs">
+      <IconTile tone="bg-surface text-brand shadow-xs" size="size-10" class="shrink-0">
         <Target size={20} aria-hidden="true" />
-      </span>
+      </IconTile>
       <div class="min-w-0">
         <p class="text-caption font-bold text-brand">هدف این درس</p>
         <p class="font-semibold leading-relaxed text-ink">{text}</p>

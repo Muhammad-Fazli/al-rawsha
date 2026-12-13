@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Study;
 
+use App\Enums\ReviewGrade;
+use App\Enums\RoundDeck;
+use App\Models\Item;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,12 +16,12 @@ class ReviewRequest extends FormRequest
     {
         return [
             'client_event_id' => ['required', 'uuid'],
-            'item' => ['required', 'string', 'max:16', Rule::exists('items', 'public_id')],
-            'grade' => ['required', Rule::in(['know', 'review', 'hard'])],
+            'item' => ['required', 'string', 'max:'.Item::PUBLIC_ID_MAX_LENGTH, Rule::exists('items', 'public_id')],
+            'grade' => ['required', Rule::enum(ReviewGrade::class)],
             'at' => ['required', 'date', 'after_or_equal:'.now()->subDays(7)->toIso8601String()],
             'round' => ['required', 'array'],
             'round.uuid' => ['required', 'uuid'],
-            'round.deck' => ['required', Rule::in(['due', 'lesson', 'saved', 'level'])],
+            'round.deck' => ['required', Rule::enum(RoundDeck::class)],
             'round.lesson' => ['required_if:round.deck,lesson', 'nullable', 'string', 'regex:/^\d{1,2}-\d{1,2}$/'],
             'round.level' => ['required_if:round.deck,level', 'nullable', 'integer', 'between:1,9'],
         ];

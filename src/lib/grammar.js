@@ -3,6 +3,7 @@
  * The outline ships with the app shell (content/grammar/outline.json); each lesson loads on demand
  * from content/grammar/NN.json. Spec: content/grammar/SPEC.md.
  */
+import { KEYS } from './keys.js';
 import outline from '../../content/grammar/outline.json';
 
 const files = import.meta.glob('../../content/grammar/[0-9][0-9].json');
@@ -21,7 +22,7 @@ export async function loadGrammarLesson(n) {
 }
 
 // Best quiz score per lesson, kept on this device: { [n]: { score, total } }
-const KEY = 'sf:grammar';
+const KEY = KEYS.grammar;
 export function grammarProgress() {
   try {
     return JSON.parse(localStorage.getItem(KEY) || '{}');

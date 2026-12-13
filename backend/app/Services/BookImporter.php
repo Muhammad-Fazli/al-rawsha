@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ImportMode;
+use App\Services\Concerns\WritesImportRows;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -13,6 +14,8 @@ use RuntimeException;
  */
 class BookImporter
 {
+    use WritesImportRows;
+
     /** Avatar drawing values kept in characters.look; the rest are columns. */
     private const LOOK_KEYS = ['bg', 'skin', 'hair', 'style', 'top', 'glasses', 'collar'];
 
@@ -101,16 +104,6 @@ class BookImporter
         }
 
         return $this->write('book_chapters', $rows, ['book_id', 'number'], ['title', 'title_fa', 'answers', 'words', 'quiz']);
-    }
-
-    private function write(string $table, array $rows, array $keys, array $updatable): int
-    {
-        $now = now();
-        $rows = array_map(fn ($r) => $r + ['created_at' => $now, 'updated_at' => $now], $rows);
-
-        return $this->mode->overwrites()
-            ? DB::table($table)->upsert($rows, $keys, [...$updatable, 'updated_at'])
-            : DB::table($table)->insertOrIgnore($rows);
     }
 
     private function read(string $path): array

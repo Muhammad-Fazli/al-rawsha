@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\ValidationException;
 
 #[Fillable(['level_id', 'number', 'position', 'title', 'intro', 'free_steps'])]
 class Lesson extends Model
@@ -60,6 +61,13 @@ class Lesson extends Model
     public function isFree(LessonStep $step): bool
     {
         return in_array($step->value, $this->free_steps ?? [], true);
+    }
+
+    /** The published lesson with this "{level}-{number}" key, or a 422 on `$field` (for keys that come from a request body). */
+    public static function fromKeyOrFail(string $key, string $field = 'lesson'): self
+    {
+        return (new self)->resolveRouteBinding($key)
+            ?? throw ValidationException::withMessages([$field => 'این درس پیدا نشد.']);
     }
 
     /** API route binding by "{level}-{number}", e.g. /lessons/2-5. Only published lessons exist for the app. */

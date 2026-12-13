@@ -9,7 +9,7 @@ import { useCards } from '../lib/store.js';
 const KIND_TONE = { word: 'neutral', idiom: 'accent', sentence: 'secondary', verb: 'brand' };
 
 /** Arabic example line — always Tajrid via lang="ar". */
-export function ExampleLine({ text, class: c }) {
+function ExampleLine({ text, class: c }) {
   return (
     <p lang="ar" dir="rtl" class={cx('border-s-2 border-secondary bg-sunken px-3 py-1.5 text-ar-sm rounded-sm', c)}>
       {text}

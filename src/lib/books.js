@@ -3,6 +3,7 @@
  * come from the panel at start-up (lib/content.js), content/books/shelf.json offline; a chapter's text, words
  * and quiz load on demand from the API, else content/books/<id>/chNN.json.
  */
+import { KEYS } from './keys.js';
 import shelf from '../../content/books/shelf.json';
 import { apiEnabled, apiGet } from './api.js';
 
@@ -26,7 +27,7 @@ export async function loadChapter(id, n) {
 export const hasChapter = (id, n) => bookById(id)?.written?.includes(n) ?? !!files[`../../content/books/${id}/ch${String(n).padStart(2, '0')}.json`];
 
 // Finished chapters, kept on this device: { [bookId]: { [n]: score } }
-const KEY = 'sf:books';
+const KEY = KEYS.books;
 export function bookProgress(id) {
   try {
     return JSON.parse(localStorage.getItem(KEY) || '{}')[id] || {};

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\SubscriptionSource;
 use App\Exceptions\RuleViolation;
 use App\Models\Plan;
 use App\Models\Subscription;
@@ -23,7 +24,7 @@ class SubscriptionService
         }
 
         return DB::transaction(function () use ($user, $plan, $admin, $note) {
-            User::whereKey($user->id)->lockForUpdate()->first(); // one grant at a time per user
+            User::lockFor($user); // one grant at a time per user
 
             $start = $this->accessEndsAt($user) ?? now();
             $subscription = new Subscription;
@@ -31,10 +32,11 @@ class SubscriptionService
             $subscription->plan()->associate($plan);
             $subscription->starts_at = $start;
             $subscription->ends_at = $start->copy()->addDays($plan->duration_days);
-            $subscription->source = 'admin';
+            $subscription->source = SubscriptionSource::Admin->value;
             $subscription->granted_by = $admin->id;
             $subscription->note = filled($note) ? trim($note) : null;
             $subscription->save();
+            $user->forgetActiveSubscription();
 
             return $subscription;
         });
@@ -60,6 +62,7 @@ class SubscriptionService
                 }
                 $row->save();
             }
+            $user->forgetActiveSubscription();
 
             return $rows->count();
         });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, ArrowRight, Check, Pencil } from 'lucide-preact';
 import { Logo } from '../components/Brand.jsx';
 import { toast } from '../components/Toast.jsx';
-import { Button, cx, IconButton } from '../components/ui.jsx';
+import { Button, cx, IconButton, IconTile } from '../components/ui.jsx';
 import { navigate } from '../lib/router.js';
 import { apiEnabled } from '../lib/api.js';
 import { authErrorText, RESEND_SECONDS, sendCode, verifyCode } from '../lib/auth.js';
@@ -13,18 +13,21 @@ import { dropIntent, pendingIntent, resumeIntent } from '../lib/intent.js';
 import '../lib/leitner.js';
 import '../lib/mywords.js';
 import { faDigits, faNum, formatPhone } from '../lib/text.js';
+import { SEC } from '../lib/time.js';
 
 // Phone + one-time code (API.md §3.2). With no backend configured, src/lib/auth.js simulates it.
 
-/** Persian/Arabic digits → Latin, strip spaces/dashes, normalise +98 / 0098 / 9xx forms to 09xxxxxxxxx. */
+/** Persian/Arabic digits → Latin, strip spaces/dashes, normalise +98 / 0098 / 98 / 9xx forms to 09xxxxxxxxx. Mirrors backend/app/Support/Phone.php. */
 function normalizePhone(raw) {
   let d = raw.replace(/[۰-۹]/g, (c) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d+]/g, '');
   if (d.startsWith('+98')) d = '0' + d.slice(3);
   else if (d.startsWith('0098')) d = '0' + d.slice(4);
+  else if (d.startsWith('98') && d.length === 12) d = '0' + d.slice(2);
   else if (d.startsWith('9') && d.length === 10) d = '0' + d;
   return d;
 }
 const validPhone = (p) => /^09\d{9}$/.test(p);
+const REDIRECT_DELAY_MS = 1800; // how long the success screen shows before going on
 const clock = (s) => faDigits(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 
 /* ───────────── Step 1: mobile number ───────────── */
@@ -108,7 +111,7 @@ function OtpStep({ phone, onEdit, onVerified }) {
   }, []);
   useEffect(() => {
     if (left <= 0) return;
-    const t = setTimeout(() => setLeft(left - 1), 1000);
+    const t = setTimeout(() => setLeft(left - 1), SEC);
     return () => clearTimeout(t);
   }, [left]);
 
@@ -250,14 +253,14 @@ function SuccessStep() {
   const [target] = useState(resumeIntent);
   const home = target === '/';
   useEffect(() => {
-    const t = setTimeout(() => navigate(target, null, { replace: true }), 1800);
+    const t = setTimeout(() => navigate(target, null, { replace: true }), REDIRECT_DELAY_MS);
     return () => clearTimeout(t);
   }, []);
   return (
     <div class="flex flex-col items-center py-8 text-center" role="status">
-      <span class="grid size-20 place-items-center bg-secondary text-canvas rounded-full animate-pop">
+      <IconTile tone="bg-secondary text-canvas" size="size-20" radius="rounded-full" class="animate-pop">
         <Check size={40} strokeWidth={3} aria-hidden="true" />
-      </span>
+      </IconTile>
       <h1 class="mt-5 text-h2 font-black">ورود با موفقیت انجام شد.</h1>
       <p class="mt-1 text-muted">
         <span lang="ar" class="text-ar-sm font-bold">أهلا وسهلا!</span> {home ? 'در حال رفتن به خانه…' : 'در حال برگشت به همان صفحه…'}

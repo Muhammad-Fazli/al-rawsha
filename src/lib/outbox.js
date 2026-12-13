@@ -2,10 +2,11 @@
 // queued here and sent in order when the network allows. The server stays the source of truth.
 // Each op has a `key` (e.g. "saved:206dzn197"); a newer op with the same key replaces the old one,
 // so toggling a word ten times offline sends one request. Ops are tied to the account that made them.
+import { KEYS } from './keys.js';
 import { apiDelete, apiPost, apiPut } from './api.js';
 import { getState } from './store.js';
 
-const KEY = 'sf:outbox';
+const KEY = KEYS.outbox;
 const SEND = { POST: apiPost, PUT: apiPut, DELETE: apiDelete };
 const RETRY_MS = 30000;
 

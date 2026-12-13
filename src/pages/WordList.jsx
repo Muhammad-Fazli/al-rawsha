@@ -8,6 +8,7 @@ import { CardListSkeleton, EmptyState, ErrorState } from '../components/States.j
 import { VocabularyCard } from '../components/VocabularyCard.jsx';
 import { VocabSections } from '../components/VocabSections.jsx';
 import { Sparkles } from 'lucide-preact';
+import { IconTile } from '../components/ui.jsx';
 import { countVocab, isHeadword, isVocab, TOPICS, useItems } from '../lib/data.js';
 import { markSectionSeen } from '../lib/recent.js';
 import { faNum, LEVELS } from '../lib/text.js';
@@ -38,9 +39,9 @@ function TopicLead({ tp }) {
   if (art) return <img src={art} alt="" width="48" height="48" loading="lazy" decoding="async" class="size-12 shrink-0" />;
   const Icon = TOPIC_ICONS[tp.icon] || Sparkles;
   return (
-    <span class="grid size-12 shrink-0 place-items-center rounded-full bg-sunken text-muted">
+    <IconTile size="size-12" radius="rounded-full" class="shrink-0">
       <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
-    </span>
+    </IconTile>
   );
 }
 
@@ -89,7 +90,7 @@ export default function WordList({ kind }) {
           return (
             <section key={l} class="mt-5" aria-label={`سطح ${LEVELS[l].name}`}>
               <h2 class="mb-2 flex items-baseline justify-between text-h3 font-extrabold">
-                {LEVELS[l].name} <span class="text-caption font-semibold text-muted">{faNum(group.length)} مورد</span>
+                {LEVELS[l].name} <span class="eyebrow">{faNum(group.length)} مورد</span>
               </h2>
               <div class="space-y-3">{group.map((d) => <VocabularyCard key={d.id} item={d} />)}</div>
             </section>

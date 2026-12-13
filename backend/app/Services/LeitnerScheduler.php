@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\ReviewGrade;
 use Carbon\CarbonImmutable;
 
 /**
@@ -12,15 +13,15 @@ use Carbon\CarbonImmutable;
 class LeitnerScheduler
 {
     /** @return array{0: int, 1: CarbonImmutable} [new box, due time] */
-    public function schedule(int $box, string $grade, CarbonImmutable $at): array
+    public function schedule(int $box, ReviewGrade $grade, CarbonImmutable $at): array
     {
         $box = match ($grade) {
-            'know' => min(5, $box + 1),
-            'review' => max(1, $box),
-            default => 1,
+            ReviewGrade::Know => min((int) config('learning.boxes'), $box + 1),
+            ReviewGrade::Review => max(1, $box),
+            ReviewGrade::Hard => 1,
         };
         $days = config('learning.intervals')[$box - 1];
-        $due = $grade === 'hard' || $days === 0 ? $at->addMinutes(10) : $at->addDays($days);
+        $due = $grade === ReviewGrade::Hard || $days === 0 ? $at->addMinutes((int) config('learning.retry_minutes')) : $at->addDays($days);
 
         return [$box, $due];
     }

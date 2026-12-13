@@ -47,7 +47,6 @@ class PhraseCategoryResource extends ContentResource
     public static function getRelations(): array
     {
         return [
-
             ItemsRelationManager::class,
             RevisionsRelationManager::class,
         ];

@@ -4,14 +4,11 @@ Resumable; processes whichever out2 batches exist, so it can be re-run as more b
 import asyncio, glob, json, re
 from pathlib import Path
 import edge_tts
-here = Path(__file__).parent; pub = here / "../../public/audio"
-M = re.compile("[ً-ْٰ]")
-norm = lambda s: M.sub("", s).strip()
-resp = lambda t: t.replace("ق","ء").replace("ث","ت").replace("ذ","د").replace("ظ","ض")
+from common import HERE as here, PUB as pub, MANIFEST, ITEMS, TASHKEEL_ARCHIVE, norm, respell as resp
 jobs = {}  # id -> (key, text)
-for f in sorted(glob.glob(str(here / "tashkeel/in2/*.json"))):
+for f in sorted(glob.glob(str(TASHKEEL_ARCHIVE / "in2/*.json"))):
     # Vowelled by an agent when that batch finished; otherwise the source text as is (most is already vowelled).
-    o = here / "tashkeel/out2" / Path(f).name
+    o = TASHKEEL_ARCHIVE / "out2" / Path(f).name
     try: out = json.load(open(o, encoding="utf-8")) if o.exists() else {}
     except ValueError: out = {}
     src = {x["id"]: x["a"] for x in json.load(open(f, encoding="utf-8"))}
@@ -19,7 +16,7 @@ for f in sorted(glob.glob(str(here / "tashkeel/in2/*.json"))):
         v = out.get(i, a)
         if norm(v) != norm(a): v = a  # agent changed letters: fall back to the source text
         jobs[i] = (norm(a), resp(v))
-print(len(jobs), "clips;", len(glob.glob(str(here / "tashkeel/out2/*.json"))), "batches vowelled by agents", flush=True)
+print(len(jobs), "clips;", len(glob.glob(str(TASHKEEL_ARCHIVE / "out2/*.json"))), "batches vowelled by agents", flush=True)
 sem = asyncio.Semaphore(8); fails = []; done = set()
 async def one(i, t):
     f = pub / "layla" / f"{i}.mp3"
@@ -30,9 +27,9 @@ async def one(i, t):
             except Exception: await asyncio.sleep(2 * (n + 1))
     fails.append(i)
 def write():
-    man = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+    man = json.loads((MANIFEST).read_text(encoding="utf-8"))
     for i in done: man.setdefault(jobs[i][0], i)
-    (pub / "manifest.json").write_text(json.dumps(man, ensure_ascii=False), encoding="utf-8"); return len(man)
+    (MANIFEST).write_text(json.dumps(man, ensure_ascii=False), encoding="utf-8"); return len(man)
 async def tick():
     while True: await asyncio.sleep(30); write()
 async def main():

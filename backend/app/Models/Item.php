@@ -17,12 +17,13 @@ class Item extends Model
 {
     use HasFactory, Publishable;
 
-    public const KINDS = ['word', 'idiom', 'sentence', 'verb'];
-
     /** `public_id` is the key learners' saved words and cards point to; rank is the frequency order. */
     protected const NON_EDITABLE = ['public_id', 'rank', 'position'];
 
-    private const PUBLIC_ID_LENGTH = 9;
+    /** Length of a generated `public_id`; requests accept ids up to PUBLIC_ID_MAX_LENGTH (older ones are longer). */
+    public const PUBLIC_ID_LENGTH = 9;
+
+    public const PUBLIC_ID_MAX_LENGTH = 16;
 
     protected static function booted(): void
     {

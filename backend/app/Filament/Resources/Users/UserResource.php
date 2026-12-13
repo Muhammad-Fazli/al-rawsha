@@ -39,7 +39,7 @@ class UserResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return LearnerOverview::apply(parent::getEloquentQuery()->select('users.*'))
-            ->whereNull('panel_role')
+            ->learners()
             ->with(['province', 'city']);
     }
 

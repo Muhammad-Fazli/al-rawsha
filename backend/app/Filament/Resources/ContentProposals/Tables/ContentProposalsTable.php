@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ContentProposals\Tables;
 
 use App\Enums\ProposalKind;
 use App\Enums\ReviewStatus;
+use App\Filament\Support\ContentColumns;
 use App\Filament\Support\ContentLabels;
 use App\Filament\Support\ProposalPresenter;
 use App\Models\ContentProposal;
@@ -31,10 +32,7 @@ class ContentProposalsTable
                     ->state(fn (ContentProposal $record) => ProposalPresenter::target($record))
                     ->extraAttributes(fn (ContentProposal $record) => ProposalPresenter::targetIsArabic($record) ? ContentLabels::ARABIC_ATTRIBUTES : []),
                 TextColumn::make('status')->label('وضعیت')->badge(),
-                TextColumn::make('reviewer.name')
-                    ->label('بررسی‌کننده')
-                    ->state(fn (ContentProposal $record) => $record->reviewer?->getFilamentName())
-                    ->placeholder('—'),
+                ContentColumns::reviewer(),
             ])
             ->filters([
                 SelectFilter::make('status')->label('وضعیت')->options(ReviewStatus::class)->default(ReviewStatus::Pending->value),

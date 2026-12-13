@@ -69,11 +69,10 @@ export function loadItems() {
   return itemsPromise;
 }
 
-const levelLoaders = {
-  1: () => import('../data/lessons/l1.json'),
-  2: () => import('../data/lessons/l2.json'),
-  3: () => import('../data/lessons/l3.json'),
-};
+// One lazy chunk per level file (src/data/lessons/l<N>.json): a new level only needs its file.
+const levelLoaders = Object.fromEntries(
+  Object.entries(import.meta.glob('../data/lessons/l*.json')).map(([path, load]) => [+path.match(/l(\d+)\.json$/)[1], load]),
+);
 const levelPromises = {};
 export function loadLevel(l) {
   if (!levelPromises[l]) {
@@ -139,26 +138,4 @@ export function searchItems(items, q, limit = Infinity) {
   }
   const all = exact.concat(starts, rest);
   return limit === Infinity ? all : all.slice(0, limit);
-}
-
-/** Lesson sections whose title matches (for lesson / grammar search). */
-export function searchSections(q) {
-  const qq = norm(q);
-  if (!qq) return [];
-  const out = [];
-  for (const lv of meta.levels)
-    for (const ls of lv.lessons) {
-      if (norm(ls.t).includes(qq)) out.push({ l: lv.l, h: ls.h, s: null, t: ls.t, k: 'lesson' });
-      ls.secs.forEach((sec, si) => {
-        if (norm(sec.t).includes(qq)) out.push({ l: lv.l, h: ls.h, s: si, t: sec.t, k: sec.k, lesson: ls.t });
-      });
-    }
-  return out;
-}
-
-/** Deterministic "word of the day" from level-1/2 words that have an example. */
-export function wordOfDay(items, date = new Date()) {
-  const pool = items.filter((d) => d.s === 'word' && d.l <= 2 && d.e.length && d.a.length <= 14);
-  const seed = Math.floor(date.getTime() / 86400000);
-  return pool[(seed * 2654435761) % pool.length >>> 0] || pool[0];
 }

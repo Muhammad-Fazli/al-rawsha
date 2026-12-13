@@ -1,5 +1,34 @@
-# Third batch of topic scenes (exec'd inside build-topic-art.py, so its helpers and palette are in scope).
+# Third batch of topic scenes (imports its helpers and palette from topic_art.base).
 # One or two bold subjects per scene: they are mostly seen at 48–56px.
+from topic_art.base import (
+    BG,
+    BLUE,
+    BLUE_D,
+    BRASS,
+    BRASS_D,
+    BRASS_L,
+    CORAL,
+    CREAM,
+    GOLD,
+    GREEN,
+    GREEN_D,
+    HAIR_AUBURN,
+    HAIR_DARK,
+    INK,
+    LEAF,
+    LEMON,
+    RED,
+    SAND,
+    SCENES,
+    SKIN,
+    backdrop,
+    f,
+    heart,
+    math,
+    person,
+    svg,
+)
+
 
 BG.update({
     "numbers": "#fbe8c8", "time": "#f7ebcc", "nature": "#dcebf0", "city": "#dcebf0", "travel": "#e3eef5",

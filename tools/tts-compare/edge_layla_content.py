@@ -3,11 +3,8 @@ Source text as is (no AI vowelling) + Lebanese respell. Writes public/audio/layl
 import asyncio, glob, hashlib, json, re
 from pathlib import Path
 import edge_tts
-here = Path(__file__).parent; root = here / "../.."; pub = root / "public/audio"
-M = re.compile("[ً-ْٰ]")
-norm = lambda s: M.sub("", s).strip()
-resp = lambda t: t.replace("ق","ء").replace("ث","ت").replace("ذ","د").replace("ظ","ض")
-man = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+from common import HERE as here, ROOT as root, PUB as pub, MANIFEST, ITEMS, norm, respell as resp
+man = json.loads((MANIFEST).read_text(encoding="utf-8"))
 jobs = {}
 def walk(o):
     if isinstance(o, dict):
@@ -33,8 +30,8 @@ async def one(n, i, t):
     fails.append(i)
 async def main():
     await asyncio.gather(*(one(n, i, t) for n, (i, t) in jobs.items()))
-    m = json.loads((pub / "manifest.json").read_text(encoding="utf-8"))
+    m = json.loads((MANIFEST).read_text(encoding="utf-8"))
     for n, i in done.items(): m.setdefault(n, i)
-    (pub / "manifest.json").write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+    (MANIFEST).write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
     print("done; failed", len(fails), "manifest", len(m), flush=True)
 asyncio.run(main())

@@ -1,8 +1,9 @@
 // D-10: a guest's personal action ⇒ login ⇒ the same action continues (ARCHITECTURE §13).
 // The action is kept in sessionStorage (survives the login page and a reload, not a new tab).
+import { KEYS } from './keys.js';
 import { currentRoute, navigate } from './router.js';
 
-const KEY = 'sf:intent';
+const KEY = KEYS.intent;
 const handlers = {};
 
 /** Register how to finish an action of `type` after login, e.g. onIntent('save', ({ id }) => …). */
