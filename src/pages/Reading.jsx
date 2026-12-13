@@ -1,6 +1,6 @@
 import { Check, ChevronLeft } from 'lucide-preact';
 import { Page, TopBar } from '../components/AppShell.jsx';
-import { BookCover } from '../components/BookCover.jsx';
+import { BOOK_ART, BookCover } from '../components/BookCover.jsx';
 import { EmptyState } from '../components/States.jsx';
 import { CARD, cx, PRESS } from '../components/ui.jsx';
 import { bookById, bookProgress, BOOKS, hasChapter, SHELVES } from '../lib/books.js';
@@ -24,6 +24,7 @@ function Shelves() {
                   books.map((b) => (
                     <a key={b.id} href={`#/reading/${b.id}`} class={cx('group w-24 shrink-0 sm:w-28', PRESS)} aria-label={b.title}>
                       <BookCover book={b} class="transition group-hover:-translate-y-1" />
+                      {BOOK_ART[b.id] && <span class="mt-2 mb-1 block text-center text-caption font-bold leading-snug">{BOOK_ART[b.id].caption}</span>}
                     </a>
                   ))
                 ) : (

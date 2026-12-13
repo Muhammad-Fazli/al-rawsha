@@ -1,9 +1,23 @@
 import { CastAvatar } from './CastAvatar.jsx';
 import { cx } from './ui.jsx';
 
+// Books that have a real cover picture (by book id) and the caption shown under them on the shelf.
+export const BOOK_ART = {
+  ihkili: { img: '/images/books/shwayy-an-haali.webp', caption: 'کتاب شوی عن حالی' },
+};
+
 /** A designed book cover: deep sea-blue cloth, arch window, title in Arabic, and the book's people in a row. */
 export function BookCover({ book, class: c }) {
   const [a, b] = book.cover;
+  const art = BOOK_ART[book.id];
+  if (art) {
+    return (
+      <div class={cx('relative aspect-[3/4] overflow-hidden rounded-e-xl rounded-s-sm bg-sunken shadow-md', c)}>
+        <img src={art.img} alt={art.caption} width="462" height="640" loading="lazy" decoding="async" class="size-full object-cover" />
+        <span class="absolute inset-y-0 start-0 w-2.5 bg-black/25" aria-hidden="true" />
+      </div>
+    );
+  }
   return (
     <div
       class={cx('relative aspect-[3/4] overflow-hidden rounded-e-xl rounded-s-sm text-white shadow-md', c)}

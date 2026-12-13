@@ -3,7 +3,7 @@ import { Page, TopBar } from '../components/AppShell.jsx';
 import { Row, StripCard } from '../components/WordRows.jsx';
 import { Bookmark, Layers } from 'lucide-preact';
 import { LevelRow, TopicTile } from '../components/WordTiles.jsx';
-import { CARD, cx, MoreLink, PRESS, SectionHeader, TONE_SOFT, toneAt } from '../components/ui.jsx';
+import { CARD, cx, IconTile, MoreLink, PRESS, SectionHeader, toneAt } from '../components/ui.jsx';
 import { countVocab, meta, TOPICS, useItems } from '../lib/data.js';
 import { dueIds, LEARNED_BOX, useCards } from '../lib/store.js';
 import { useSavedIds } from '../lib/mywords.js';
@@ -16,9 +16,9 @@ import { PHRASE_CATS, phraseCounts } from '../lib/phrases.js';
 function QuickCard({ to, title, sub, icon: Icon, tone }) {
   return (
     <a href={to} class={cx(CARD, 'group flex min-h-20 min-w-0 flex-1 items-center gap-3 rounded-2xl p-3.5 hover:border-line-strong', PRESS)}>
-      <span class={cx('grid size-11 shrink-0 place-items-center rounded-xl transition-transform duration-300 ease-[var(--ease-soft)] group-hover:-rotate-8 group-hover:scale-110', TONE_SOFT[tone])}>
+      <IconTile tone={tone} class="shrink-0 hover-wiggle-lg">
         <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-      </span>
+      </IconTile>
       <span class="min-w-0">
         <span class="block font-extrabold leading-tight">{title}</span>
         <span class="mt-0.5 block truncate text-caption text-muted">{sub}</span>
@@ -26,6 +26,9 @@ function QuickCard({ to, title, sub, icon: Icon, tone }) {
     </a>
   );
 }
+
+// The level lists repeat the words of the topics, so they are hidden for now (set to true to bring them back).
+const SHOW_LEVELS = false;
 
 const LEVEL_NUMBERS = Object.keys(LEVELS).map(Number);
 /** The hub shows the first topics as tiles; «همه‌ی موضوع‌ها» opens the full list. */
@@ -63,14 +66,14 @@ export default function Words() {
         </Row>
       )}
 
-      <section class="mt-8" aria-labelledby="r-levels">
+      {SHOW_LEVELS && <section class="mt-8" aria-labelledby="r-levels">
         <SectionHeader id="r-levels" title="واژه‌آموزی سطحی" action={<MoreLink href="#/words/list/levels" />} />
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           {LEVEL_NUMBERS.map((l) => (
             <LevelRow key={l} to={`#/words/list/level-${l}`} level={l} total={perLevel && (perLevel[l] || 0)} learned={learnedPerLevel?.[l]} />
           ))}
         </div>
-      </section>
+      </section>}
 
       <section class="mt-8" aria-labelledby="r-topics">
         <SectionHeader id="r-topics" title="واژه‌آموزی موضوعی" action={<MoreLink href="#/words/list/topics">همه‌ی {faNum(TOPICS.length)} موضوع</MoreLink>} />
