@@ -33,7 +33,7 @@ function applyCourse(levels, topics) {
   meta.total = KINDS.reduce((a, k) => a + meta.counts[k], 0);
   for (const lv of levels) if (LEVELS[lv.number]) LEVELS[lv.number].name = lv.title;
   refill(allLessons, meta.levels.flatMap((lv) => lv.lessons.map((ls) => ({ ...ls, l: lv.l }))));
-  refill(TOPICS, topics.map((t) => ({ slug: t.slug, t: t.title, icon: t.icon })));
+  refill(TOPICS, topics.map((t) => ({ slug: t.slug, t: t.title, icon: t.icon, subs: t.subtopics || [] })));
 }
 const allOf = (m) => m.levels.flatMap((lv) => lv.lessons);
 
