@@ -50,7 +50,7 @@ function match({ parts }) {
   if (a === 'listening') return { page: 'listening', tab: 'learn' };
   if (a === 'reading') return { page: 'reading', tab: 'learn', params: { book: b, ch: c ? +c : 0 }, immersive: !!c };
   if (a === 'words' && b === 'list' && c) return { page: 'wordlist', tab: 'learn', params: { kind: c } };
-  if (a === 'words' && b === 'topic') return { page: 'topic', tab: 'learn', params: { slug: c } };
+  if (a === 'words' && b === 'topic') return { page: 'topic', tab: 'learn', params: { slug: c, sub: d } };
   if (a === 'words') return { page: 'words', tab: 'learn' };
   if (a === 'verbs') return { page: 'verbs', tab: 'learn' };
   if (a === 'search') return { page: 'search', tab: 'search' };
@@ -133,7 +133,7 @@ export function App() {
             ? 'pb-8'
             : m.immersive
               ? 'pb-8 lg:ps-rail'
-              : 'pb-[calc(var(--spacing-nav)+env(safe-area-inset-bottom)+1.5rem)] lg:ps-rail lg:pb-12'
+              : 'pb-above-nav lg:ps-rail lg:pb-12'
         }
       >
         {m.page === 'home' ? <Home /> : <LazyPage key={m.page} name={m.page} {...(m.params || {})} query={route.query} />}
